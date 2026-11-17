@@ -1,0 +1,53 @@
+// table/header
+@mixin styles {
+  // ═══════════════════════════════════════════════════════════════════════════
+  // header 区域
+  // ═══════════════════════════════════════════════════════════════════════════
+  &--header-wrapper {
+    box-sizing: border-box;
+    overflow: auto hidden;
+    scrollbar-width: none;
+    border-top-left-radius: var(--clarity-xtable-border-radius);
+    border-top-right-radius: var(--clarity-xtable-border-radius);
+
+    &.clarity-xtable--header-bordered {
+      border-bottom: var(--clarity-xtable-header-bottom-border);
+    }
+  }
+
+  &--header-table,
+  &--body-table {
+    border-spacing: 0;
+    border-collapse: separate;
+  }
+
+  &--header-row {
+    min-height: var(--clarity-xtable-header-cell-height);
+  }
+
+  &--header-cell,
+  &--body-cell {
+    position: relative;
+    box-sizing: border-box;
+    padding: var(--clarity-xtable-cell-padding-v)
+      var(--clarity-xtable-cell-padding-h);
+    line-height: var(--clarity-xtable-cell-line-height);
+    vertical-align: middle;
+    background-color: inherit;
+    border-right: var(--clarity-xtable-cell-right-border);
+    border-bottom: var(--clarity-xtable-border);
+  }
+
+  &--header-cell {
+    font-weight: 600;
+    color: var(--clarity-xtable-header-color);
+    letter-spacing: var(--clarity-xtable-header-letter-spacing);
+    white-space: nowrap;
+    user-select: none;
+    background-color: var(--clarity-xtable-header-bg);
+  }
+
+  &--header-cell-leaf {
+    border-bottom: none;
+  }
+}

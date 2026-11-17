@@ -1,0 +1,107 @@
+diff --git a/es/components/select/src/useSelect.mjs b/es/components/select/src/useSelect.mjs
+index 84bd0e546bcc1b8619d78dc9bcaf21c504e217d4..4802ba9a31356a8eafa066af8d3013e0551015f6 100644
+--- a/es/components/select/src/useSelect.mjs
++++ b/es/components/select/src/useSelect.mjs
+@@ -365,7 +365,7 @@ const useSelect = (props, emit) => {
+   };
+   const deleteSelected = (event) => {
+     event.stopPropagation();
+-    const value = props.multiple ? [] : valueOnClear.value;
++    const value = props.multiple ? [] : '';
+     if (props.multiple) {
+       for (const item of states.selected) {
+         if (item.isDisabled)
+diff --git a/es/components/select-v2/src/defaults.mjs b/es/components/select-v2/src/defaults.mjs
+index 585ab462b5b3ca8e79ed16b9b0d27d1d5eb0c33c..e42141911b27cafbfb532527159046a240aca3eb 100644
+--- a/es/components/select-v2/src/defaults.mjs
++++ b/es/components/select-v2/src/defaults.mjs
+@@ -143,6 +143,8 @@ const SelectProps = buildProps({
+     type: iconPropType,
+     default: ArrowDown
+   },
++  enterSelectPrev: Boolean,
++  caseSensitive: Boolean,
+   ...useEmptyValuesProps,
+   ...useAriaProps(["ariaLabel"])
+ });
+diff --git a/es/components/select-v2/src/useSelect.mjs b/es/components/select-v2/src/useSelect.mjs
+index f5d54bb125ba3d0c546cf7afbe650bb66bd5fb99..21271e104e534c31aec14a670ea4633d67a0fda6 100644
+--- a/es/components/select-v2/src/useSelect.mjs
++++ b/es/components/select-v2/src/useSelect.mjs
+@@ -136,7 +136,7 @@ const useSelect = (props, emit) => {
+     return null;
+   });
+   const filterOptions = (query) => {
+-    const regexp = new RegExp(escapeStringRegexp(query), "i");
++    const regexp = new RegExp(escapeStringRegexp(query), props.caseSensitive ? "" : "i");
+     const isFilterMethodValid = props.filterable && isFunction(props.filterMethod);
+     const isRemoteMethodValid = props.filterable && props.remote && isFunction(props.remoteMethod);
+     const isValidOption = (o) => {
+@@ -480,7 +480,7 @@ const useSelect = (props, emit) => {
+     if (isArray(props.modelValue)) {
+       emptyValue = [];
+     } else {
+-      emptyValue = valueOnClear.value;
++      emptyValue = '';
+     }
+     states.selectedLabel = "";
+     expanded.value = false;
+@@ -524,6 +524,7 @@ const useSelect = (props, emit) => {
+     if (!expanded.value) {
+       return toggleMenu();
+     } else if (~states.hoveringIndex && filteredOptions.value[states.hoveringIndex]) {
++      if (props.enterSelectPrev) return;
+       onSelect(filteredOptions.value[states.hoveringIndex]);
+     }
+   };
+diff --git a/es/components/slot/src/only-child.mjs b/es/components/slot/src/only-child.mjs
+index 39567e16efc4c6902d8e3ae49a2efb39b3ed202f..d74e1f1eb9e6b96d7cc0b8be9a97cd7bda5444c2 100644
+--- a/es/components/slot/src/only-child.mjs
++++ b/es/components/slot/src/only-child.mjs
+@@ -45,6 +45,8 @@ function findFirstLegitChild(node) {
+           continue;
+         case Text:
+         case "svg":
++          if (child.children.trim() === "")
++            continue;
+           return wrapTextContent(child);
+         case Fragment:
+           return findFirstLegitChild(child.children);
+diff --git a/es/components/table/src/table/style-helper.mjs b/es/components/table/src/table/style-helper.mjs
+index 31a3dae3c8525f52a929958ad1e9e78af65f73ea..204a0c7204f138190bd04221236cc6b25d534b55 100644
+--- a/es/components/table/src/table/style-helper.mjs
++++ b/es/components/table/src/table/style-helper.mjs
+@@ -160,7 +160,7 @@ function useStyle(props, layout, store, table) {
+     } else {
+       useEventListener(window, "resize", resizeListener);
+     }
+-    useResizeObserver(table.refs.bodyWrapper, () => {
++    useResizeObserver(table.refs.innerWrapper, () => {
+       var _a, _b;
+       resizeListener();
+       (_b = (_a = table.refs) == null ? void 0 : _a.scrollBarRef) == null ? void 0 : _b.update();
+diff --git a/es/components/table/src/table.mjs b/es/components/table/src/table.mjs
+index 2bc8bda4e29cc97f0ce866ddd6a00ed7e9a7bd48..1fac051f54115d4c741f2cf165bf6eeed9cd0076 100644
+--- a/es/components/table/src/table.mjs
++++ b/es/components/table/src/table.mjs
+@@ -207,6 +207,7 @@ function _sfc_render(_ctx, _cache, $props, $setup, $data, $options) {
+     onMouseleave: _ctx.handleMouseLeave
+   }, [
+     createElementVNode("div", {
++      ref: "innerWrapper",
+       class: normalizeClass(_ctx.ns.e("inner-wrapper"))
+     }, [
+       createElementVNode("div", {
+diff --git a/es/components/tooltip/src/content2.mjs b/es/components/tooltip/src/content2.mjs
+index ef32e459142d282937d2bdaf70cdfe870c185b5b..1c12b936885b1f2b0ac8bf605805a8061cd92a1d 100644
+--- a/es/components/tooltip/src/content2.mjs
++++ b/es/components/tooltip/src/content2.mjs
+@@ -122,7 +122,7 @@ const _sfc_main = /* @__PURE__ */ defineComponent({
+           if ($trigger !== "hover") {
+             onClose();
+           }
+-        });
++        }, { ignore: ['[data-ignore-click-outside="true"]'] });
+       }
+     }, {
+       flush: "post"

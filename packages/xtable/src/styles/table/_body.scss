@@ -1,0 +1,59 @@
+// table/body
+@mixin styles {
+  // ═══════════════════════════════════════════════════════════════════════════
+  // body 区域
+  // ═══════════════════════════════════════════════════════════════════════════
+  &--body-outer {
+    position: relative;
+    z-index: auto;
+    flex: 1 1 0%;
+    width: 100%;
+    min-height: 0;
+    overflow: hidden;
+  }
+
+  &--body-wrapper {
+    min-width: 1px;
+    height: 100%;
+    max-height: inherit;
+    overflow: auto;
+    overflow-anchor: none;
+    scrollbar-width: none;
+    contain: layout style;
+  }
+
+  &--body-inner {
+    box-sizing: content-box;
+  }
+
+  &--body-table {
+    contain: layout style;
+  }
+
+  &--group-sticky {
+    position: sticky;
+    top: 0;
+    z-index: 4;
+    height: 0;
+    color: var(--clarity-xtable-group-color);
+    background-color: var(--clarity-xtable-group-bg);
+  }
+
+  &--summary {
+    position: sticky;
+    z-index: 3;
+    color: var(--clarity-xtable-summary-color);
+    table-layout: fixed;
+    border-spacing: 0;
+    border-collapse: separate;
+    background-color: var(--clarity-xtable-summary-bg);
+
+    &-top {
+      top: 0;
+    }
+
+    &-bottom {
+      bottom: 0;
+    }
+  }
+}

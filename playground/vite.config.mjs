@@ -1,0 +1,65 @@
+import { resolve } from 'path';
+import { fileURLToPath } from 'url';
+import { defineConfig } from 'vite';
+import vue from '@vitejs/plugin-vue';
+import vueJsx from '@vitejs/plugin-vue-jsx';
+import mkcert from 'vite-plugin-mkcert';
+import { createAliases } from '@clarity/devkit/config';
+
+const __dirname = fileURLToPath(new URL('.', import.meta.url));
+
+export default defineConfig({
+  root: __dirname,
+  resolve: {
+    alias: {
+      ...createAliases({
+        'manufacturing-scenes': [],
+        xtable: ['locales', 'utils'],
+        shared: ['locales'],
+        'plugin-pivot': ['locales', 'utils'],
+        'plugin-range': ['locales'],
+        'plugin-find': ['locales'],
+        'plugin-format': ['locales'],
+        'plugin-sparkline': [],
+        'plugin-master-detail': [],
+        'plugin-export': ['locales', 'utils'],
+      }),
+      '@': resolve(__dirname, 'src'),
+    },
+  },
+  plugins: [vue(), vueJsx(), mkcert()],
+  worker: { plugins: () => [vueJsx()] },
+  define: { 'process.env.NODE_ENV': JSON.stringify('production') },
+  css: {
+    preprocessorOptions: {
+      scss: {
+        additionalData: `@use "@/_variable.scss" as *;`,
+        silenceDeprecations: [
+          'global-builtin',
+          'import',
+          'legacy-js-api',
+          'mixed-decls',
+          'new-global',
+        ],
+        javascriptEnabled: true,
+      },
+    },
+  },
+  server: {
+    https: true,
+    host: '0.0.0.0',
+    port: 3100,
+    open: true,
+    hmr: process.env.CLARITY_BROWSER_TEST ? false : undefined,
+    watch: { ignored: ['**/__tests__/**', '**/test-results/**'] },
+    proxy: {
+      '/web': {
+        target: 'https://ibs-sit.midea.com/',
+        changeOrigin: true,
+      },
+    },
+  },
+  build: {
+    outDir: resolve(__dirname, 'dist'),
+  },
+});

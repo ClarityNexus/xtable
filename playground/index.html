@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta
+      name="viewport"
+      content="width=device-width, initial-scale=1.0"
+    />
+    <title>@clarity/xtable</title>
+    <meta
+      name="page-type"
+      content="software"
+    />
+    <meta
+      name="site-kind"
+      content="software"
+    />
+    <script>
+      window.addEventListener(
+        'load',
+        () => {
+          const stylesheet = document.createElement('link');
+          stylesheet.rel = 'stylesheet';
+          stylesheet.href =
+            'https://fonts.googleapis.com/css2?family=Geist:wght@400..700&family=Geist+Mono:wght@400..500&display=swap';
+          document.head.append(stylesheet);
+        },
+        { once: true },
+      );
+    </script>
+  </head>
+  <body>
+    <div id="app"></div>
+    <script
+      type="module"
+      src="/src/main.js"
+    ></script>
+  </body>
+</html>

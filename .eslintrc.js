@@ -1,0 +1,146 @@
+const packageNames = [
+  'shared',
+  'xtable',
+  'plugin-export',
+  'plugin-find',
+  'plugin-format',
+  'plugin-master-detail',
+  'plugin-pivot',
+  'plugin-range',
+  'plugin-sparkline',
+];
+
+const resolve = (path) => require('path').resolve(__dirname, 'packages', path);
+
+const packageAliases = Object.fromEntries(
+  packageNames.map((name) => [`@clarity/${name}`, resolve(`${name}/src`)]),
+);
+
+module.exports = {
+  extends: [
+    '@midea-infra/eslint-config/vue3',
+    /** ==== @vue/eslint-config-prettier ==== */
+    '@vue/eslint-config-prettier',
+    // Turn on prettier rules
+    /** ==== eslint-config-prettier ==== */
+    'plugin:prettier/recommended',
+  ],
+  globals: {
+    globalThis: 'readonly',
+  },
+  rules: {
+    'guard-for-in': 'off',
+    'no-await-in-loop': 'off',
+    'no-bitwise': 'off',
+    'no-param-reassign': 'off',
+    'no-restricted-syntax': 'off',
+    'security/detect-object-injection': 'off',
+  },
+  settings: {
+    polyfills: ['DecompressionStream', 'AbortController'],
+  },
+  overrides: [
+    {
+      files: ['packages/**/*'],
+      settings: {
+        'import/resolver': {
+          'eslint-import-resolver-custom-alias': {
+            packages: ['packages/*'],
+            extensions: ['.js', '.jsx'],
+            alias: {
+              '@': './src',
+              '@clarity/shared/theme/index.css': resolve(
+                'shared/src/index.scss',
+              ),
+              ...packageAliases,
+            },
+          },
+        },
+      },
+    },
+    {
+      files: ['packages/**/__tests__/**'],
+      settings: {
+        'import/resolver': {
+          'eslint-import-resolver-custom-alias': {
+            packages: ['packages/*'],
+            extensions: ['.js', '.jsx'],
+            alias: {
+              ...Object.fromEntries(
+                packageNames.flatMap((name) => [
+                  [`@clarity/${name}/internal`, resolve(`${name}/src`)],
+                  [
+                    `@clarity/${name}/theme/index.css`,
+                    resolve(`${name}/src/index.scss`),
+                  ],
+                  [`@clarity/${name}/utils`, resolve(`${name}/src/public`)],
+                ]),
+              ),
+              ...packageAliases,
+            },
+          },
+        },
+      },
+    },
+    {
+      // 布局几何禁止读 getResizableWidth；提交宽仅用于 commit/API
+      files: [
+        'packages/xtable/src/hooks/use-column-viewport.js',
+        'packages/xtable/src/hooks/use-column-render.js',
+        'packages/xtable/src/hooks/use-column-cache.js',
+        'packages/xtable/src/hooks/use-column-auto-widths.js',
+        'packages/xtable/src/utils/column-fixed.js',
+        'packages/xtable/src/utils/column-viewport-window.js',
+        'packages/xtable/src/utils/column-measure.js',
+        'packages/xtable/src/utils/header.js',
+      ],
+      rules: {
+        'no-restricted-syntax': [
+          'error',
+          {
+            selector: "Identifier[name='getResizableWidth']",
+            message:
+              '布局几何请用 getLayoutWidth / layoutWidths，不要读 getResizableWidth',
+          },
+        ],
+      },
+    },
+    {
+      files: ['playground/**/*'],
+      rules: {
+        'max-lines': 'off',
+      },
+      settings: {
+        'import/resolver': {
+          'eslint-import-resolver-custom-alias': {
+            packages: ['playground'],
+            extensions: ['.js', '.jsx'],
+            alias: {
+              '@': './src',
+              ...Object.fromEntries(
+                ['xtable', 'plugin-pivot', 'plugin-export'].map((name) => [
+                  `@clarity/${name}/utils`,
+                  resolve(`${name}/src/public`),
+                ]),
+              ),
+              ...Object.fromEntries(
+                [
+                  'shared',
+                  'plugin-find',
+                  'plugin-format',
+                  'plugin-pivot',
+                  'plugin-range',
+                  'plugin-sparkline',
+                ].map((name) => [
+                  `@clarity/${name}/theme/index.css`,
+                  resolve(`${name}/src/index.scss`),
+                ]),
+              ),
+              ...packageAliases,
+            },
+          },
+        },
+      },
+    },
+  ],
+};

@@ -1,0 +1,200 @@
+@mixin tokens($namespace) {
+  $control: '[data-clarity-ui-theme="spreadsheet"]';
+
+  #{$control} {
+    --#{$namespace}-color-primary: var(--clarity-xtable-color-primary);
+    --#{$namespace}-color-success: var(--clarity-xtable-color-success);
+    --#{$namespace}-color-warning: var(--clarity-xtable-color-warning);
+    --#{$namespace}-color-danger: var(--clarity-xtable-color-danger);
+    --#{$namespace}-color-error: var(--clarity-xtable-color-error);
+    --#{$namespace}-text-color-primary: var(
+      --clarity-xtable-text-color-primary
+    );
+    --#{$namespace}-text-color-regular: var(--clarity-xtable-font-color);
+    --#{$namespace}-text-color-secondary: var(
+      --clarity-xtable-text-color-secondary
+    );
+    --#{$namespace}-text-color-placeholder: var(
+      --clarity-xtable-text-color-disabled
+    );
+    --#{$namespace}-border-color: var(--clarity-xtable-border-color);
+    --#{$namespace}-border-color-light: var(--clarity-xtable-border-color);
+    --#{$namespace}-border-radius-base: var(--clarity-xtable-border-radius);
+    --#{$namespace}-border-radius-small: var(
+      --clarity-xtable-border-radius-small
+    );
+    --#{$namespace}-font-size-base: var(--clarity-xtable-font-size);
+    --#{$namespace}-font-family: var(--clarity-xtable-font-family);
+    --#{$namespace}-bg-color: var(--clarity-xtable-row-bg);
+    --#{$namespace}-bg-color-overlay: var(--clarity-xtable-row-bg);
+    --#{$namespace}-fill-color-blank: var(--clarity-xtable-row-bg);
+    --#{$namespace}-fill-color-light: var(--clarity-xtable-row-hover-bg);
+    --#{$namespace}-box-shadow-light: var(--clarity-xtable-popup-shadow);
+    --#{$namespace}-transition-duration: var(
+      --clarity-xtable-transition-duration-medium
+    );
+
+    @each $level in 3, 5, 7, 8, 9 {
+      --#{$namespace}-color-primary-light-#{$level}: color-mix(
+        in srgb,
+        var(--clarity-xtable-row-bg) #{$level * 10%},
+        var(--clarity-xtable-color-primary)
+      );
+    }
+
+    --#{$namespace}-color-primary-dark-2: color-mix(
+      in srgb,
+      var(--clarity-xtable-color-primary) 80%,
+      black
+    );
+  }
+
+  .#{$namespace}-button--primary#{$control} {
+    --#{$namespace}-button-bg-color: var(--clarity-xtable-color-primary);
+    --#{$namespace}-button-border-color: var(--clarity-xtable-color-primary);
+    --#{$namespace}-button-hover-bg-color: var(
+      --#{$namespace}-color-primary-dark-2
+    );
+    --#{$namespace}-button-hover-border-color: var(
+      --#{$namespace}-color-primary-dark-2
+    );
+  }
+
+  .clarity-xtable--cell-selection .#{$namespace}-checkbox#{$control} {
+    height: var(--clarity-xtable-editor-height);
+  }
+  .clarity-xtable--filter-popper[data-clarity-theme='spreadsheet']
+    .#{$namespace}-checkbox-group {
+    display: flex;
+    flex-direction: column;
+    gap: var(--clarity-xtable-filter-option-gap);
+  }
+
+  .#{$namespace}-checkbox#{$control} {
+    --#{$namespace}-checkbox-height: var(--clarity-xtable-control-height);
+    --#{$namespace}-checkbox-input-width: 14px;
+    --#{$namespace}-checkbox-input-height: 14px;
+    --#{$namespace}-checkbox-border-radius: 0;
+    --#{$namespace}-checkbox-font-size: var(--clarity-xtable-font-size);
+
+    height: var(--clarity-xtable-control-height);
+    margin-right: 0;
+  }
+
+  #{$control} .#{$namespace}-checkbox__label {
+    padding-left: 6px;
+    font-size: var(--clarity-xtable-font-size);
+  }
+
+  #{$control} .#{$namespace}-checkbox__inner {
+    width: 14px;
+    height: 14px;
+
+    // 勾号随方框居中，避免 UI 库的固定偏移与紧凑尺寸不匹配
+    &::after {
+      top: 50%;
+      left: 50%;
+      width: 3px;
+      height: 6px;
+      border-width: 1px;
+      transform: translate(-50%, -65%) rotate(45deg) scaleY(0);
+    }
+  }
+
+  #{$control}
+    .#{$namespace}-checkbox__input.is-checked
+    .#{$namespace}-checkbox__inner::after {
+    transform: translate(-50%, -65%) rotate(45deg) scaleY(1);
+  }
+
+  .#{$namespace}-button#{$control} {
+    height: var(--clarity-xtable-control-height);
+    padding: 0 var(--clarity-xtable-control-padding-h);
+    font-size: var(--clarity-xtable-font-size);
+    background-image: none;
+    border-radius: 0;
+    box-shadow: none;
+  }
+
+  .clarity-pager[data-clarity-theme='spreadsheet'] {
+    min-height: 28px;
+    padding: 4px 6px;
+    background: var(--site-bg);
+    border-top: var(--clarity-xtable-border);
+  }
+
+  .clarity-pager-buttons
+    .#{$namespace}-button#{$control}
+    + .#{$namespace}-button#{$control} {
+    margin-left: 0;
+  }
+
+  // 分页选择器不属于单元格编辑器，需独立同步控件高度、字号和内边距。
+  .clarity-pager-sizes {
+    .#{$namespace}-select#{$control} {
+      width: 100%;
+    }
+
+    #{$control} .#{$namespace}-select__wrapper {
+      min-height: var(--clarity-xtable-control-height);
+      padding: 0 var(--clarity-xtable-control-padding-h);
+      font-size: var(--clarity-xtable-font-size);
+      line-height: var(--clarity-xtable-control-height);
+      border-radius: 0;
+    }
+  }
+
+  .clarity-xtable--cell-editor > #{$control} {
+    --#{$namespace}-input-height: var(--clarity-xtable-editor-height);
+    --#{$namespace}-component-size: var(--clarity-xtable-editor-height);
+
+    .#{$namespace}-input__wrapper,
+    .#{$namespace}-select__wrapper {
+      min-height: var(--clarity-xtable-editor-height);
+      padding: 0 4px;
+      background: var(--clarity-xtable-row-bg);
+      border-radius: 0;
+    }
+
+    .#{$namespace}-input__inner {
+      height: var(--clarity-xtable-editor-height);
+      font-size: var(--clarity-xtable-font-size);
+      line-height: var(--clarity-xtable-editor-height);
+    }
+  }
+
+  .clarity-xtable--filter-popper[data-clarity-theme='spreadsheet'] {
+    --#{$namespace}-popover-border-radius: 0;
+    --#{$namespace}-popover-padding: var(--clarity-xtable-filter-padding);
+    --#{$namespace}-popover-font-size: var(--clarity-xtable-font-size);
+    --#{$namespace}-popover-bg-color: var(--site-paper);
+    --#{$namespace}-popover-border-color: var(--site-line);
+
+    min-width: 0;
+    max-width: calc(100vw - 16px);
+    padding: var(--clarity-xtable-filter-padding);
+    font-size: var(--clarity-xtable-font-size);
+    line-height: 1.4;
+    background: var(--site-paper);
+    border-color: var(--site-line);
+    border-radius: 0;
+    box-shadow: var(--clarity-xtable-popup-shadow);
+
+    .clarity-xtable--filter-popover-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--clarity-xtable-filter-gap);
+      padding-top: var(--clarity-xtable-filter-padding);
+      margin-top: var(--clarity-xtable-filter-gap);
+      border-top: 1px solid var(--site-line);
+    }
+
+    .#{$namespace}-button + .#{$namespace}-button {
+      margin-left: 0;
+    }
+
+    .clarity-xtable--filter-popover-group > .#{$namespace}-checkbox-group {
+      gap: var(--clarity-xtable-filter-option-gap);
+    }
+  }
+}

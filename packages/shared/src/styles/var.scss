@@ -1,0 +1,186 @@
+@use 'sass:list';
+@use 'sass:map';
+
+$densities: (
+  default: (
+    // 字体与提示浮层
+    font-size: (12px, 14px, 16px),
+    tooltip-font-size: (11px, 12px, 14px),
+    tooltip-padding: (4px 8px, 6px 10px, 8px 12px),
+    // 筛选面板与控件
+    filter-padding: (8px, 12px, 16px),
+    filter-gap: (6px, 8px, 10px),
+    filter-option-gap: (2px, 4px, 6px),
+    control-height: (24px, 28px, 32px),
+    control-padding-h: (8px, 10px, 12px),
+    // 插件面板、图标与状态栏
+    plugin-gap: (6px, 8px, 10px),
+    plugin-padding: (8px, 12px, 16px),
+    plugin-icon-size: (12px, 14px, 16px),
+    plugin-status-height: (28px, 32px, 36px),
+    // 菜单项密度，独立于表格行高
+    menu-font-size: (12px, 14px, 16px),
+    menu-item-padding: (4px 10px, 6px 12px, 8px 14px),
+    menu-item-line-height: (18px, 20px, 22px),
+    menu-item-gap: (6px, 8px, 10px),
+  ),
+  spreadsheet: (
+    // 电子表格主题沿用相同字段，提供更紧凑的尺寸
+    font-size: (11px, 13px, 14px),
+    tooltip-font-size: (11px, 12px, 14px),
+    tooltip-padding: (4px 8px, 6px 10px, 8px 12px),
+    // 筛选面板与控件
+    filter-padding: (6px, 8px, 10px),
+    filter-gap: (4px, 6px, 8px),
+    filter-option-gap: (1px, 2px, 3px),
+    control-height: (20px, 24px, 28px),
+    control-padding-h: (8px, 10px, 12px),
+    // 插件面板、图标与状态栏
+    plugin-gap: (4px, 6px, 8px),
+    plugin-padding: (6px, 8px, 10px),
+    plugin-icon-size: (12px, 14px, 16px),
+    plugin-status-height: (24px, 28px, 32px),
+    // 菜单项密度
+    menu-font-size: (12px, 13px, 14px),
+    menu-item-padding: (2px 8px, 3px 10px, 4px 12px),
+    menu-item-line-height: (16px, 18px, 20px),
+    menu-item-gap: (4px, 6px, 8px),
+  ),
+);
+
+@mixin tokens($theme: default, $size: default) {
+  $index: list.index((small, default, large), $size);
+  $tokens: map.get($densities, $theme);
+
+  @each $name, $values in $tokens {
+    --clarity-xtable-#{$name}: #{list.nth($values, $index)};
+  }
+
+  --clarity-xtable-font-size-small: #{list.nth(map.get($tokens, font-size), 1)};
+  --clarity-xtable-font-size-large: #{list.nth(map.get($tokens, font-size), 3)};
+}
+
+@mixin scope($class) {
+  @each $theme in (default, spreadsheet) {
+    @each $size in (default, small, large) {
+      $selector: $class;
+
+      @if $size != default {
+        $selector: '#{$class}--#{$size}';
+      }
+
+      @if $theme == default {
+        :where(#{$selector}) {
+          @include tokens($theme, $size);
+        }
+      } @else {
+        [data-clarity-theme='spreadsheet']#{$selector} {
+          @include tokens($theme, $size);
+        }
+      }
+    }
+  }
+}
+
+@mixin theme {
+  :where(:root) {
+    // 字体、提示、筛选和菜单的默认密度
+    @include tokens;
+
+    // 表面与文字颜色
+    --clarity-xtable-border-color: rgb(229 230 235);
+    --clarity-xtable-row-bg: rgb(255 255 255);
+    --clarity-xtable-row-hover-bg: rgb(242 243 245);
+    --clarity-xtable-font-color: rgb(29 33 41);
+    --clarity-xtable-text-color-primary: rgb(12 14 16);
+    --clarity-xtable-text-color-secondary: rgb(78 89 105);
+    --clarity-xtable-text-color-disabled: rgb(192 197 207);
+    --clarity-xtable-font-family: inherit;
+    --clarity-xtable-plain-popper-color: inherit;
+
+    // 语义颜色
+    --clarity-xtable-color-primary: rgb(15 95 255);
+    --clarity-xtable-color-success: rgb(0 181 60);
+    --clarity-xtable-color-warning: rgb(255 119 0);
+    --clarity-xtable-color-danger: rgb(237 13 13);
+
+    // 圆角与浮层阴影
+    --clarity-xtable-border-radius: 6px;
+    --clarity-xtable-border-radius-small: 4px;
+    --clarity-xtable-popup-shadow:
+      0 1px 4px 0 rgb(0 0 0 / 8%), 0 4px 12px 0 rgb(0 0 0 / 8%),
+      0 8px 24px 0 rgb(0 0 0 / 8%);
+
+    // 滚动条尺寸与交互颜色
+    --clarity-xtable-scrollbar-size: 12px;
+    --clarity-xtable-scrollbar-thumb-offset: 2px;
+    --clarity-xtable-scrollbar-track-color: transparent;
+    --clarity-xtable-scrollbar-thumb-color: rgb(0 0 0 / 20%);
+    --clarity-xtable-scrollbar-thumb-hover-color: rgb(143 143 143);
+    --clarity-xtable-scrollbar-thumb-active-color: rgb(90 90 90);
+
+    // 动效
+    --clarity-xtable-transition-duration-medium: 0.2s;
+    --clarity-xtable-transition-duration-slow: 0.3s;
+    --clarity-xtable-ease-out: ease;
+
+    // 错误状态与提示浮层
+    --clarity-xtable-color-error: var(--clarity-xtable-color-danger);
+    --clarity-xtable-color-danger-hover: rgb(241 61 54);
+    --clarity-xtable-error-tip-bg: var(--clarity-xtable-color-danger);
+    --clarity-xtable-error-tip-color: rgb(255 255 255);
+    --clarity-xtable-error-tip-shadow: 0 2px 8px rgb(0 0 0 / 12%);
+    --clarity-xtable-error-tip-max-width: min(280px, 50vw);
+    --clarity-xtable-error-tip-padding: 4px 8px;
+    --clarity-xtable-error-tip-offset: 2px;
+
+    // 边框与焦点反馈
+    --clarity-xtable-border: 1px solid var(--clarity-xtable-border-color);
+    --clarity-xtable-focus-color: var(--clarity-xtable-color-primary);
+    --clarity-xtable-focus-ring: inset 0 0 0 2px
+      var(--clarity-xtable-focus-color);
+
+    // 滚动条轨道与拖动状态
+    --clarity-xtable-scrollbar-border-radius: var(
+      --clarity-xtable-border-radius
+    );
+    --clarity-xtable-scrollbar-separator-color: transparent;
+    --clarity-xtable-scrollbar-track-shadow: none;
+    --clarity-xtable-scrollbar-thumb-inset: 0px;
+    --clarity-xtable-scrollbar-thumb-opacity: 0;
+    --clarity-xtable-scrollbar-thumb-drag-opacity: 0.2;
+    --clarity-xtable-scrollbar-thumb-drag-color: var(
+      --clarity-xtable-scrollbar-thumb-hover-color
+    );
+  }
+
+  // 排版组件的局部变量
+  .clarity-typography {
+    --clarity-xtable-border-radius-code: 3px;
+  }
+
+  // 提示浮层默认外观及 light / plain 变体
+  .clarity-popper {
+    --clarity-popper-bg: rgb(29 33 41);
+    --clarity-popper-color: rgb(255 255 255);
+    --clarity-popper-border: rgb(29 33 41);
+    --clarity-popper-radius: var(--clarity-xtable-border-radius);
+    --clarity-popper-shadow: var(--clarity-xtable-popup-shadow);
+    --clarity-popper-padding: var(--clarity-xtable-tooltip-padding);
+    --clarity-popper-font-size: var(--clarity-xtable-tooltip-font-size);
+  }
+
+  .clarity-popper--light {
+    --clarity-popper-bg: var(--clarity-xtable-row-bg);
+    --clarity-popper-color: var(--clarity-xtable-font-color);
+    --clarity-popper-border: var(--clarity-xtable-border-color);
+  }
+
+  .clarity-popper--plain {
+    --clarity-popper-bg: transparent;
+    --clarity-popper-color: var(--clarity-xtable-plain-popper-color);
+    --clarity-popper-border: transparent;
+    --clarity-popper-shadow: none;
+    --clarity-popper-padding: 0;
+  }
+}

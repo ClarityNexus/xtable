@@ -1,0 +1,76 @@
+@forward './var' show tokens, scope;
+@use './var';
+
+@mixin theme {
+  [data-clarity-theme='spreadsheet'] {
+    @include var.tokens(spreadsheet);
+
+    // 语义颜色：主色、状态色与错误反馈
+    --clarity-xtable-color-primary: rgb(33 115 70);
+    --clarity-xtable-color-success: rgb(16 124 16);
+    --clarity-xtable-color-warning: rgb(255 192 0);
+    --clarity-xtable-color-danger: rgb(209 52 56);
+    --clarity-xtable-color-error: var(--clarity-xtable-color-danger);
+    --clarity-xtable-color-danger-hover: rgb(185 40 44);
+
+    // 表面颜色：边框、行背景与悬停背景
+    --clarity-xtable-border-color: rgb(212 212 212);
+    --clarity-xtable-row-bg: rgb(255 255 255);
+    --clarity-xtable-row-hover-bg: rgb(242 242 242);
+
+    // 文字颜色：正文、辅助与禁用状态
+    --clarity-xtable-font-color: rgb(33 33 33);
+    --clarity-xtable-text-color-primary: rgb(33 33 33);
+    --clarity-xtable-text-color-secondary: rgb(102 102 102);
+    --clarity-xtable-text-color-disabled: rgb(166 166 166);
+
+    // 焦点反馈：跟随主题主色
+    --clarity-xtable-focus-color: var(--clarity-xtable-color-primary);
+    --clarity-xtable-focus-ring: inset 0 0 0 2px
+      var(--clarity-xtable-focus-color);
+
+    // 边框与圆角：电子表格采用直角和细网格视觉
+    --clarity-xtable-border-radius: 0;
+    --clarity-xtable-border-radius-small: 0;
+    --clarity-xtable-border-radius-mini: 0;
+    --clarity-xtable-border: 1px solid var(--clarity-xtable-border-color);
+
+    // 浮层阴影：保留层级反馈，弱化默认主题的悬浮感
+    --clarity-xtable-popup-shadow:
+      0 1px 3px rgb(0 0 0 / 12%), 0 1px 2px rgb(0 0 0 / 8%);
+
+    // 滚动条尺寸与颜色：保留轨道宽度，滑块两侧留白并增强状态对比
+    --clarity-xtable-scrollbar-size: 8px;
+    --clarity-xtable-scrollbar-thumb-offset: 1px;
+    --clarity-xtable-scrollbar-track-color: rgb(245 245 243);
+    --clarity-xtable-scrollbar-thumb-color: rgb(132 136 132);
+    --clarity-xtable-scrollbar-thumb-hover-color: rgb(108 113 108);
+    --clarity-xtable-scrollbar-thumb-active-color: rgb(82 89 82);
+    --clarity-xtable-scrollbar-border-radius: 1px;
+
+    // 动效：缩短过渡时间，保持表格交互轻量
+    --clarity-xtable-transition-duration-medium: 80ms;
+    --clarity-xtable-transition-duration-slow: 120ms;
+    --clarity-xtable-ease-out: ease;
+
+    // 错误提示：背景、阴影、宽度约束与定位间距
+    --clarity-xtable-error-tip-bg: var(--clarity-xtable-color-danger);
+    --clarity-xtable-error-tip-color: rgb(255 255 255);
+    --clarity-xtable-error-tip-shadow: 0 1px 4px rgb(0 0 0 / 15%);
+    --clarity-xtable-error-tip-max-width: min(280px, 50vw);
+    --clarity-xtable-error-tip-padding: 4px 8px;
+    --clarity-xtable-error-tip-offset: 1px;
+
+    // 字体：沿用宿主字体族，字号由公共密度配置提供
+    --clarity-xtable-font-family: inherit;
+
+    // 滚动条可见性：弱化轨道边框，滑块与拖动状态始终清晰可见
+    --clarity-xtable-scrollbar-track-shadow: none;
+    --clarity-xtable-scrollbar-thumb-inset: 2px;
+    --clarity-xtable-scrollbar-thumb-opacity: 1;
+    --clarity-xtable-scrollbar-thumb-drag-opacity: 1;
+    --clarity-xtable-scrollbar-thumb-drag-color: var(
+      --clarity-xtable-scrollbar-thumb-active-color
+    );
+  }
+}

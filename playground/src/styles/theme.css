@@ -1,0 +1,108 @@
+:root {
+  --el-color-primary: var(--site-accent);
+  --el-bg-color: var(--site-paper);
+  --el-bg-color-page: var(--site-bg);
+  --el-bg-color-overlay: var(--site-paper);
+  --el-fill-color: var(--site-hair);
+  --el-fill-color-light: var(--site-bg);
+  --el-fill-color-blank: var(--site-paper);
+  --el-text-color-primary: var(--site-ink);
+  --el-text-color-regular: var(--site-body);
+  --el-text-color-secondary: var(--site-muted);
+  --el-text-color-placeholder: var(--site-faint);
+  --el-border-color: var(--site-line);
+  --el-border-color-light: var(--site-line);
+  --el-border-color-lighter: var(--site-hair);
+  /* playground 表面圆角：整体略收一档 */
+  --site-radius-xs: 4px;
+  --site-radius-sm: 6px;
+  --site-radius-md: 8px;
+  --site-radius-lg: 10px;
+  --site-radius-xl: 14px;
+  --site-radius-2xl: 18px;
+
+  /*
+   * 整站刻度（首页 + 示例页共用）
+   * 字号：micro → caption → ui → body → lead → title → h2 → display
+   * 间距：4 的倍数，section > module > block > stack
+   */
+  --site-fs-micro: 12px;
+  --site-fs-caption: 12.5px;
+  --site-fs-ui: 13px;
+  --site-fs-body: 14px;
+  --site-fs-lead: clamp(16px, 1.45vw, 19px);
+  --site-fs-title: 16px;
+  --site-fs-h2: clamp(22px, 2.4vw, 30px);
+  /* 对齐 tasteskill .hero-copy h1 */
+  --site-fs-display: clamp(40px, 6vw, 72px);
+  --site-lh-tight: 1.02;
+  --site-lh-snug: 1.32;
+  --site-lh-body: 1.55;
+  --site-track-tight: -0.042em;
+  --site-track-ui: -0.01em;
+
+  --site-space-1: 4px;
+  --site-space-2: 8px;
+  --site-space-3: 12px;
+  --site-space-4: 16px;
+  --site-space-5: 20px;
+  --site-space-6: 24px;
+  --site-space-7: 32px;
+  --site-space-8: 40px;
+  --site-space-9: 48px;
+  --site-space-10: 64px;
+
+  --site-pad-x: clamp(18px, 3.6vw, 40px);
+  --site-pad-x-tight: clamp(12px, 2.2vw, 20px);
+  /* 略收于 tasteskill --w-wide 1080，舞台比例仍 1200÷694 */
+  --site-content: 1080px;
+  --site-content-wide: 1080px;
+  --site-preview-w: 1000px;
+  --site-measure: 880px;
+  --site-stage-ratio: 1200 / 694;
+  --site-section-gap: clamp(48px, 6.5vw, 72px);
+  --site-module-gap: clamp(24px, 3vw, 36px);
+  --site-block-gap: 20px;
+  --site-stack-gap: 12px;
+  --site-control-h: 40px;
+  --site-header-h: 44px;
+  --site-header-top: 14px;
+  --site-sticky-top: calc(var(--site-header-top) + var(--site-header-h) + 10px);
+  --site-icon-sm: 16px;
+  --site-icon-md: 14px;
+  --site-icon-lg: 14px;
+}
+
+/*
+ * 纸 / 霜瓷
+ * hero 渐变依赖：ink-deep → ink-2 → rust → accent-deep → accent-hot → peach → bg
+ */
+:root {
+  /* 冷瓷灰底 + 钴青强调，hero 从墨蓝沉到瓷器亮 */
+  --site-bg: #e9edf2;
+  --site-bg-rgb: 233, 237, 242;
+  --site-paper: #fbfcfe;
+  --site-ink: #0a1220;
+  --site-ink-2: #15263f;
+  --site-ink-deep: #050910;
+  --site-muted: #0a122099;
+  --site-body: #1a2738;
+  --site-faint: #0a122088;
+  --site-line: #0a12201a;
+  --site-hair: #dde4ec;
+  --site-track: #0a122040;
+  --site-accent: #2a62c9;
+  --site-accent-hot: #4b85e6;
+  --site-accent-deep: #1848a8;
+  --site-rust: #12325c;
+  --site-peach: #a9c8f5;
+  --site-focus: #2a62c9;
+  --site-glow: color-mix(in srgb, #4b85e6 26%, transparent);
+  --site-sunk: #dde4ec;
+  --site-surface-hover: #eef3f9;
+  --site-on-deep: #f4f7fc;
+  --site-on-deep-muted: color-mix(in srgb, #f4f7fc 84%, transparent);
+  --site-lift: #ffffff;
+  --site-lift-ink: #0a1220;
+  --site-lift-hover: #f4f7fc;
+}

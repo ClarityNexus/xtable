@@ -1,0 +1,15 @@
+@use 'sass:meta';
+@use '@clarity/shared/theme/src/styles/spreadsheet.scss' as shared;
+@use './styles/var';
+@use './styles/spreadsheet';
+
+@include shared.scope('.clarity-xtable');
+@include shared.scope('.clarity-xtable--wrapper');
+@include var.theme;
+@include meta.load-css('./styles/table');
+
+@include shared.scope('.clarity-pager');
+@include meta.load-css('./styles/pager');
+@include meta.load-css('./styles/interaction');
+
+@include spreadsheet.theme;

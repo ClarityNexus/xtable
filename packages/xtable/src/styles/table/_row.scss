@@ -1,0 +1,63 @@
+// table/row
+@mixin styles {
+  // ═══════════════════════════════════════════════════════════════════════════
+  // 行
+  // ═══════════════════════════════════════════════════════════════════════════
+  &--row {
+    min-height: var(--clarity-xtable-row-height);
+    background-color: var(--clarity-xtable-row-bg);
+    transition: var(--clarity-xtable-row-transition);
+
+    &:hover,
+    &-hover {
+      background-color: var(--clarity-xtable-row-hover-bg);
+    }
+
+    &-stripe {
+      background-color: var(--clarity-xtable-stripe-bg);
+    }
+
+    &-current {
+      background-color: var(--clarity-xtable-row-current-bg);
+    }
+
+    &-summary {
+      position: sticky;
+      z-index: 3;
+      font-weight: 600;
+      color: var(--clarity-xtable-summary-color);
+      background-color: var(--clarity-xtable-summary-bg);
+    }
+
+    &-summary-top {
+      top: 0;
+    }
+
+    &-summary-bottom {
+      bottom: 0;
+    }
+
+    &-group {
+      min-height: var(--clarity-xtable-group-row-height);
+      font-weight: 600;
+      color: var(--clarity-xtable-group-color);
+      cursor: pointer;
+      background-color: var(--clarity-xtable-group-bg);
+
+      &:hover {
+        background-color: var(--clarity-xtable-group-hover-bg);
+      }
+    }
+
+    &-expand {
+      min-height: 0;
+    }
+
+    &-expand-sticky {
+      position: sticky;
+      top: 0;
+      z-index: 3;
+      background-color: var(--clarity-xtable-row-bg);
+    }
+  }
+}

@@ -1,0 +1,15 @@
+.clarity-xtable--empty-content {
+  display: grid;
+  gap: 8px;
+  justify-items: center;
+}
+
+.clarity-xtable--empty-image {
+  width: 100px;
+  height: auto;
+}
+
+.clarity-xtable--empty-text {
+  font-size: var(--clarity-xtable-font-size);
+  color: var(--clarity-xtable-text-color-disabled);
+}

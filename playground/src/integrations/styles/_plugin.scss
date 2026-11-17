@@ -1,0 +1,49 @@
+@use '@clarity/shared/theme/src/styles/var.scss' as density;
+
+@mixin theme {
+  @include density.scope('.clarity-ui-popper');
+  @include density.scope('.clarity-ui-tooltip');
+  @include density.scope('.clarity-ui-slider-tooltip');
+
+  .clarity-ui-slider-tooltip {
+    padding: var(--clarity-xtable-tooltip-padding);
+    font-size: var(--clarity-xtable-tooltip-font-size);
+  }
+
+  .clarity-ui-tooltip[data-clarity-theme] {
+    padding: var(--clarity-xtable-tooltip-padding);
+    font-size: var(--clarity-xtable-tooltip-font-size);
+    border-radius: var(--clarity-xtable-border-radius);
+  }
+}
+
+@mixin tokens($namespace) {
+  .clarity-ui-popper[data-clarity-theme] {
+    --#{$namespace}-font-size-base: var(--clarity-xtable-font-size);
+    --#{$namespace}-component-size: var(--clarity-xtable-control-height);
+    --#{$namespace}-component-size-small: var(--clarity-xtable-control-height);
+    --#{$namespace}-component-size-large: var(--clarity-xtable-control-height);
+
+    font-size: var(--clarity-xtable-font-size);
+
+    .#{$namespace}-select-dropdown__item,
+    .#{$namespace}-select-dropdown__option-item {
+      height: var(--clarity-ui-option-height);
+      padding: 0 var(--clarity-xtable-control-padding-h);
+      font-size: var(--clarity-xtable-font-size);
+      line-height: var(--clarity-ui-option-height);
+    }
+  }
+
+  .clarity-ui-popper[data-clarity-theme='spreadsheet'] {
+    --#{$namespace}-color-primary: var(--clarity-xtable-color-primary);
+    --#{$namespace}-text-color-primary: var(
+      --clarity-xtable-text-color-primary
+    );
+    --#{$namespace}-text-color-regular: var(--clarity-xtable-font-color);
+    --#{$namespace}-bg-color-overlay: var(--clarity-xtable-row-bg);
+    --#{$namespace}-fill-color-blank: var(--clarity-xtable-row-bg);
+    --#{$namespace}-border-color-light: var(--clarity-xtable-border-color);
+    --#{$namespace}-border-radius-base: var(--clarity-xtable-border-radius);
+  }
+}

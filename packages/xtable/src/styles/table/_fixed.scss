@@ -1,0 +1,104 @@
+// table/fixed
+@mixin styles {
+  // ═══════════════════════════════════════════════════════════════════════════
+  // 固定列
+  // ═══════════════════════════════════════════════════════════════════════════
+  // sticky 单元格必须自带不透明底：仅 inherit 行背景时，横向滚动内容会从下方透出
+  &--header-cell-fixed {
+    position: sticky;
+    background-color: var(--clarity-xtable-header-bg);
+
+    &::after {
+      position: absolute;
+      top: 0;
+      bottom: -1px;
+      width: 10px;
+      overflow: hidden;
+      pointer-events: none;
+      touch-action: none;
+      content: '';
+      box-shadow: none;
+    }
+  }
+
+  &--body-cell-fixed {
+    position: sticky;
+    background-color: var(--clarity-xtable-row-bg);
+
+    // 与行背景同 transition，避免固定列瞬时变色、滚动区渐变造成两侧不同步
+    transition: var(--clarity-xtable-row-transition);
+
+    &::after {
+      position: absolute;
+      top: 0;
+      bottom: -1px;
+      width: 10px;
+      overflow: hidden;
+      pointer-events: none;
+      touch-action: none;
+      content: '';
+      box-shadow: none;
+    }
+  }
+
+  &--row-stripe &--body-cell-fixed {
+    background-color: var(--clarity-xtable-stripe-bg);
+  }
+
+  &--row-current &--body-cell-fixed {
+    background-color: var(--clarity-xtable-row-current-bg);
+  }
+
+  &--row-hover &--body-cell-fixed {
+    background-color: var(--clarity-xtable-row-hover-bg);
+  }
+
+  &--row-group &--body-cell-fixed {
+    background-color: var(--clarity-xtable-group-bg);
+  }
+
+  &--row-summary &--body-cell-fixed {
+    background-color: var(--clarity-xtable-summary-bg);
+  }
+
+  // :hover 特异性高于 class，须排在 stripe/hover/group/summary 之后
+  &--row:hover &--body-cell-fixed {
+    background-color: var(--clarity-xtable-row-hover-bg);
+  }
+
+  &--row-group:hover &--body-cell-fixed {
+    background-color: var(--clarity-xtable-group-hover-bg);
+  }
+
+  &--body-cell-fixed#{&}--body-cell-focused {
+    background-color: var(--clarity-xtable-focus-bg);
+  }
+
+  &--header-cell-fixed-left,
+  &--body-cell-fixed-left {
+    &::after {
+      right: -10px;
+    }
+  }
+
+  &--header-cell-fixed-right,
+  &--body-cell-fixed-right {
+    &::after {
+      left: -10px;
+    }
+  }
+
+  &--header-cell-fixed-shadow-right,
+  &--body-cell-fixed-shadow-right {
+    &::after {
+      box-shadow: inset 10px 0 10px -10px var(--clarity-xtable-shadow-color);
+    }
+  }
+
+  &--header-cell-fixed-shadow-left,
+  &--body-cell-fixed-shadow-left {
+    &::after {
+      box-shadow: inset -10px 0 10px -10px var(--clarity-xtable-shadow-color);
+    }
+  }
+}

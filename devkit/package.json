@@ -1,0 +1,20 @@
+{
+  "name": "@clarity/devkit",
+  "private": true,
+  "version": "0.0.0",
+  "description": "Workspace build, test and verification tooling for Clarity packages",
+  "type": "module",
+  "exports": {
+    "./vitest/config": "./vitest/config.mjs",
+    "./vitest/setup": "./vitest/setup.js",
+    "./playwright/config": "./playwright/config.mjs",
+    "./config": "./build/config.mjs",
+    "./build": "./build/build.mjs",
+    "./benchmark-source": "./build/benchmark-source.mjs"
+  },
+  "devDependencies": {
+    "@tanstack/vue-virtual": "3.13.51",
+    "ag-grid-community": "36.2.0",
+    "source-map-js": "1.2.1"
+  }
+}

@@ -1,0 +1,10 @@
+.idea/
+.vscode/
+.history/
+.temp/
+.svn/
+
+/dist/
+/node_modules/
+/public/
+*.html

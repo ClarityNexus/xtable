@@ -1,0 +1,7 @@
+packages:
+  - 'packages/*'
+  - 'playground'
+  - 'devkit'
+publicHoistPattern:
+  - '*eslint*'
+  - '*prettier*'

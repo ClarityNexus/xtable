@@ -1,0 +1,17 @@
+@use 'sass:meta';
+@use './styles/var';
+@use './styles/spreadsheet';
+
+@include var.theme;
+@include meta.load-css('./styles/scrollbar');
+@include meta.load-css('./styles/virtual-list');
+@include meta.load-css('./styles/empty');
+@include meta.load-css('./styles/selection-frame');
+@include meta.load-css('./styles/typography');
+
+@include var.scope('.clarity-xtable--context-menu-shell');
+@include meta.load-css('./styles/context-menu');
+@include var.scope('.clarity-popper');
+@include meta.load-css('./styles/popper');
+
+@include spreadsheet.theme;

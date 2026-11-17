@@ -1,0 +1,139 @@
+// table/cell
+@mixin styles {
+  // ═══════════════════════════════════════════════════════════════════════════
+  // 单元格
+  // ═══════════════════════════════════════════════════════════════════════════
+  &--body-cell {
+    &-expand {
+      padding: var(--clarity-xtable-expanded-padding);
+      overflow: hidden;
+      white-space: normal;
+    }
+
+    &:focus,
+    &-focused {
+      outline: none;
+    }
+
+    &-focused {
+      background-color: var(--clarity-xtable-focus-bg);
+    }
+
+    &-align-center {
+      text-align: center;
+    }
+
+    &-align-right {
+      text-align: right;
+    }
+
+    &.clarity-xtable--body-cell-changed::before {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 0;
+      height: 0;
+      content: '';
+      border-top: var(--clarity-xtable-changed-marker-size) solid
+        var(--clarity-xtable-color-danger);
+      border-right: var(--clarity-xtable-changed-marker-size) solid transparent;
+      border-top-left-radius: var(--clarity-xtable-border-radius-small);
+    }
+  }
+
+  &--cell-content {
+    display: flex;
+    align-items: center;
+    min-width: 0;
+  }
+
+  &--header-cell > &--cell-content {
+    gap: var(--clarity-xtable-header-content-gap);
+    min-height: calc(
+      var(--clarity-xtable-header-cell-height) - 2 *
+        var(--clarity-xtable-cell-padding-v) - 1px
+    );
+  }
+
+  &--header-cell-leaf > &--cell-content {
+    min-height: calc(
+      var(--clarity-xtable-header-cell-height) - 2 *
+        var(--clarity-xtable-cell-padding-v) - var(
+          --clarity-xtable-header-border-width
+        )
+    );
+  }
+
+  &--cell-selection {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    line-height: 0;
+  }
+
+  // 原生表格行不可靠支持 min-height，由内容容器保证最小行高。
+  &--body-cell > &--cell-content,
+  &--body-cell > &--cell-selection {
+    min-height: var(--clarity-xtable-editor-height);
+  }
+
+  &--body-cell-summary > &--cell-content {
+    flex-direction: column;
+    align-items: stretch;
+    justify-content: center;
+  }
+
+  &--cell-editor {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    width: 100%;
+    min-height: var(--clarity-xtable-editor-height);
+  }
+
+  &--cell-editor-msg {
+    position: absolute;
+    top: calc(100% + var(--clarity-xtable-error-tip-offset));
+    left: 0;
+    z-index: 20;
+    max-width: var(--clarity-xtable-error-tip-max-width);
+    padding: var(--clarity-xtable-error-tip-padding);
+    font-size: var(--clarity-xtable-font-size-small);
+    line-height: 1.4;
+    color: var(--clarity-xtable-error-tip-color);
+    pointer-events: none;
+    visibility: hidden;
+    background-color: var(--clarity-xtable-error-tip-bg);
+    border-radius: var(--clarity-xtable-border-radius-mini);
+    box-shadow: var(--clarity-xtable-error-tip-shadow);
+    opacity: 0;
+  }
+
+  &--cell-editor-error:is(:focus-within, :hover) &--cell-editor-msg {
+    visibility: visible;
+    opacity: 1;
+  }
+
+  &--cell-text {
+    flex: 1;
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  // 单元格对齐（header-cell 的 align / titleAlign 通过 flex justify-content 实现）
+  &--header-cell-align-center &--cell-content,
+  &--header-cell-title-align-center &--cell-content {
+    justify-content: center;
+  }
+
+  &--header-cell-align-right &--cell-content,
+  &--header-cell-title-align-right &--cell-content {
+    justify-content: flex-end;
+  }
+
+  &--header-cell-title-align-left &--cell-content {
+    justify-content: flex-start;
+  }
+}

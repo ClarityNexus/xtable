@@ -1,0 +1,112 @@
+@mixin tokens($namespace) {
+  $control: '[data-clarity-ui-theme="default"]';
+
+  .clarity-xtable--cell-editor > #{$control} {
+    --#{$namespace}-input-height: var(--clarity-xtable-editor-height);
+    --#{$namespace}-component-size: var(--clarity-xtable-editor-height);
+
+    .#{$namespace}-input__wrapper,
+    .#{$namespace}-select__wrapper {
+      min-height: var(--clarity-xtable-editor-height);
+      padding: 0 8px;
+      border-radius: var(--clarity-xtable-border-radius-small);
+    }
+
+    .#{$namespace}-input__inner {
+      height: var(--clarity-xtable-editor-height);
+      font-size: var(--clarity-xtable-font-size);
+      line-height: var(--clarity-xtable-editor-height);
+    }
+  }
+
+  .clarity-xtable--cell-selection .#{$namespace}-checkbox#{$control} {
+    height: var(--clarity-xtable-editor-height);
+    margin-right: 0;
+  }
+
+  .clarity-pager-buttons
+    .#{$namespace}-button#{$control}
+    + .#{$namespace}-button#{$control} {
+    margin-left: 0;
+  }
+
+  .clarity-pager {
+    .#{$namespace}-button#{$control} {
+      height: var(--clarity-xtable-control-height);
+      padding: 0 var(--clarity-xtable-control-padding-h);
+      font-size: var(--clarity-xtable-font-size);
+    }
+
+    .#{$namespace}-select#{$control} {
+      width: 100%;
+    }
+
+    #{$control} .#{$namespace}-select__wrapper {
+      min-height: var(--clarity-xtable-control-height);
+      padding: 0 var(--clarity-xtable-control-padding-h);
+      font-size: var(--clarity-xtable-font-size);
+      line-height: var(--clarity-xtable-control-height);
+    }
+  }
+
+  .clarity-xtable--filter-popper[data-clarity-theme='default'] {
+    --#{$namespace}-popover-border-radius: var(--clarity-xtable-border-radius);
+    --#{$namespace}-popover-padding: var(--clarity-xtable-filter-padding);
+    --#{$namespace}-popover-font-size: var(--clarity-xtable-font-size);
+
+    min-width: 180px;
+    max-width: calc(100vw - 16px);
+    padding: var(--clarity-xtable-filter-padding);
+    font-size: var(--clarity-xtable-font-size);
+    border-radius: var(--clarity-xtable-border-radius);
+    box-shadow: var(--clarity-xtable-popup-shadow);
+
+    .clarity-xtable--filter-popover-group > .#{$namespace}-checkbox-group {
+      display: flex;
+      flex-direction: column;
+      gap: var(--clarity-xtable-filter-option-gap);
+    }
+
+    .#{$namespace}-checkbox {
+      height: var(--clarity-xtable-control-height);
+      margin-right: 0;
+    }
+
+    .#{$namespace}-button {
+      height: var(--clarity-xtable-control-height);
+      padding: 0 var(--clarity-xtable-control-padding-h);
+      font-size: var(--clarity-xtable-font-size);
+    }
+
+    .#{$namespace}-checkbox__input {
+      align-items: center;
+    }
+
+    .#{$namespace}-checkbox__inner::after {
+      top: 50%;
+      left: 50%;
+      width: 3px;
+      height: 6px;
+      border-width: 1px;
+      transform: translate(-50%, -65%) rotate(45deg) scaleY(0);
+    }
+
+    .#{$namespace}-checkbox__input.is-checked
+      .#{$namespace}-checkbox__inner::after {
+      transform: translate(-50%, -65%) rotate(45deg) scaleY(1);
+    }
+
+    .clarity-xtable--filter-popover-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--clarity-xtable-filter-gap);
+      padding-top: var(--clarity-xtable-filter-padding);
+      margin-top: var(--clarity-xtable-filter-gap);
+      border-top: var(--clarity-xtable-border);
+    }
+
+    .#{$namespace}-button + .#{$namespace}-button {
+      margin-left: 0;
+    }
+  }
+}

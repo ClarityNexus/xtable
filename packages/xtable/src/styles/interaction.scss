@@ -1,0 +1,46 @@
+.clarity-xtable--scrollbar-x-top {
+  .clarity-xtable--scrollbar-h-track {
+    top: 0;
+    bottom: auto;
+    box-shadow: var(--clarity-xtable-scrollbar-track-shadow);
+  }
+
+  .clarity-xtable--scrollbar-v-track.has-h {
+    top: var(--clarity-xtable-scrollbar-size);
+    bottom: 0;
+  }
+}
+
+.clarity-xtable-resizing-col,
+.clarity-xtable-resizing-col * {
+  cursor: col-resize;
+  user-select: none;
+}
+
+.clarity-xtable-resizing-row,
+.clarity-xtable-resizing-row * {
+  cursor: row-resize;
+  user-select: none;
+}
+
+.clarity-xtable--scrollbar-always-on,
+.clarity-xtable--body-outer:hover {
+  .clarity-xtable--scrollbar-v-thumb,
+  .clarity-xtable--scrollbar-h-thumb {
+    opacity: 1;
+  }
+}
+
+.clarity-xtable[data-clarity-theme='spreadsheet'] {
+  .clarity-xtable--body-outer:has(> .clarity-xtable--scrollbar-h-track) {
+    box-sizing: border-box;
+    padding-bottom: var(--clarity-xtable-scrollbar-size);
+  }
+
+  &.clarity-xtable--scrollbar-x-top {
+    .clarity-xtable--body-outer:has(> .clarity-xtable--scrollbar-h-track) {
+      padding-top: var(--clarity-xtable-scrollbar-size);
+      padding-bottom: 0;
+    }
+  }
+}

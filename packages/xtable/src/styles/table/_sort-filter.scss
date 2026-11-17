@@ -1,0 +1,174 @@
+// table/sort-filter
+@mixin styles {
+  // ═══════════════════════════════════════════════════════════════════════════
+  // 排序
+  // ═══════════════════════════════════════════════════════════════════════════
+  &--filter-icon {
+    opacity: var(--clarity-xtable-icon-opacity);
+  }
+
+  &--sort-icon,
+  &--filter-icon {
+    display: inline-flex;
+    flex-shrink: 0;
+    align-items: center;
+    justify-content: center;
+    width: var(--clarity-xtable-icon-size);
+    height: var(--clarity-xtable-icon-size);
+    padding: 0;
+    font-size: var(--clarity-xtable-icon-font-size);
+    color: inherit;
+    cursor: pointer;
+    background: transparent;
+    border: none;
+    transition:
+      opacity var(--clarity-xtable-transition-duration),
+      color var(--clarity-xtable-transition-duration);
+
+    &:hover {
+      opacity: var(--clarity-xtable-icon-hover-opacity);
+    }
+
+    &:focus-visible {
+      outline: none;
+      box-shadow: var(--clarity-xtable-header-focus-ring);
+      opacity: 1;
+    }
+  }
+
+  &--filter-icon.clarity-xtable--filter-icon-active {
+    color: var(--clarity-xtable-header-active-icon-color);
+    opacity: 1;
+  }
+
+  &--sort-arrow {
+    opacity: var(--clarity-xtable-icon-opacity);
+
+    &.clarity-xtable--sort-arrow-active {
+      color: var(--clarity-xtable-header-active-icon-color);
+      opacity: 1;
+    }
+  }
+
+  // ═══════════════════════════════════════════════════════════════════════════
+  // 筛选弹窗
+  // ═══════════════════════════════════════════════════════════════════════════
+  &--filter-popover-actions {
+    padding-top: 8px;
+  }
+
+  // ═══════════════════════════════════════════════════════════════════════════
+  // 列宽拖拽
+  // ═══════════════════════════════════════════════════════════════════════════
+  &--resize-readout {
+    position: absolute;
+    top: 4px;
+    padding: 0 4px;
+    font-size: 11px;
+    font-variant-numeric: tabular-nums;
+    line-height: 16px;
+    color: var(--clarity-xtable-row-bg);
+    white-space: nowrap;
+    background: var(--clarity-xtable-focus-color);
+    border-radius: var(--clarity-xtable-border-radius-mini);
+  }
+
+  &--col-resize-guide &--resize-readout {
+    right: calc(100% + 2px);
+  }
+
+  &--row-resize-guide &--resize-readout {
+    top: auto;
+    bottom: 5px;
+    left: 4px;
+  }
+
+  &--col-resize-guide,
+  &--row-resize-guide {
+    position: absolute;
+    z-index: 99;
+    pointer-events: none;
+    opacity: 0;
+    transition:
+      opacity 0.2s cubic-bezier(0.4, 0, 0.2, 1),
+      background-color 0.2s cubic-bezier(0.4, 0, 0.2, 1),
+      width 0.2s cubic-bezier(0.4, 0, 0.2, 1),
+      height 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+
+    &.clarity-xtable--col-resize-guide-hover,
+    &.clarity-xtable--col-resize-guide-active,
+    &.clarity-xtable--row-resize-guide-hover,
+    &.clarity-xtable--row-resize-guide-active {
+      --clarity-xtable-resize-guide-size: 2px;
+
+      opacity: 1;
+    }
+  }
+
+  &--col-resize-guide {
+    top: 0;
+    width: var(--clarity-xtable-resize-guide-size);
+    height: 100%;
+
+    &.clarity-xtable--col-resize-guide-active {
+      background-color: var(--clarity-xtable-focus-color);
+    }
+  }
+
+  &--row-resize-guide {
+    top: 0;
+    right: 0;
+    left: 0;
+    height: var(--clarity-xtable-resize-guide-size);
+
+    &.clarity-xtable--row-resize-guide-hover,
+    &.clarity-xtable--row-resize-guide-active {
+      background-color: var(--clarity-xtable-focus-color);
+    }
+  }
+
+  &--column-resize-handle {
+    position: absolute;
+    top: 0;
+    right: 0;
+    z-index: 2;
+    width: var(--clarity-xtable-resize-handle-size);
+    height: 100%;
+    padding: 0;
+    appearance: none;
+    cursor: col-resize;
+    user-select: none;
+    background: none;
+    border: none;
+    outline: none;
+
+    &::after {
+      position: absolute;
+      top: 50%;
+      right: 0;
+      width: var(--clarity-xtable-resize-guide-size);
+      height: var(--clarity-xtable-resize-handle-line-height);
+      content: '';
+      background-color: var(--clarity-xtable-resize-handle-line);
+      transition:
+        background-color 0.2s cubic-bezier(0.4, 0, 0.2, 1),
+        width 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+      transform: translateY(-50%);
+    }
+  }
+
+  // 介于基础 ::after 与 :hover::after 之间，满足 no-descending-specificity
+  &--header-multi &--column-resize-handle::after {
+    top: 0;
+    height: 100%;
+    transform: none;
+  }
+
+  &--column-resize-handle:hover {
+    --clarity-xtable-resize-guide-size: 2px;
+  }
+
+  &--column-resize-handle:hover::after {
+    background-color: var(--clarity-xtable-focus-color);
+  }
+}

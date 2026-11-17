@@ -1,0 +1,126 @@
+.clarity-typography {
+  font-feature-settings: normal;
+  font-variant: normal;
+  color: var(--clarity-xtable-text-color-primary);
+  word-break: break-word;
+}
+
+.clarity-typography mark {
+  padding: 0;
+  background-color: var(--clarity-typography-mark-bg, rgb(255 229 143));
+}
+
+.clarity-typography code,
+.clarity-typography kbd {
+  padding-inline: 0.4em;
+  margin: 0 0.2em;
+  border: 1px solid
+    var(--clarity-typography-code-border-color, rgb(100 100 100 / 20%));
+  border-radius: var(--clarity-xtable-border-radius-code);
+}
+
+.clarity-typography code {
+  padding-block: 0.2em 0.1em;
+  font-size: 85%;
+  background: var(--clarity-typography-code-bg, rgb(150 150 150 / 10%));
+}
+
+.clarity-typography kbd {
+  padding-block: 0.15em 0.1em;
+  font-size: 90%;
+  background: var(--clarity-typography-kbd-bg, rgb(150 150 150 / 6%));
+  border-bottom-width: 2px;
+}
+
+.clarity-typography-ellipsis-single-line code,
+.clarity-typography-ellipsis-single-line kbd {
+  box-sizing: content-box;
+  display: inline-block;
+  max-width: calc(100% - 1.2em);
+  padding-block: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  vertical-align: bottom;
+}
+
+.clarity-typography u,
+.clarity-typography ins {
+  text-decoration: underline;
+  text-decoration-skip-ink: auto;
+}
+
+.clarity-typography s,
+.clarity-typography del {
+  text-decoration: line-through;
+}
+
+.clarity-typography strong {
+  font-weight: 600;
+}
+
+.clarity-typography.clarity-typography-secondary {
+  color: var(--clarity-xtable-text-color-secondary);
+}
+
+.clarity-typography.clarity-typography-primary {
+  color: var(--clarity-xtable-color-primary);
+}
+
+.clarity-typography.clarity-typography-success {
+  color: var(--clarity-xtable-color-success);
+}
+
+.clarity-typography.clarity-typography-warning {
+  color: var(--clarity-xtable-color-warning);
+}
+
+.clarity-typography.clarity-typography-danger {
+  color: var(--clarity-xtable-color-error);
+}
+
+a.clarity-typography {
+  cursor: pointer;
+}
+
+a.clarity-typography.clarity-typography-danger:active,
+a.clarity-typography.clarity-typography-danger:focus,
+a.clarity-typography.clarity-typography-danger:hover {
+  color: var(--clarity-xtable-color-danger-hover);
+}
+
+.clarity-typography.clarity-typography-disabled {
+  color: var(--clarity-xtable-text-color-disabled);
+  cursor: not-allowed;
+  user-select: none;
+}
+
+.clarity-typography-ellipsis {
+  display: inline-block;
+  max-width: 100%;
+}
+
+.clarity-typography-ellipsis-single-line {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+a.clarity-typography-ellipsis-single-line,
+span.clarity-typography-ellipsis-single-line {
+  vertical-align: bottom;
+}
+
+.clarity-typography-ellipsis-multiple-line {
+  display: -webkit-inline-box;
+  overflow: hidden;
+  -webkit-box-orient: vertical;
+}
+
+.clarity-typography-copy {
+  margin-left: 4px;
+  color: var(--clarity-xtable-color-primary);
+  text-decoration: none;
+  cursor: pointer;
+  outline: none;
+  transition: color var(--clarity-xtable-transition-duration-slow);
+}

@@ -1,0 +1,156 @@
+// table/expand-group
+@mixin styles {
+  // ═══════════════════════════════════════════════════════════════════════════
+  // 展开
+  // ═══════════════════════════════════════════════════════════════════════════
+  &--expand-icon {
+    display: inline-flex;
+    flex-shrink: 0;
+    align-items: center;
+    justify-content: center;
+    width: var(--clarity-xtable-icon-size);
+    height: var(--clarity-xtable-icon-size);
+    padding: 0;
+    vertical-align: middle;
+    cursor: pointer;
+    background: none;
+    border: none;
+    transition: transform var(--clarity-xtable-transition-duration-medium);
+
+    &-expanded {
+      transform: rotate(90deg);
+    }
+
+    &-loading {
+      cursor: default;
+      animation: clarity-xtable-spin 1s linear infinite;
+    }
+  }
+
+  @keyframes clarity-xtable-spin {
+    from {
+      transform: rotate(0deg);
+    }
+
+    to {
+      transform: rotate(360deg);
+    }
+  }
+
+  // ═══════════════════════════════════════════════════════════════════════════
+  // 操作反馈动效（删除 / 隐藏 / 显示）
+  // ═══════════════════════════════════════════════════════════════════════════
+  &--row-exiting,
+  &--row-entering,
+  &--col-exiting,
+  &--col-exiting-delete,
+  &--col-entering,
+  &--item-exiting,
+  &--item-entering,
+  &--flash {
+    pointer-events: none;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    &--row-exiting,
+    &--row-entering,
+    &--col-exiting,
+    &--col-exiting-delete,
+    &--col-entering,
+    &--item-exiting,
+    &--item-entering,
+    &--flash {
+      transition: none;
+      animation: none;
+    }
+  }
+
+  // ═══════════════════════════════════════════════════════════════════════════
+  // 行分组
+  // ═══════════════════════════════════════════════════════════════════════════
+  &--body-cell-group {
+    position: sticky;
+    top: 0;
+    z-index: 3;
+    color: var(--clarity-xtable-group-color);
+    white-space: nowrap;
+    vertical-align: middle;
+    background-color: var(--clarity-xtable-group-bg);
+  }
+
+  &--row-group-footer &--body-cell-group {
+    font-weight: 600;
+    background-color: var(--clarity-xtable-group-bg);
+  }
+
+  &--row-group:hover &--body-cell-group {
+    background-color: var(--clarity-xtable-group-hover-bg);
+  }
+
+  &--group-cell {
+    position: sticky;
+    left: 0;
+    display: inline-flex;
+    gap: 6px;
+    align-items: center;
+    max-width: 100%;
+    min-height: calc(
+      var(--clarity-xtable-group-row-height) - 2 *
+        var(--clarity-xtable-cell-padding-v) - 1px
+    );
+    white-space: nowrap;
+  }
+
+  &--group-label {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  &--group-count {
+    flex-shrink: 0;
+    margin-left: 8px;
+    font-weight: 400;
+    color: var(--clarity-xtable-text-color-secondary);
+  }
+
+  // 同表冻结行：sticky 单元格自带不透明底；末行底影与固定列滚动阴影同配方
+  &--row-frozen &--body-cell {
+    background-color: var(--clarity-xtable-row-bg);
+    transition: var(--clarity-xtable-row-transition);
+  }
+
+  &--row-frozen-edge &--body-cell::before {
+    position: absolute;
+    right: 0;
+    bottom: -10px;
+    left: 0;
+    height: 10px;
+    overflow: hidden;
+    pointer-events: none;
+    touch-action: none;
+    content: '';
+    box-shadow: none;
+  }
+
+  &--body-scrolled-y &--row-frozen-edge &--body-cell::before {
+    box-shadow: inset 0 10px 10px -10px var(--clarity-xtable-shadow-color);
+  }
+
+  &--row-frozen#{&}--row-stripe &--body-cell {
+    background-color: var(--clarity-xtable-stripe-bg);
+  }
+
+  &--row-frozen#{&}--row-current &--body-cell {
+    background-color: var(--clarity-xtable-row-current-bg);
+  }
+
+  &--row-frozen:hover &--body-cell,
+  &--row-frozen#{&}--row-hover &--body-cell {
+    background-color: var(--clarity-xtable-row-hover-bg);
+  }
+
+  &--row-frozen &--body-cell#{&}--body-cell-focused {
+    background-color: var(--clarity-xtable-focus-bg);
+  }
+}

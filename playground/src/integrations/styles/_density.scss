@@ -1,0 +1,5 @@
+@use '@clarity/shared/theme/src/styles/spreadsheet.scss';
+
+@mixin theme {
+  @include spreadsheet.scope('.clarity-xtable--filter-popper');
+}

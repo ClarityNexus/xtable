@@ -1,0 +1,74 @@
+@mixin theme {
+  [data-clarity-theme='spreadsheet'] {
+    // 表头、行状态与焦点颜色
+    --clarity-xtable-header-bg: rgb(33 115 70);
+    --clarity-xtable-header-color: rgb(255 255 255);
+    --clarity-xtable-stripe-bg: rgb(245 245 245);
+    --clarity-xtable-row-current-bg: rgb(222 235 222);
+    --clarity-xtable-col-dragging-bg: rgb(232 244 232);
+    --clarity-xtable-col-drop-bg: rgb(222 235 222);
+    --clarity-xtable-text-color-placeholder: rgb(166 166 166);
+    --clarity-xtable-shadow-color: rgb(0 0 0 / 8%);
+    --clarity-xtable-focus-bg: color-mix(
+      in srgb,
+      var(--clarity-xtable-focus-color) 36%,
+      transparent
+    );
+
+    // 紧凑行高与编辑器尺寸，须与运行时虚拟行高估算保持一致
+    --clarity-xtable-cell-padding-v: 2px;
+    --clarity-xtable-cell-padding-h: 6px;
+    --clarity-xtable-header-cell-height: 24px;
+    --clarity-xtable-header-border-width: 2px;
+    --clarity-xtable-group-row-height: var(--clarity-xtable-row-height);
+    --clarity-xtable-row-height: 22px;
+    --clarity-xtable-editor-height: calc(
+      var(--clarity-xtable-row-height) - 2 *
+        var(--clarity-xtable-cell-padding-v) - 1px
+    );
+    --clarity-xtable-resize-handle-size: 3px;
+    --clarity-xtable-resize-handle-line-height: 100%;
+    --clarity-xtable-resize-guide-size: 1px;
+    --clarity-xtable-expanded-padding: 4px;
+    --clarity-xtable-empty-height: 80px;
+
+    // 图标与交互反馈
+    --clarity-xtable-icon-opacity: 0.6;
+    --clarity-xtable-icon-hover-opacity: 1;
+    --clarity-xtable-icon-size: 14px;
+    --clarity-xtable-icon-font-size: 12px;
+    --clarity-xtable-transition-duration: 80ms;
+
+    // 表头、汇总行与分组行的视觉关联
+    --clarity-xtable-header-letter-spacing: 0.01em;
+    --clarity-xtable-header-bottom-border: 2px solid rgb(26 92 56);
+    --clarity-xtable-cell-right-border: var(--clarity-xtable-border);
+    --clarity-xtable-resize-handle-line: transparent;
+    --clarity-xtable-summary-bg: var(--clarity-xtable-header-bg);
+    --clarity-xtable-summary-color: inherit;
+    --clarity-xtable-group-bg: var(--clarity-xtable-header-bg);
+    --clarity-xtable-group-color: inherit;
+    --clarity-xtable-group-hover-bg: var(--clarity-xtable-row-hover-bg);
+    --clarity-xtable-header-active-icon-color: var(
+      --clarity-xtable-focus-color
+    );
+    --clarity-xtable-row-transition: none;
+
+    // 内容间距与焦点标记
+    --clarity-xtable-gap: 4px;
+    --clarity-xtable-cell-line-height: 16px;
+    --clarity-xtable-header-content-gap: 2px;
+    --clarity-xtable-changed-marker-size: 5px;
+    --clarity-xtable-header-focus-ring: inset 0 0 0 1px
+      var(--clarity-xtable-focus-color);
+
+    // 主题尺寸变体只覆盖行高，其余结构继承电子表格基线。
+    &.clarity-xtable--small {
+      --clarity-xtable-row-height: 20px;
+    }
+
+    &.clarity-xtable--large {
+      --clarity-xtable-row-height: 24px;
+    }
+  }
+}

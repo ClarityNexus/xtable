@@ -1,0 +1,23 @@
+// table/root
+@mixin styles {
+  // ── 根容器 ────────────────────────────────────────────────────────────────────
+  position: relative;
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  overflow: hidden;
+  font-family: var(--clarity-xtable-font-family);
+  font-size: var(--clarity-xtable-font-size);
+  color: var(--clarity-xtable-font-color);
+
+  &--loading {
+    position: absolute;
+    inset: 0;
+    z-index: 10;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: var(--clarity-xtable-row-bg);
+  }
+}

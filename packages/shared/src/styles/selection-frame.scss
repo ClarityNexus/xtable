@@ -1,0 +1,11 @@
+.clarity-xtable--selection-frame {
+  position: absolute;
+  z-index: 4;
+  pointer-events: none;
+  border-radius: var(--clarity-xtable-border-radius-small);
+  box-shadow: var(--clarity-xtable-focus-ring);
+
+  &.clarity-xtable--selection-frame-quiet {
+    opacity: 0.72;
+  }
+}

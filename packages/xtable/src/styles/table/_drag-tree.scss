@@ -1,0 +1,61 @@
+// table/drag-tree
+@mixin styles {
+  // ═══════════════════════════════════════════════════════════════════════════
+  // 拖拽排序
+  // ═══════════════════════════════════════════════════════════════════════════
+  &--drag-handle {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    vertical-align: middle;
+    cursor: grab;
+    opacity: var(--clarity-xtable-icon-opacity);
+    transition: opacity var(--clarity-xtable-transition-duration-medium);
+
+    &:hover {
+      opacity: var(--clarity-xtable-icon-hover-opacity);
+    }
+  }
+
+  &--body-cell-drag {
+    padding: 0 4px;
+    text-align: center;
+  }
+
+  &--row-ghost {
+    background: var(--clarity-xtable-border-color);
+    opacity: var(--clarity-xtable-icon-opacity);
+  }
+
+  &--row-chosen {
+    background: var(--clarity-xtable-row-hover-bg);
+  }
+
+  &--row-drag {
+    box-shadow: 0 2px 8px var(--clarity-xtable-shadow-color);
+    opacity: var(--clarity-xtable-icon-hover-opacity);
+  }
+
+  &--col-ghost {
+    background: var(--clarity-xtable-border-color);
+    opacity: var(--clarity-xtable-icon-opacity);
+  }
+
+  &--col-chosen {
+    background: var(--clarity-xtable-row-hover-bg);
+  }
+
+  &--col-drag {
+    cursor: grabbing;
+    box-shadow: 0 2px 8px var(--clarity-xtable-shadow-color);
+  }
+
+  // ═══════════════════════════════════════════════════════════════════════════
+  // 树形缩进
+  // ═══════════════════════════════════════════════════════════════════════════
+  &--indent {
+    display: inline-block;
+    flex-shrink: 0;
+    height: 1px;
+  }
+}

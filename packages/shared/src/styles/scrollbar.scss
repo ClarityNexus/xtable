@@ -1,0 +1,81 @@
+.clarity-xtable--scrollbar-v-track,
+.clarity-xtable--scrollbar-h-track {
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  z-index: 5;
+  cursor: default;
+  background-color: var(--clarity-xtable-scrollbar-track-color);
+
+  &:hover > div {
+    opacity: 1;
+  }
+}
+
+.clarity-xtable--scrollbar-v-track {
+  top: 0;
+  width: var(--clarity-xtable-scrollbar-size);
+  box-shadow: var(--clarity-xtable-scrollbar-track-shadow);
+}
+
+.clarity-xtable--scrollbar-h-track {
+  left: 0;
+  height: var(--clarity-xtable-scrollbar-size);
+  box-shadow: var(--clarity-xtable-scrollbar-track-shadow);
+}
+
+.clarity-xtable--scrollbar-v-track.has-h {
+  bottom: var(--clarity-xtable-scrollbar-size);
+}
+
+.clarity-xtable--scrollbar-h-track.has-v {
+  right: var(--clarity-xtable-scrollbar-size);
+}
+
+.clarity-xtable--scrollbar-v-thumb {
+  right: var(--clarity-xtable-scrollbar-thumb-offset);
+  width: calc(
+    var(--clarity-xtable-scrollbar-size) - var(
+        --clarity-xtable-scrollbar-thumb-inset
+      )
+  );
+}
+
+.clarity-xtable--scrollbar-h-thumb {
+  bottom: var(--clarity-xtable-scrollbar-thumb-offset);
+  height: calc(
+    var(--clarity-xtable-scrollbar-size) - var(
+        --clarity-xtable-scrollbar-thumb-inset
+      )
+  );
+}
+
+.clarity-xtable--scrollbar-v-thumb,
+.clarity-xtable--scrollbar-h-thumb {
+  position: absolute;
+  cursor: pointer;
+  background-color: var(--clarity-xtable-scrollbar-thumb-color);
+  border-radius: var(--clarity-xtable-scrollbar-border-radius);
+  opacity: var(--clarity-xtable-scrollbar-thumb-opacity);
+  transition:
+    background-color var(--clarity-xtable-transition-duration-medium),
+    opacity var(--clarity-xtable-transition-duration-medium);
+
+  &:hover {
+    background-color: var(--clarity-xtable-scrollbar-thumb-hover-color);
+  }
+
+  &.clarity-xtable--scrollbar-v-thumb-dragging,
+  &.clarity-xtable--scrollbar-h-thumb-dragging {
+    background-color: var(--clarity-xtable-scrollbar-thumb-drag-color);
+    opacity: var(--clarity-xtable-scrollbar-thumb-drag-opacity);
+  }
+
+  &:active {
+    background-color: var(--clarity-xtable-scrollbar-thumb-active-color);
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    transition: none;
+  }
+}

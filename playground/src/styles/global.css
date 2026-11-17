@@ -1,0 +1,31 @@
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+html,
+body,
+#app {
+  height: 100%;
+  color: var(--site-ink);
+  background: var(--site-bg);
+  font-family:
+    Geist,
+    system-ui,
+    -apple-system,
+    BlinkMacSystemFont,
+    'Segoe UI',
+    sans-serif;
+  font-size: var(--site-fs-body);
+  line-height: var(--site-lh-body);
+  font-feature-settings: 'ss01' on, 'cv11' on;
+  letter-spacing: var(--site-track-ui);
+}
+
+button,
+input,
+textarea,
+select {
+  font-family: inherit;
+}

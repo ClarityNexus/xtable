@@ -1,0 +1,19 @@
+.clarity-pager {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--clarity-xtable-gap);
+  align-items: center;
+  justify-content: flex-end;
+  font-size: var(--clarity-xtable-font-size);
+}
+
+.clarity-pager-buttons {
+  display: inline-flex;
+  flex-shrink: 0;
+  gap: var(--clarity-xtable-gap);
+}
+
+.clarity-pager-sizes {
+  display: inline-flex;
+  width: 8rem;
+}

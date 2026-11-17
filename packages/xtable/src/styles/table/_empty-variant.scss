@@ -1,0 +1,57 @@
+// table/empty-variant
+@mixin styles {
+  // ═══════════════════════════════════════════════════════════════════════════
+  // 空状态
+  // ═══════════════════════════════════════════════════════════════════════════
+  &--empty {
+    position: sticky;
+    top: 0;
+    left: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    height: 100%;
+    min-height: var(--clarity-xtable-empty-height);
+    padding: 16px;
+    color: var(--clarity-xtable-text-color-placeholder);
+  }
+
+  // ═══════════════════════════════════════════════════════════════════════════
+  // 无限滚动
+  // ═══════════════════════════════════════════════════════════════════════════
+  &--infinite-loading {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 12px 16px;
+    font-size: var(--clarity-xtable-font-size);
+    color: var(--clarity-xtable-text-color-secondary);
+  }
+
+  // ═══════════════════════════════════════════════════════════════════════════
+  // 模式变体
+  // ═══════════════════════════════════════════════════════════════════════════
+
+  // 边框模式
+  &--header-cell:last-child,
+  &--body-cell:last-child {
+    border-right: none;
+  }
+
+  &--bordered {
+    --clarity-xtable-cell-right-border: var(--clarity-xtable-border);
+    --clarity-xtable-resize-handle-line: transparent;
+
+    border: var(--clarity-xtable-border);
+    border-radius: var(--clarity-xtable-border-radius);
+  }
+
+  &--row.clarity-xtable--row-edge > &--body-cell {
+    cursor: row-resize;
+  }
+
+  // flexHeight 模式
+  &--flex-height {
+    height: 100%;
+  }
+}

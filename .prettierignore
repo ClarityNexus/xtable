@@ -1,0 +1,17 @@
+.idea/
+.vscode/
+.history/
+.temp/
+.svn/
+.cache/
+.local/
+
+.local
+.output.js
+
+/dist/*
+/node_modules/*
+/public/*
+
+**/*.svg
+**/*.sh

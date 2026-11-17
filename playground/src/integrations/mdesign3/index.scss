@@ -1,0 +1,7 @@
+@use '../styles/spreadsheet';
+@use '../styles/default' as default-theme;
+@use '../styles/plugin';
+
+@include default-theme.tokens(md);
+@include spreadsheet.tokens(md);
+@include plugin.tokens(md);

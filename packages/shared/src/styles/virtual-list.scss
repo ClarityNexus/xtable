@@ -1,0 +1,26 @@
+.clarity-xtable {
+  &--virtual-list {
+    min-width: 0;
+  }
+
+  &--virtual-list-viewport {
+    max-width: 100%;
+    overflow: auto;
+    overflow-anchor: none;
+  }
+
+  &--virtual-list-spacer {
+    position: relative;
+  }
+
+  &--virtual-list-content {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+  }
+
+  &--virtual-list-item {
+    box-sizing: border-box;
+  }
+}

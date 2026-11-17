@@ -1,0 +1,89 @@
+@mixin theme {
+  :where(.clarity-xtable) {
+    // 表头、行状态与焦点颜色
+    --clarity-xtable-header-bg: rgb(242 243 245);
+    --clarity-xtable-header-color: rgb(29 33 41);
+    --clarity-xtable-col-dragging-bg: rgb(247 248 250);
+    --clarity-xtable-col-drop-bg: rgb(242 243 245);
+    --clarity-xtable-row-current-bg: rgb(232 244 255);
+    --clarity-xtable-stripe-bg: rgb(242 243 245);
+    --clarity-xtable-text-color-placeholder: rgb(134 144 156);
+    --clarity-xtable-border-radius-mini: 2px;
+    --clarity-xtable-focus-bg: color-mix(
+      in srgb,
+      var(--clarity-xtable-focus-color) 36%,
+      transparent
+    );
+
+    // 表头、汇总行与分组行的视觉关联
+    --clarity-xtable-header-letter-spacing: normal;
+    --clarity-xtable-header-bottom-border: var(--clarity-xtable-border);
+    --clarity-xtable-cell-right-border: none;
+    --clarity-xtable-summary-bg: var(--clarity-xtable-header-bg);
+    --clarity-xtable-summary-color: inherit;
+    --clarity-xtable-group-bg: var(--clarity-xtable-header-bg);
+    --clarity-xtable-group-color: inherit;
+    --clarity-xtable-group-hover-bg: var(--clarity-xtable-row-hover-bg);
+    --clarity-xtable-header-active-icon-color: var(
+      --clarity-xtable-focus-color
+    );
+    --clarity-xtable-cell-line-height: 20px;
+    --clarity-xtable-changed-marker-size: 8px;
+    --clarity-xtable-header-focus-ring: var(--clarity-xtable-focus-ring);
+    --clarity-xtable-header-content-gap: 4px;
+
+    // 行高、单元格间距与编辑器尺寸，须与运行时虚拟行高估算保持一致
+    --clarity-xtable-cell-padding-v: 8px;
+    --clarity-xtable-cell-padding-h: 12px;
+    --clarity-xtable-header-cell-height: var(--clarity-xtable-row-height);
+    --clarity-xtable-group-row-height: var(--clarity-xtable-row-height);
+    --clarity-xtable-header-border-width: 1px;
+    --clarity-xtable-row-height: 44px;
+    --clarity-xtable-empty-height: 120px;
+    --clarity-xtable-resize-handle-size: 4px;
+    --clarity-xtable-resize-handle-line-height: 50%;
+    --clarity-xtable-resize-guide-size: 1px;
+    --clarity-xtable-resize-handle-line: var(--clarity-xtable-border-color);
+    --clarity-xtable-editor-height: calc(
+      var(--clarity-xtable-row-height) - 2 *
+        var(--clarity-xtable-cell-padding-v) - 1px
+    );
+    --clarity-xtable-expanded-padding: 12px;
+
+    // 图标
+    --clarity-xtable-icon-opacity: 0.4;
+    --clarity-xtable-icon-hover-opacity: 0.8;
+    --clarity-xtable-icon-size: 16px;
+    --clarity-xtable-icon-font-size: 14px;
+
+    // 阴影
+    --clarity-xtable-shadow-color: rgb(0 0 0 / 15%);
+
+    // 过渡
+    --clarity-xtable-transition-duration: 0.15s;
+    --clarity-xtable-row-transition: background-color
+      var(--clarity-xtable-transition-duration);
+  }
+
+  :where(.clarity-xtable--small) {
+    --clarity-xtable-cell-padding-v: 4px;
+    --clarity-xtable-cell-padding-h: 8px;
+    --clarity-xtable-row-height: 28px;
+    --clarity-xtable-cell-line-height: 18px;
+    --clarity-xtable-scrollbar-size: 8px;
+    --clarity-xtable-expanded-padding: 10px;
+  }
+
+  :where(.clarity-xtable--large) {
+    --clarity-xtable-cell-padding-v: 12px;
+    --clarity-xtable-cell-padding-h: 16px;
+    --clarity-xtable-row-height: 56px;
+    --clarity-xtable-cell-line-height: 22px;
+    --clarity-xtable-expanded-padding: 14px;
+  }
+
+  // 表格外围布局间距
+  :where(.clarity-xtable--wrapper) {
+    --clarity-xtable-gap: 8px;
+  }
+}
