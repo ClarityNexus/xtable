@@ -2,7 +2,6 @@
 import { h, nextTick, onBeforeUnmount, onMounted, ref } from 'vue';
 import { ClarityXTable } from '@clarity/xtable';
 import { enterMotion } from '../hooks/use-enter-motion';
-import SiteMarkIcon from './site-mark-icon.vue';
 import SiteStart from './site-start.vue';
 
 const emit = defineEmits([
@@ -34,21 +33,21 @@ const stageTableHeight = ref(Math.round((1000 * 694) / 1200));
 
 /** 首页交互表格列：铺满舞台，避免 fit 后中段留白 */
 const columns = [
-  { type: 'index', label: '#', width: 52, align: 'center', resizable: false },
+  { type: 'index', label: '#', width: 48, align: 'center', resizable: false },
   {
     prop: 'name',
     label: '产品',
     sortable: true,
-    minWidth: 128,
+    minWidth: 112,
     resizable: false,
   },
-  { prop: 'category', label: '品类', minWidth: 88, resizable: false },
-  { prop: 'region', label: '区域', minWidth: 88, resizable: false },
-  { prop: 'status', label: '状态', minWidth: 80, resizable: false },
+  { prop: 'category', label: '品类', minWidth: 80, resizable: false },
+  { prop: 'region', label: '区域', minWidth: 80, resizable: false },
+  { prop: 'status', label: '状态', minWidth: 72, resizable: false },
   {
     prop: 'stock',
     label: '库存',
-    minWidth: 80,
+    minWidth: 72,
     sortable: true,
     align: 'right',
     resizable: false,
@@ -56,7 +55,7 @@ const columns = [
   {
     prop: 'sales',
     label: '销量',
-    minWidth: 88,
+    minWidth: 76,
     sortable: true,
     align: 'right',
     resizable: false,
@@ -96,13 +95,6 @@ const rangeText = ref('1–8');
 const renderedCount = ref(0);
 
 const installCopied = ref(false);
-
-const demoPaused = ref(false);
-
-/** 英雄区产品预览自动滚动演示的帧与方向 */
-let demoRaf = 0;
-
-let demoDir = 1;
 
 const installCmd = 'pnpm add @clarity/xtable';
 
@@ -804,99 +796,6 @@ function watchStageWindow(node) {
   });
 }
 
-/**
- * 读取表体滚动容器，供可见范围同步与预览演示使用
- * @returns {HTMLElement | null} 表体滚动元素，未挂载时为 null
- */
-function getBodyScroller() {
-  return (
-    tableHost.value?.querySelector('.clarity-xtable--body-wrapper') ?? null
-  );
-}
-
-/**
- * 是否允许自动演示（尊重系统减少动效偏好）
- * @returns {boolean} 未暂停且未开启减少动效时为 true
- */
-function canRunDemo() {
-  return (
-    !demoPaused.value &&
-    !window.matchMedia('(prefers-reduced-motion: reduce)').matches
-  );
-}
-
-/**
- * 停止英雄区表格自动滚动演示
- */
-function stopPreviewDemo() {
-  if (demoRaf) {
-    cancelAnimationFrame(demoRaf);
-    demoRaf = 0;
-  }
-}
-
-/**
- * 虚拟滚动预览：缓慢往返滚动，展示可视区外行不进入 DOM
- */
-function tickVirtualDemo() {
-  if (!canRunDemo()) {
-    demoRaf = 0;
-
-    return;
-  }
-
-  const scroller = getBodyScroller();
-
-  if (!scroller) {
-    demoRaf = requestAnimationFrame(tickVirtualDemo);
-
-    return;
-  }
-
-  const max = Math.max(0, scroller.scrollHeight - scroller.clientHeight);
-
-  let next = scroller.scrollTop + demoDir * 0.55;
-
-  if (next >= max) {
-    next = max;
-    demoDir = -1;
-  } else if (next <= 0) {
-    next = 0;
-    demoDir = 1;
-  }
-
-  if (typeof tableRef.value?.setScrollTop === 'function') {
-    tableRef.value.setScrollTop(next);
-  } else {
-    scroller.scrollTop = next;
-  }
-
-  syncStageWindow();
-  demoRaf = requestAnimationFrame(tickVirtualDemo);
-}
-
-/**
- * 用户手动操作表格时暂停自动演示，避免抢滚动
- */
-function pauseDemoOnInteract() {
-  if (demoPaused.value) return;
-
-  demoPaused.value = true;
-  stopPreviewDemo();
-}
-
-/**
- * 启动中间区虚拟滚动演示动画
- */
-function startPreviewDemo() {
-  stopPreviewDemo();
-
-  if (!canRunDemo()) return;
-
-  demoDir = 1;
-  demoRaf = requestAnimationFrame(tickVirtualDemo);
-}
-
 /** 观察区块进入主滚动视口，补齐滚动入场类名（对齐 tasteskill data-enter） */
 let scrollRiseObserver = null;
 
@@ -1055,6 +954,33 @@ function watchScrollRise() {
   });
 }
 
+/**
+ * 滚动主滚动容器到「开始使用」区顶部
+ * @param {MouseEvent} event 快速接入链接点击事件
+ */
+function scrollToStart(event) {
+  const main = document.getElementById('main');
+
+  const start = document.getElementById('start');
+
+  if (!(main instanceof HTMLElement) || !(start instanceof HTMLElement)) return;
+
+  event.preventDefault();
+
+  const mainTop = main.getBoundingClientRect().top;
+
+  const startTop = start.getBoundingClientRect().top;
+
+  const reduceMotion = window.matchMedia(
+    '(prefers-reduced-motion: reduce)',
+  ).matches;
+
+  main.scrollTo({
+    top: main.scrollTop + (startTop - mainTop),
+    behavior: reduceMotion ? 'auto' : 'smooth',
+  });
+}
+
 onMounted(() => {
   tableRef.value?.sort('sales', 'descending');
   settleWindow();
@@ -1062,26 +988,14 @@ onMounted(() => {
   if (tableHost.value) watchStageWindow(tableHost.value);
 
   nextTick(() => {
-    startPreviewDemo();
     watchScrollRise();
   });
 });
 
 onBeforeUnmount(() => {
-  stopPreviewDemo();
   scrollRiseObserver?.disconnect();
   window.clearTimeout(featuresEnterTimer);
 });
-
-/**
- * 将页面平滑滚动到安装与入门示例区域
- */
-function openStart() {
-  document.getElementById('start')?.scrollIntoView({
-    behavior: 'smooth',
-    block: 'start',
-  });
-}
 
 /**
  * 复制安装命令并短暂显示完成态
@@ -1107,27 +1021,22 @@ function copyInstall() {
 
 <template>
   <div class="site-home-scroll">
-    <!-- hero-top 全宽渐变层；下方内容再进入 .site-home 栏宽 -->
     <section
       class="site-hero"
       aria-labelledby="site-hero-title"
       data-hero="true"
     >
       <div class="site-hero-copy site-hero-copy--center">
-        <button
-          type="button"
-          class="site-hero-badge"
-          @click="openStart"
-        >
-          <span
-            class="site-hero-badge-icon"
-            aria-hidden="true"
-          >
-            <SiteMarkIcon />
-          </span>
+        <div class="site-hero-badge">
           <span class="site-hero-badge-copy">
             <b>@clarity/xtable</b>
-            <span> · 快速接入</span>
+            <span> · </span>
+            <a
+              href="#start"
+              @click="scrollToStart"
+            >
+              快速接入
+            </a>
           </span>
           <svg
             class="site-hero-badge-arrow"
@@ -1143,7 +1052,7 @@ function copyInstall() {
               stroke-linejoin="round"
             />
           </svg>
-        </button>
+        </div>
         <h1 id="site-hero-title">
           <span
             v-for="(line, lineIndex) in heroTitleWords"
@@ -1155,9 +1064,9 @@ function copyInstall() {
               :key="`${line.line}-${word.w}`"
               class="site-hero-word"
             >
-              <span :style="{ '--w': word.w, '--l': word.l }">{{
-                word.char
-              }}</span>
+              <span :style="{ '--w': word.w, '--l': word.l }">
+                {{ word.char }}
+              </span>
             </span>
           </span>
         </h1>
@@ -1226,16 +1135,11 @@ function copyInstall() {
 
       <div class="site-preview">
         <div class="site-preview-scene">
-          <div
-            class="site-preview-frame"
-            :class="{ 'is-paused': demoPaused }"
-          >
+          <div class="site-preview-frame">
             <div class="site-stage">
               <div
                 ref="tableHost"
                 class="site-stage-table"
-                @pointerdown="pauseDemoOnInteract"
-                @wheel="pauseDemoOnInteract"
               >
                 <ClarityXTable
                   ref="tableRef"

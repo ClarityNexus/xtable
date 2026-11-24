@@ -105,4 +105,8 @@
   --site-lift: #ffffff;
   --site-lift-ink: #0a1220;
   --site-lift-hover: #f4f7fc;
+  /* GitHub 胶囊星标：随主题变量统一调整 */
+  --site-star: #ffc83d;
+  --site-star-spark: #f5b800;
+  --site-star-glow: rgb(180 120 0 / 35%);
 }
