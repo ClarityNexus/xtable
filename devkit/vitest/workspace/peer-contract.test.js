@@ -1,9 +1,21 @@
+import {
+  mkdtempSync,
+  mkdirSync,
+  readFileSync,
+  writeFileSync,
+  rmSync,
+} from 'node:fs';
+import { tmpdir } from 'node:os';
 import { resolve } from 'node:path';
 import {
   assertPeerContract,
   verifyPeerContract,
 } from '../../verify/peer-contract.mjs';
 
+/**
+ * 创建最小运行时包 peer 契约夹具
+ * @returns {Array<object>} 包清单
+ */
 function manifests() {
   return [
     {
@@ -24,15 +36,57 @@ function manifests() {
   ];
 }
 
-describe('publishable peer contract', () => {
-  it('checks all current package manifests without building', () => {
+describe('runtime peer contract', () => {
+  it('checks all nine current runtime package manifests including private plugins without building', () => {
     expect(verifyPeerContract(resolve(__dirname, '../../..'))).toBe(9);
+  });
+
+  it('includes private plugins, excludes scene packs, and rejects invalid private peers without rewriting manifests', () => {
+    const root = mkdtempSync(resolve(tmpdir(), 'clarity-peer-contract-'));
+
+    const packages = manifests();
+
+    packages[2].private = true;
+    packages[2].license = 'UNLICENSED';
+    packages.push({
+      name: '@clarity/manufacturing-scenes',
+      private: true,
+      version: '0.0.0',
+    });
+
+    try {
+      for (const manifest of packages) {
+        const directory = resolve(root, 'packages', manifest.name.slice(9));
+
+        mkdirSync(directory, { recursive: true });
+        writeFileSync(
+          resolve(directory, 'package.json'),
+          JSON.stringify(manifest),
+        );
+      }
+
+      const pluginPath = resolve(root, 'packages/plugin-pivot/package.json');
+
+      const original = readFileSync(pluginPath, 'utf8');
+
+      expect(verifyPeerContract(root)).toBe(3);
+      expect(readFileSync(pluginPath, 'utf8')).toBe(original);
+      packages[2].peerDependencies['@clarity/shared'] = '^0.0.1';
+      const invalid = JSON.stringify(packages[2]);
+
+      writeFileSync(pluginPath, invalid);
+      expect(() => verifyPeerContract(root)).toThrow('must declare shared');
+      expect(readFileSync(pluginPath, 'utf8')).toBe(invalid);
+    } finally {
+      rmSync(root, { recursive: true, force: true });
+    }
   });
 
   it.each(['0.0.2', '^0.0.1', 'workspace:*', undefined])(
     'rejects an untested shared peer %s',
     (version) => {
       const packages = manifests();
+
       packages[1].peerDependencies['@clarity/shared'] = version;
       expect(() => assertPeerContract(packages)).toThrow('must declare shared');
     },
@@ -40,6 +94,7 @@ describe('publishable peer contract', () => {
 
   it('checks optional internal peers against their actual release version', () => {
     const packages = manifests();
+
     packages[1].peerDependencies['@clarity/plugin-pivot'] = '0.0.2';
     packages[1].peerDependenciesMeta = {
       '@clarity/plugin-pivot': { optional: true },
@@ -51,6 +106,7 @@ describe('publishable peer contract', () => {
 
   it('rejects missing shared, duplicate names, and unknown internal peers', () => {
     const packages = manifests();
+
     expect(() => assertPeerContract(packages.slice(1))).toThrow(
       'Missing shared',
     );
@@ -63,6 +119,7 @@ describe('publishable peer contract', () => {
 
   it('rejects divergent Vue versions and duplicate shared runtime ownership', () => {
     const packages = manifests();
+
     packages[1].peerDependencies.vue = '^3.5.0';
     expect(() => assertPeerContract(packages)).toThrow('Vue');
     packages[1].peerDependencies.vue = '3.5.34';

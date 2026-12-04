@@ -4,8 +4,8 @@ import { resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 /**
- * 校验仓库内发布包的精确 peer 契约，不将 workspace 链接视为发布兼容证明
- * @param {Array<object>} manifests - 发布包清单
+ * 校验运行时包的精确 peer 契约，包含私有插件，不代表发布许可或兼容证明
+ * @param {Array<object>} manifests - 运行时包清单
  * @returns {number} 已校验的包数量
  */
 export function assertPeerContract(manifests) {
@@ -57,7 +57,7 @@ export function assertPeerContract(manifests) {
 }
 
 /**
- * 从包目录读取清单并执行依赖门禁，不生成发布产物或改写版本
+ * 从包目录读取核心与插件清单并执行依赖门禁，不按发布权限筛选或改写版本
  * @param {string} root - 仓库根目录
  * @returns {number} 已校验的包数量
  */
@@ -71,7 +71,12 @@ export function verifyPeerContract(root) {
         readFileSync(resolve(directory, entry.name, 'package.json'), 'utf8'),
       ),
     )
-    .filter((manifest) => !manifest.private);
+    .filter(
+      (manifest) =>
+        manifest.name === '@clarity/shared' ||
+        manifest.name === '@clarity/xtable' ||
+        manifest.name.startsWith('@clarity/plugin-'),
+    );
 
   return assertPeerContract(manifests);
 }
@@ -84,5 +89,5 @@ if (
     fileURLToPath(new URL('../..', import.meta.url)),
   );
 
-  console.log(`[peer-contract] ${count} package manifests passed`);
+  console.log(`[peer-contract] ${count} runtime package manifests passed`);
 }
