@@ -3,6 +3,61 @@ import { test, expect } from '@playwright/test';
 import { unmountNativeHost } from '../../../../devkit/helpers/browser/native-host.mjs';
 import { openProductionPerformanceHost } from '../../../../devkit/helpers/browser/production-performance-host.mjs';
 
+test('production host measures consecutive preparation task waits', async ({
+  page,
+}, testInfo) => {
+  await openProductionPerformanceHost(page);
+  const report = await page.evaluate(async () => {
+    const supported = typeof globalThis.scheduler?.yield === 'function';
+    const samples = [];
+    for (let repeat = 0; repeat < 4; repeat += 1) {
+      const modes =
+        repeat % 2 ? ['scheduler', 'timer'] : ['timer', 'scheduler'];
+      for (const mode of modes) {
+        if (mode === 'scheduler' && !supported) continue;
+        const durations = [];
+        const start = performance.now();
+        for (let index = 0; index < 39; index += 1) {
+          const before = performance.now();
+          if (mode === 'scheduler') await globalThis.scheduler.yield();
+          else
+            await new Promise((resolve) => {
+              setTimeout(resolve, 0);
+            });
+          durations.push(performance.now() - before);
+        }
+        if (repeat > 0)
+          samples.push({
+            mode,
+            repeat,
+            elapsedMs: performance.now() - start,
+            durations,
+          });
+      }
+    }
+    return {
+      schedulerYieldSupported: supported,
+      waits: 39,
+      warmups: 1,
+      samples,
+      caveat:
+        'Scheduling-only waits with alternating mode order, not projection, Worker CPU, paint, cancellation or end-to-end latency acceptance.',
+    };
+  });
+  expect(report.samples).toHaveLength(report.schedulerYieldSupported ? 6 : 3);
+  for (const sample of report.samples) {
+    expect(sample.durations).toHaveLength(39);
+    expect(Number.isFinite(sample.elapsedMs)).toBe(true);
+    expect(sample.elapsedMs).toBeGreaterThanOrEqual(0);
+  }
+  const path = testInfo.outputPath('pivot-prepare-task-waits.json');
+  await writeFile(path, JSON.stringify(report, null, 2));
+  await testInfo.attach('pivot-prepare-task-waits.json', {
+    path,
+    contentType: 'application/json',
+  });
+});
+
 test('production Worker recomputes reactive source edits without fallback', async ({
   page,
 }) => {
@@ -69,6 +124,514 @@ test('production Worker recomputes reactive source edits without fallback', asyn
   await unmountNativeHost(page);
 });
 
+for (const mode of ['edit', 'append', 'remove', 'config']) {
+  test(`production Worker supersedes a partially projected reactive source on ${mode}`, async ({
+    page,
+  }) => {
+    const errors = [];
+    page.on('pageerror', (error) => errors.push(error.message));
+    await openProductionPerformanceHost(page);
+    const result = await page.evaluate(async (operation) => {
+      const host = window.nativeHost;
+      await host.enablePivot();
+      const { shallowRef, reactive, nextTick } = host.vue;
+      const source = Array.from({ length: 2501 }, (_, index) => ({
+        id: String(index),
+        region: index % 2 ? 'West' : 'East',
+        amount: 1,
+        bonus: 2,
+      }));
+      const reads = [0, 0];
+      const data = reactive(source);
+      let armed = false;
+      let boundary;
+      let removed;
+      const originals = [...data];
+      const initialPivot = {
+        rows: ['region'],
+        values: [{ id: 'amount', field: 'amount' }],
+        totals: false,
+        worker: true,
+        workerThreshold: 0,
+      };
+      const state = shallowRef({ pivot: initialPivot });
+      [2499, 2500].forEach((index, slot) => {
+        Object.defineProperty(source[index], 'amount', {
+          enumerable: true,
+          get() {
+            reads[slot] += 1;
+            // 第一次读取来自依赖追踪，第二次来自首片投影。
+            if (slot === 0 && armed && reads[0] === 2) {
+              armed = false;
+              queueMicrotask(() => {
+                boundary = [...reads];
+                if (operation === 'append')
+                  data.push({ id: 'appended', region: 'West', amount: 5 });
+                else if (operation === 'remove') [removed] = data.splice(0, 1);
+                else if (operation === 'config')
+                  state.value = {
+                    pivot: {
+                      ...initialPivot,
+                      values: [{ id: 'amount', field: 'bonus' }],
+                    },
+                  };
+                else data[0].amount = 9;
+              });
+            }
+            return 1;
+          },
+        });
+      });
+      const states = [];
+      const pivotErrors = [];
+      host.mount(
+        {
+          data,
+          columns: ['region', 'amount'].map((prop) => ({ prop })),
+          pivot: initialPivot,
+          onPivotStateChange: (event) =>
+            states.push({ status: event.status, generation: event.generation }),
+          onPivotError: (error) => pivotErrors.push(error.message),
+          onPivotWorkerFallback: (error) =>
+            pivotErrors.push(`fallback: ${error.message}`),
+        },
+        state,
+      );
+      const chart = () =>
+        host.table.value.getPivotChartData({ valueId: 'amount' });
+      const matches = (east, west) => {
+        const current = chart();
+        const rows = [...document.querySelectorAll('tr[data-v-row-key]')];
+        return (
+          states.at(-1)?.status === 'ready' &&
+          current.points.length === 2 &&
+          current.points.every(
+            (point) =>
+              point.value === (point.row.region === 'East' ? east : west),
+          ) &&
+          rows.length === 2 &&
+          rows.every((row) => {
+            const region = row
+              .querySelector('td[data-v-col-key="region"]')
+              ?.textContent.trim();
+            const value = Number(
+              row
+                .querySelector(`td[data-v-col-key="${current.column.prop}"]`)
+                ?.textContent.replaceAll(',', '')
+                .trim(),
+            );
+            return (
+              ['East', 'West'].includes(region) &&
+              value === (region === 'East' ? east : west)
+            );
+          })
+        );
+      };
+      const waitFor = async (east, west = 1250) => {
+        const deadline = performance.now() + 10000;
+        while (!matches(east, west)) {
+          if (pivotErrors.length) throw new Error(pivotErrors.join('; '));
+          if (performance.now() > deadline)
+            throw new Error('Cross-slice pivot did not settle within 10s');
+          await new Promise(requestAnimationFrame);
+        }
+      };
+      const exactDrilldown = () =>
+        chart().points.every((point) => {
+          const expected = data.filter(
+            (row) => row.region === point.row.region,
+          );
+          const drill = host.table.value.getPivotDrilldown(
+            point.row,
+            point.column,
+          );
+          return (
+            drill.length === expected.length &&
+            drill.every((row, index) => row === expected[index])
+          );
+        });
+      try {
+        await waitFor(1251);
+        states.length = 0;
+        reads.fill(0);
+        armed = true;
+        data[0].amount = 7;
+        await nextTick();
+        await waitFor(
+          { edit: 1259, remove: 1250, append: 1257, config: 2502 }[operation],
+          { edit: 1250, remove: 1250, append: 1255, config: 2500 }[operation],
+        );
+        const editStates = [...states];
+        const editDrilldown = exactDrilldown();
+        const editLength = data.length;
+        const retainedReferences = data.every(
+          (row) => row.id === 'appended' || originals.includes(row),
+        );
+        let configEditStates;
+        if (operation === 'config') {
+          states.length = 0;
+          const unchangedRows = host.table.value.getFilteredAndSortedData();
+          data[0].amount = 8;
+          await nextTick();
+          await new Promise(requestAnimationFrame);
+          if (
+            states.length ||
+            host.table.value.getFilteredAndSortedData() !== unchangedRows
+          )
+            throw new Error('Old metric still invalidates replacement config');
+          data[0].bonus = 5;
+          await nextTick();
+          await waitFor(2505, 2500);
+          configEditStates = [...states];
+          if (!exactDrilldown())
+            throw new Error('Replacement metric drilldown mismatch');
+        }
+        states.length = 0;
+        if (operation === 'append') data.pop();
+        else if (operation === 'remove') data.unshift(removed);
+        else if (operation === 'config') {
+          state.value = { pivot: initialPivot };
+          data[0].bonus = 2;
+        }
+        data[0].amount = 1;
+        await nextTick();
+        await waitFor(1251);
+        return {
+          boundary,
+          editStates,
+          editDrilldown,
+          editLength,
+          retainedReferences,
+          configEditStates,
+          configRestored: state.value.pivot === initialPivot,
+          restoreStates: [...states],
+          restoredDrilldown: exactDrilldown(),
+          sourceRestored:
+            data.length === originals.length &&
+            data.every(
+              (row, index) =>
+                row === originals[index] &&
+                row.id === String(index) &&
+                row.region === (index % 2 ? 'West' : 'East') &&
+                row.amount === 1 &&
+                row.bonus === 2,
+            ),
+          pivotErrors,
+        };
+      } finally {
+        armed = false;
+        host.app.unmount();
+      }
+    }, mode);
+    expect(result.boundary).toEqual([2, 1]);
+    expect(result.editStates.map((event) => event.status)).toEqual([
+      'pending',
+      'pending',
+      'ready',
+    ]);
+    expect(result.editStates[1].generation).toBeGreaterThan(
+      result.editStates[0].generation,
+    );
+    expect(result.editStates[2].generation).toBe(
+      result.editStates[1].generation,
+    );
+    expect(result.restoreStates.map((event) => event.status)).toEqual([
+      'pending',
+      'ready',
+    ]);
+    expect(result.editDrilldown).toBe(true);
+    expect(result.editLength).toBe(
+      { append: 2502, remove: 2500, edit: 2501, config: 2501 }[mode],
+    );
+    expect(result.retainedReferences).toBe(true);
+    expect(result.restoredDrilldown).toBe(true);
+    expect(result.sourceRestored).toBe(true);
+    expect(result.configRestored).toBe(true);
+    if (mode === 'config')
+      expect(result.configEditStates.map((event) => event.status)).toEqual([
+        'pending',
+        'ready',
+      ]);
+    expect(result.pivotErrors).toEqual([]);
+    expect(errors).toEqual([]);
+    await expect(page.locator('#native-host .clarity-xtable')).toHaveCount(0);
+  });
+}
+
+for (const { mode, lifecycle } of ['native', 'timer'].flatMap((schedulerMode) =>
+  ['unmount', 'hidden-resume'].map((operation) => ({
+    mode: schedulerMode,
+    lifecycle: operation,
+  })),
+)) {
+  test(`production Worker cancels a ${mode} cross-slice wait on ${lifecycle}`, async ({
+    page,
+  }) => {
+    const errors = [];
+    page.on('pageerror', (error) => errors.push(error.message));
+    await openProductionPerformanceHost(page);
+    const result = await page.evaluate(
+      async ({ schedulerMode, operation }) => {
+        const host = window.nativeHost;
+        await host.enablePivot();
+        const { reactive, nextTick } = host.vue;
+        const reads = [0, 0];
+        let enter;
+        const source = Array.from({ length: 2501 }, (_, index) => ({
+          id: String(index),
+          region: index % 2 ? 'West' : 'East',
+          amount: 1,
+        }));
+        [2499, 2500].forEach((index, slot) => {
+          Object.defineProperty(source[index], 'amount', {
+            enumerable: true,
+            get() {
+              reads[slot] += 1;
+              if (schedulerMode === 'timer' && slot === 0 && reads[0] === 2)
+                queueMicrotask(enter);
+              return 1;
+            },
+          });
+        });
+        const data = reactive(source);
+        const states = [];
+        const generations = [];
+        const pivotErrors = [];
+        const workerDescriptor = Object.getOwnPropertyDescriptor(
+          globalThis,
+          'Worker',
+        );
+        const schedulerDescriptor = Object.getOwnPropertyDescriptor(
+          globalThis,
+          'scheduler',
+        );
+        const NativeWorker = globalThis.Worker;
+        let workerStarts = 0;
+        let release;
+        const entered = new Promise((resolve) => {
+          enter = resolve;
+        });
+        const pending = new Promise((resolve) => {
+          release = resolve;
+        });
+        const nativeYield = Reflect.get(globalThis, 'scheduler');
+        if (
+          schedulerMode === 'native' &&
+          typeof nativeYield?.yield !== 'function'
+        )
+          throw new Error('Native scheduler.yield unavailable');
+        Object.defineProperty(globalThis, 'Worker', {
+          configurable: true,
+          value: new Proxy(NativeWorker, {
+            construct(target, args) {
+              workerStarts += 1;
+              return Reflect.construct(target, args);
+            },
+          }),
+        });
+        Object.defineProperty(globalThis, 'scheduler', {
+          configurable: true,
+          value:
+            schedulerMode === 'native'
+              ? {
+                  yield() {
+                    enter();
+                    return pending;
+                  },
+                }
+              : undefined,
+        });
+        let unmounted = false;
+        const restoreGlobal = (name, descriptor) => {
+          if (descriptor) Object.defineProperty(globalThis, name, descriptor);
+          else Reflect.deleteProperty(globalThis, name);
+        };
+        try {
+          host.mount({
+            data,
+            columns: ['region', 'amount'].map((prop) => ({ prop })),
+            pivot: {
+              rows: ['region'],
+              values: ['amount'],
+              totals: false,
+              worker: true,
+              workerThreshold: 0,
+            },
+            onPivotStateChange: (event) => {
+              states.push(event.status);
+              generations.push(event.generation);
+            },
+            onPivotError: (error) => pivotErrors.push(error.message),
+            onPivotWorkerFallback: (error) =>
+              pivotErrors.push(`fallback: ${error.message}`),
+          });
+          await entered;
+          const boundary = [...reads];
+          if (operation === 'unmount') {
+            host.app.unmount();
+            unmounted = true;
+          } else
+            window.dispatchEvent(
+              new CustomEvent('appstate-change', {
+                detail: { appState: 'afterhidden' },
+              }),
+            );
+          await nextTick();
+          data[0].amount = 9;
+          release();
+          await nextTick();
+          // 原生底层 task 实际完成后再观察，等待不代表取消了它本身。
+          if (schedulerMode === 'native') await nativeYield.yield();
+          else
+            await new Promise((resolve) => {
+              setTimeout(resolve, 0);
+            });
+          await new Promise(requestAnimationFrame);
+          await new Promise(requestAnimationFrame);
+          let resumed;
+          if (operation === 'hidden-resume') {
+            if (
+              reads[0] !== 2 ||
+              reads[1] !== 1 ||
+              workerStarts !== 0 ||
+              states.join('/') !== 'pending/idle'
+            )
+              throw new Error(
+                'Hidden preparation continued or source edit scheduled work',
+              );
+            // 恢复时使用真实原生能力；timer 模式保留真实回退等待。
+            if (schedulerMode === 'native') {
+              restoreGlobal('scheduler', schedulerDescriptor);
+            }
+            window.dispatchEvent(
+              new CustomEvent('appstate-change', {
+                detail: { appState: 'beforeshow' },
+              }),
+            );
+            window.dispatchEvent(
+              new CustomEvent('appstate-change', {
+                detail: { appState: 'aftershow' },
+              }),
+            );
+            const deadline = performance.now() + 10000;
+            const matchesResumed = () => {
+              const current = host.table.value.getPivotChartData();
+              const rows = [...document.querySelectorAll('tr[data-v-row-key]')];
+              return (
+                states.at(-1) === 'ready' &&
+                current.points.length === 2 &&
+                current.points.every(
+                  (point) =>
+                    point.value === (point.row.region === 'East' ? 1259 : 1250),
+                ) &&
+                rows.length === 2 &&
+                rows.every((row) => {
+                  const region = row
+                    .querySelector('td[data-v-col-key="region"]')
+                    ?.textContent.trim();
+                  const value = Number(
+                    row
+                      .querySelector(
+                        `td[data-v-col-key="${current.column.prop}"]`,
+                      )
+                      ?.textContent.replaceAll(',', '')
+                      .trim(),
+                  );
+                  return (
+                    ['East', 'West'].includes(region) &&
+                    value === (region === 'East' ? 1259 : 1250)
+                  );
+                })
+              );
+            };
+            while (!matchesResumed()) {
+              if (pivotErrors.length) throw new Error(pivotErrors.join('; '));
+              if (performance.now() > deadline)
+                throw new Error('Resumed pivot did not settle within 10s');
+              await new Promise(requestAnimationFrame);
+            }
+            const current = host.table.value.getPivotChartData();
+            resumed = {
+              exactDrilldown: current.points.every((point) => {
+                const expected = data.filter(
+                  (row) => row.region === point.row.region,
+                );
+                const drill = host.table.value.getPivotDrilldown(
+                  point.row,
+                  point.column,
+                );
+                return (
+                  drill.length === expected.length &&
+                  drill.every((row, index) => row === expected[index])
+                );
+              }),
+              latestGeneration:
+                generations[3] === generations[2] &&
+                generations[2] > generations[1] &&
+                generations[1] > generations[0],
+              sourceUnchanged: data.every(
+                (row, index) =>
+                  row.id === String(index) &&
+                  row.region === (index % 2 ? 'West' : 'East') &&
+                  row.amount === (index === 0 ? 9 : 1),
+              ),
+            };
+            host.app.unmount();
+            unmounted = true;
+            const eventCount = states.length;
+            data[0].amount = 1;
+            window.dispatchEvent(
+              new CustomEvent('appstate-change', {
+                detail: { appState: 'aftershow' },
+              }),
+            );
+            await nextTick();
+            await new Promise(requestAnimationFrame);
+            if (states.length !== eventCount)
+              throw new Error('Unmounted lifecycle listener scheduled work');
+          }
+          return {
+            boundary,
+            finalReads: [...reads],
+            states,
+            workerStarts,
+            pivotErrors,
+            resumed,
+          };
+        } finally {
+          if (!unmounted) host.app.unmount();
+          release();
+          restoreGlobal('Worker', workerDescriptor);
+          restoreGlobal('scheduler', schedulerDescriptor);
+        }
+      },
+      { schedulerMode: mode, operation: lifecycle },
+    );
+    if (lifecycle === 'unmount')
+      expect(result).toEqual({
+        boundary: [2, 1],
+        finalReads: [2, 1],
+        states: ['pending'],
+        workerStarts: 0,
+        pivotErrors: [],
+        resumed: undefined,
+      });
+    else {
+      expect(result.boundary).toEqual([2, 1]);
+      expect(result.states).toEqual(['pending', 'idle', 'pending', 'ready']);
+      expect(result.workerStarts).toBe(1);
+      expect(result.pivotErrors).toEqual([]);
+      expect(result.resumed).toEqual({
+        exactDrilldown: true,
+        latestGeneration: true,
+        sourceUnchanged: true,
+      });
+    }
+    expect(errors).toEqual([]);
+    await expect(page.locator('#native-host .clarity-xtable')).toHaveCount(0);
+  });
+}
+
 test('100k reactive Worker pivot source edit production baseline', async ({
   page,
   browser,
@@ -78,6 +641,11 @@ test('100k reactive Worker pivot source edit production baseline', async ({
   page.on('pageerror', (error) => errors.push(error.message));
   await openProductionPerformanceHost(page);
   await page.evaluate(() => window.nativeHost.enablePivot());
+  const timerOnly = process.env.CLARITY_PIVOT_TIMER_YIELD === '1';
+  if (timerOnly)
+    await page.evaluate(() => {
+      Object.defineProperty(globalThis, 'scheduler', { value: undefined });
+    });
   const profiling = process.env.CLARITY_PIVOT_CPU_PROFILE === '1';
   const profiler = profiling ? await page.context().newCDPSession(page) : null;
   let cpuProfile;
@@ -315,6 +883,7 @@ test('100k reactive Worker pivot source edit production baseline', async ({
       warmupsPerMode: 1,
       repeatsPerMode: 3,
       mainThreadCpuProfiling: profiling,
+      timerYieldForced: timerOnly,
     },
     caveat:
       'Programmatic required-field edit on a reactive synthetic source in Worker mode only, not UI editing or a configuration action. No runtime audit or sync comparison: sync requires source-reference replacement. Fresh mounts, small sample, no timing threshold. Flush includes reactive dependency tracking; Worker reactive projection still runs on host. Result checks actual sums, DOM checks cell values, then two RAF callbacks, not proof of paint. Full original-reference drilldown and source restoration outside timing. LongTasks cover edit through two RAF callbacks only, not mount or restore. Optional CDP CPU profiles sample the main-thread edit window only, not Worker CPU; profiled timings include instrumentation overhead and are not comparable to unprofiled baselines. Not CPU/FPS, financial precision, customer or production acceptance.',

@@ -357,7 +357,10 @@ test('invalid edit validation returns the failing row to editing', async ({
 
 test('context menu hides and restores a real column', async ({ page }) => {
   await openDemo(page, '基础');
-  const hideItem = page.getByRole('menuitem', { name: '隐藏此列', exact: true });
+  const hideItem = page.getByRole('menuitem', {
+    name: '隐藏此列',
+    exact: true,
+  });
   await expect(async () => {
     await cells(page, 'model').first().click({ button: 'right' });
     await expect(hideItem).toBeVisible({ timeout: 2000 });
@@ -475,19 +478,55 @@ test('row and column dragging changes visible ordering', async ({ page }) => {
   const target = table(page).locator(
     'th[data-v-col-key="model"] .clarity-xtable--cell-content',
   );
+  await expect
+    .poll(() =>
+      source.evaluate((element) =>
+        Object.keys(element.closest('tr')).some((key) =>
+          key.startsWith('Sortable'),
+        ),
+      ),
+    )
+    .toBe(true);
+  await target.evaluate((element) => {
+    const root = element.closest('.clarity-xtable');
+    const fixed = root.querySelector(
+      'th.clarity-xtable--header-cell-fixed[data-v-col-key="status"]',
+    );
+    const right = fixed
+      ? fixed.getBoundingClientRect().left
+      : root.getBoundingClientRect().right;
+    const overflow = element.getBoundingClientRect().right - right + 12;
+    if (overflow > 0)
+      root.querySelector('.clarity-xtable--body-wrapper').scrollLeft +=
+        overflow;
+  });
+  await page.evaluate(
+    () =>
+      new Promise((resolve) => {
+        requestAnimationFrame(() => requestAnimationFrame(resolve));
+      }),
+  );
   await source.hover();
   const sourceBox = await source.boundingBox();
   const targetBox = await target.boundingBox();
   expect(targetBox.x + targetBox.width).toBeLessThanOrEqual(
     page.viewportSize().width,
   );
+  expect(
+    await target.evaluate((element) => {
+      const box = element.getBoundingClientRect();
+      return element.contains(
+        document.elementFromPoint(box.right - 12, box.y + box.height / 2),
+      );
+    }),
+  ).toBe(true);
   await page.mouse.move(
     sourceBox.x + sourceBox.width / 2,
     sourceBox.y + sourceBox.height / 2,
   );
   await page.mouse.down();
   await page.mouse.move(
-    targetBox.x + targetBox.width - 2,
+    targetBox.x + targetBox.width - 12,
     targetBox.y + targetBox.height / 2,
     { steps: 15 },
   );
