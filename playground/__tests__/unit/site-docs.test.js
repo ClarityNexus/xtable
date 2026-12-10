@@ -4,6 +4,25 @@ import SiteDocs from '../../src/components/site-docs.vue';
 import { docPages, resolveDocLink } from '../../src/docs';
 
 describe('documentation', () => {
+  it('prioritizes title matches for keyboard navigation and preserves no-result routes', async () => {
+    window.location.hash = '/docs/overview';
+    const wrapper = mount(SiteDocs);
+    const search = wrapper.find('input');
+    await search.setValue('无匹配文档xyz');
+    await search.trigger('keydown', { key: 'Enter' });
+    expect(window.location.hash).toBe('#/docs/overview');
+    await search.trigger('keydown', { key: 'Escape' });
+    expect(search.element.value).toBe('');
+    await search.setValue('核心表格与 API');
+    expect(wrapper.find('.docs-sidebar nav a').attributes('href')).toBe(
+      '#/docs/table',
+    );
+    await search.trigger('keydown', { key: 'Enter' });
+    expect(window.location.hash).toBe('#/docs/table');
+    wrapper.unmount();
+    window.location.hash = '';
+  });
+
   it('uses package sources, resolves internal links and rejects unsafe protocols', () => {
     expect(new Set(docPages.map((item) => item.id)).size).toBe(docPages.length);
     expect(
@@ -49,6 +68,19 @@ describe('documentation', () => {
     );
     await wrapper.setProps({ pageId: 'table' });
     expect(wrapper.find('.docs-article h1').text()).toBe('@clarity/xtable');
+    const tables = wrapper.findAll('.docs-table');
+    expect(tables.length).toBeGreaterThan(0);
+    tables.forEach((table) => {
+      expect(table.attributes('tabindex')).toBe('0');
+      expect(table.findAll('col').length).toBe(
+        table
+          .findAll('th')
+          .map((cell) => cell.text())
+          .join('|') === '配置|默认值|说明'
+          ? 3
+          : 0,
+      );
+    });
     await wrapper.setProps({ pageId: 'manufacturing' });
     expect(wrapper.find('.docs-toc').exists()).toBe(false);
     await wrapper.setProps({ pageId: 'overview' });
@@ -70,6 +102,16 @@ describe('documentation', () => {
     await nextTick();
     expect(writeText).toHaveBeenCalledWith(code);
     expect(wrapper.find('[role="status"]').text()).toBe('代码已复制');
+    expect(wrapper.find('[data-copy-code]').text()).toBe('');
+    expect(wrapper.find('[data-copy-code]').attributes('data-copied')).toBe(
+      'true',
+    );
+    expect(wrapper.find('[data-copy-code]').attributes('title')).toBe('已复制');
+    expect(wrapper.find('.docs-code-feedback').text()).toBe('已复制');
+    await wrapper.find('[data-copy-code]').trigger('click');
+    await nextTick();
+    expect(writeText).toHaveBeenCalledTimes(2);
+    expect(wrapper.find('[role="status"]').text()).toBe('代码已复制');
     await wrapper.find('.docs-context button').trigger('click');
     expect(wrapper.emitted('open-example')[0]).toEqual(['range']);
     wrapper.unmount();
@@ -84,6 +126,7 @@ describe('documentation', () => {
     await wrapper.find('[data-copy-code]').trigger('click');
     await nextTick();
     expect(wrapper.find('[role="status"]').text()).toContain('手动复制');
+    expect(wrapper.find('.docs-code-feedback').text()).toBe('请手动复制');
     wrapper.unmount();
   });
 });

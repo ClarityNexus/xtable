@@ -1,14 +1,268 @@
 import { test, expect } from '@playwright/test';
 
+test('home and documentation share code panel geometry and typography', async ({
+  page,
+}) => {
+  const inspect = (element) => {
+    const properties = [
+      'backgroundColor',
+      'borderRadius',
+      'borderWidth',
+      'boxShadow',
+    ];
+    const styles = (node, names) =>
+      names.map((name) => getComputedStyle(node)[name]);
+    return {
+      panel: styles(element, properties),
+      code: styles(
+        element.querySelector('pre code') || element.querySelector('pre'),
+        ['fontFamily', 'fontSize', 'lineHeight', 'color'],
+      ),
+      pre: styles(element.querySelector('pre'), ['padding']),
+      button: styles(element.querySelector('.site-code-copy'), [
+        'position',
+        'top',
+        'right',
+        'width',
+        'height',
+        'backgroundColor',
+        'borderWidth',
+      ]),
+    };
+  };
+  await page.goto('/#/docs/overview');
+  const docs = page.locator('.docs-code').first();
+  await expect(docs.locator('.site-code-label')).toHaveText('vue');
+  const docsStyles = await docs.evaluate(inspect);
+  await page.goto('/');
+  await expect(page.locator('.site-start-screen')).toBeAttached();
+  const panel = page.locator('.site-start-panel.is-on');
+  expect(await panel.textContent()).toBe('pnpm add @clarity/xtable');
+  const alignment = await panel.evaluate((element) => {
+    const range = document.createRange();
+    range.selectNodeContents(element);
+    const text = range.getBoundingClientRect();
+    const pre = element.getBoundingClientRect();
+    const label = element
+      .closest('.site-code-block')
+      .querySelector('.site-code-label')
+      .getBoundingClientRect();
+    return { inset: text.left - pre.left, label: text.left - label.left };
+  });
+  expect(alignment.inset).toBeCloseTo(20, 0);
+  expect(alignment.label).toBeCloseTo(0, 0);
+  expect(await page.locator('.site-start-screen').evaluate(inspect)).toEqual(
+    docsStyles,
+  );
+});
+
+test('directory selection and hover preserve their markers without shifting text', async ({
+  page,
+}) => {
+  await page.route('https://fonts.googleapis.com/**', (route) =>
+    route.fulfill({ contentType: 'text/css', body: '' }),
+  );
+  await page.goto('/#/docs/table#功能');
+  const selectedPage = page.locator('.docs-group a[aria-current="page"]');
+  await expect(selectedPage).toHaveCSS(
+    'background-color',
+    'rgb(251, 252, 254)',
+  );
+  await expect(selectedPage).toHaveCSS(
+    'box-shadow',
+    'rgb(42, 98, 201) 2px 0px 0px 0px inset',
+  );
+  const links = [];
+  if (page.viewportSize().width > 1100) {
+    links.push(page.locator('.docs-toc a[aria-current="location"]'));
+  }
+  for (const link of links) {
+    await expect(link).toHaveCSS('box-shadow', 'none');
+    await expect(link).toHaveCSS(
+      'background-color',
+      await link.evaluate((element) =>
+        element.closest('.docs-group')
+          ? 'rgb(251, 252, 254)'
+          : 'rgba(0, 0, 0, 0)',
+      ),
+    );
+    const marker = await link.evaluate((element) => {
+      const style = getComputedStyle(element, '::before');
+      return { width: style.width, left: style.left, opacity: style.opacity };
+    });
+    expect(marker).toEqual({ width: '2px', left: '0px', opacity: '1' });
+  }
+  const hoverLink = page.locator('.docs-group a[href="#/docs/shared"]');
+  await hoverLink.scrollIntoViewIfNeeded();
+  const geometry = (element) => ({
+    left: element.offsetLeft,
+    top: element.offsetTop,
+    width: element.offsetWidth,
+    height: element.offsetHeight,
+  });
+  const before = await hoverLink.evaluate(geometry);
+  await hoverLink.hover();
+  await expect(hoverLink).toHaveCSS('color', 'rgb(42, 98, 201)');
+  await expect(hoverLink).toHaveCSS('background-color', 'rgb(238, 243, 249)');
+  await expect(selectedPage).toHaveCSS('font-weight', '400');
+  await expect
+    .poll(() =>
+      hoverLink.evaluate(
+        (element) => getComputedStyle(element, '::before').content,
+      ),
+    )
+    .toBe('none');
+  expect(await hoverLink.evaluate(geometry)).toEqual(before);
+  if (page.viewportSize().width > 1100) {
+    const child = page.locator('.docs-toc .is-subheading').first();
+    await child.hover();
+    await expect(child).toHaveCSS('color', 'rgb(42, 98, 201)');
+    await expect(child).toHaveCSS('background-color', 'rgba(0, 0, 0, 0)');
+  }
+});
+
+test('documentation tables keep readable columns and scroll within the article', async ({
+  page,
+}, testInfo) => {
+  await page.goto('/#/docs/table');
+  const table = page.locator('.docs-table').filter({
+    has: page.getByRole('cell', {
+      name: 'paginationBehaviorOnFilter',
+      exact: true,
+    }),
+  });
+  await expect(table).toHaveCount(1);
+  await expect(table.locator('col')).toHaveCount(3);
+  await expect(table.locator('td code').first()).toHaveCSS(
+    'white-space',
+    'nowrap',
+  );
+  await expect(table.locator('td').first()).toHaveCSS(
+    'border-right-width',
+    '0px',
+  );
+  await table.evaluate((element) =>
+    element.scrollIntoView({ block: 'center' }),
+  );
+  const geometry = await table.evaluate((element) => {
+    const cells = [...element.querySelectorAll(':scope > table th')].map(
+      (cell) => cell.getBoundingClientRect().width,
+    );
+    return {
+      cells,
+      scrolls: element.scrollWidth > element.clientWidth,
+      overflows: document.documentElement.scrollWidth > innerWidth,
+    };
+  });
+  expect(geometry.cells[2]).toBeGreaterThan(geometry.cells[0]);
+  expect(geometry.cells[2]).toBeGreaterThan(geometry.cells[1]);
+  expect(geometry.overflows).toBe(false);
+  if (page.viewportSize().width <= 700) expect(geometry.scrolls).toBe(true);
+  else await expect(page.locator('.docs-toc')).toHaveCSS('width', '160px');
+  await expect(table.locator('td code').first()).toHaveCSS(
+    'background-color',
+    'rgba(0, 0, 0, 0)',
+  );
+  await expect(table.locator('col').nth(1)).toHaveAttribute(
+    'style',
+    'width:16%',
+  );
+  await expect(page.locator('.docs-group a[aria-current="page"]')).toHaveCSS(
+    'background-color',
+    'rgb(251, 252, 254)',
+  );
+  await table
+    .locator(':scope > table tbody tr')
+    .nth(10)
+    .evaluate((element) => element.scrollIntoView({ block: 'start' }));
+  const floatingHead = table.locator('.docs-table-head');
+  await expect(floatingHead).toBeVisible();
+  await expect(floatingHead).toHaveCSS('top', '64px');
+  if (page.viewportSize().width <= 700) {
+    await table.evaluate((element) => {
+      element.scrollLeft = 100;
+    });
+    await expect(floatingHead.locator('table')).toHaveCSS(
+      'transform',
+      'matrix(1, 0, 0, 1, -100, 0)',
+    );
+  }
+  await page.screenshot({ path: testInfo.outputPath('docs-table.png') });
+});
+
+test('documentation keyboard navigation and empty chapters remain usable', async ({
+  page,
+}) => {
+  await page.goto('/#/docs/overview');
+  const search = page.getByRole('searchbox', { name: '搜索文档' });
+  await search.fill('无匹配文档xyz');
+  await search.press('Enter');
+  await expect(page).toHaveURL(/#\/docs\/overview$/);
+  await search.press('Escape');
+  await expect(search).toHaveValue('');
+  await search.fill('核心表格与 API');
+  await expect(page.locator('.docs-sidebar nav a').first()).toHaveAttribute(
+    'href',
+    '#/docs/table',
+  );
+  await search.press('Enter');
+  await expect(page).toHaveURL(/#\/docs\/table$/);
+  await page.goto('/#/docs/manufacturing');
+  await expect(page.locator('.docs-article h1')).toBeVisible();
+  await expect(page.locator('.docs-toc')).toHaveCount(0);
+  await expect(page.locator('.docs-layout')).toHaveClass(/without-toc/);
+  await page.goto('/#/docs/overview');
+  await expect(page.locator('.docs-code pre').first()).toHaveAttribute(
+    'tabindex',
+    '0',
+  );
+  await page.locator('.docs-code pre').first().focus();
+  await expect(page.locator('.docs-code pre').first()).toHaveCSS(
+    'outline-offset',
+    '-2px',
+  );
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await expect(page.locator('.docs-context button')).toHaveCSS(
+    'transition-duration',
+    '0s',
+  );
+  await page.locator('.site-skip').focus();
+  await expect(page.locator('.site-skip')).toBeVisible();
+  expect(
+    await page.locator('.site-skip').evaluate((element) => {
+      const { x, y, width, height } = element.getBoundingClientRect();
+      return element.contains(
+        document.elementFromPoint(x + width / 2, y + height / 2),
+      );
+    }),
+  ).toBe(true);
+});
+
 test('home, documentation and examples share header and content widths', async ({
   page,
 }) => {
+  // Keep layout comparisons independent of the late-loaded external font sheet.
+  await page.route('https://fonts.googleapis.com/**', (route) =>
+    route.fulfill({ contentType: 'text/css', body: '' }),
+  );
   const headers = [];
   for (const route of ['', 'docs/overview', 'examples/data']) {
     await page.goto(`/#/${route}`);
     await expect(
       page.getByRole('navigation', { name: '网站导航' }),
     ).toBeVisible();
+    if (route) {
+      const activeLink = page.locator('.site-top-nav a[aria-current="page"]');
+      await expect(activeLink).toHaveCSS(
+        'background-color',
+        'rgba(0, 0, 0, 0)',
+      );
+      await activeLink.hover();
+      await expect(activeLink).toHaveCSS(
+        'background-color',
+        'rgba(0, 0, 0, 0)',
+      );
+    }
     await page.evaluate(() => document.fonts.ready);
     headers.push(
       await page.locator('.site-header').evaluate((header) =>
@@ -45,7 +299,10 @@ test('home, documentation and examples share header and content widths', async (
     const header = headers.at(-1)[0];
     expect(geometry.x + geometry.width / 2).toBe(header.x + header.width / 2);
     expect(geometry.width).toBeLessThanOrEqual(header.width);
-    if (header.width === 1080) expect(geometry.width).toBe(header.width);
+    if (page.viewportSize().width >= 1280) {
+      expect(header.width).toBe(1280);
+      expect(geometry.width).toBe(header.width);
+    }
     expect(geometry.padding).toBe(
       await page
         .locator('.site-header-inner')
@@ -166,6 +423,9 @@ test('docs support deep links, search, chapter navigation and example handoff', 
   await expect(
     page.locator('.docs-article h2').filter({ hasText: '主要配置' }),
   ).toBeInViewport();
+  await expect(
+    page.locator('.docs-toc a').filter({ hasText: /^主要配置$/ }),
+  ).toHaveAttribute('aria-current', 'location');
   const overflow = await page.evaluate(
     () => document.documentElement.scrollWidth > innerWidth,
   );
@@ -193,8 +453,30 @@ test('header opens docs and clipboard controls copy the original source', async 
   await page
     .getByRole('button', { name: '复制代码', exact: true })
     .first()
+    .scrollIntoViewIfNeeded();
+  const articleBeforeCopy = await page.locator('.docs-article').boundingBox();
+  await page
+    .getByRole('button', { name: '复制代码', exact: true })
+    .first()
     .click();
   await expect(page.getByRole('status')).toHaveText('代码已复制');
+  await expect(page.locator('.docs-code-feedback').first()).toHaveText(
+    '已复制',
+  );
+  const articleAfterCopy = await page.locator('.docs-article').boundingBox();
+  expect(articleAfterCopy).toEqual(articleBeforeCopy);
+  const copyButton = page.locator('[data-copy-code]').first();
+  await expect(copyButton).toHaveText('');
+  await expect(copyButton).toHaveCSS('position', 'absolute');
+  await expect(copyButton).toHaveCSS('background-color', 'rgba(0, 0, 0, 0)');
+  await expect(copyButton).toHaveCSS('border-top-width', '0px');
+  await copyButton.hover();
+  await expect(copyButton).toHaveCSS('background-color', 'rgba(0, 0, 0, 0)');
+  await expect(copyButton.locator('.docs-copy-check')).toBeVisible();
+  await expect(page.locator('.docs-code pre').first()).toHaveCSS(
+    'padding-top',
+    '48px',
+  );
   expect(await page.evaluate(() => navigator.clipboard.readText())).toContain(
     "import { XTable } from '@clarity/xtable'",
   );

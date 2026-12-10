@@ -127,7 +127,9 @@ function remeasureTrack() {
   const rootBox = root.getBoundingClientRect();
 
   cachedStart = main.scrollTop + (rootBox.top - mainBox.top);
+
   cachedRange = Math.max(1, root.offsetHeight - main.clientHeight);
+
   trackValid = true;
 }
 
@@ -248,9 +250,13 @@ function scrollToStep(index, behavior = 'smooth') {
       : cachedStart + ((index + 0.5) / total) * cachedRange;
 
   syncingFromClick = true;
+
   window.clearTimeout(clickUnlockTimer);
+
   activeId.value = blocks[index].id;
+
   main.scrollTo({ top, behavior });
+
   /* 解锁后不立刻 syncFromScroll：smooth 未到位时进度仍偏前，会把步骤打回上一项 */
   clickUnlockTimer = window.setTimeout(
     () => {
@@ -295,7 +301,9 @@ function copyCode() {
   area.remove();
 
   copied.value = true;
+
   window.clearTimeout(copiedTimer);
+
   copiedTimer = window.setTimeout(() => {
     copied.value = false;
   }, 1600);
@@ -308,8 +316,10 @@ function refreshLive() {
   const next = canLive();
 
   isLive.value = next;
+
   nextTick(() => {
     remeasureTrack();
+
     if (next) {
       syncFromScroll();
       measureDescShift();
@@ -325,10 +335,13 @@ watch(activeId, () => {
 
 onMounted(() => {
   refreshLive();
+
   const main = getScrollRoot();
 
   main?.addEventListener('scroll', onMainScroll, { passive: true });
+
   window.addEventListener('resize', refreshLive);
+
   requestAnimationFrame(() => {
     remeasureTrack();
     syncFromScroll();
@@ -340,8 +353,11 @@ onBeforeUnmount(() => {
   const main = getScrollRoot();
 
   main?.removeEventListener('scroll', onMainScroll);
+
   window.removeEventListener('resize', refreshLive);
+
   window.clearTimeout(copiedTimer);
+
   window.clearTimeout(clickUnlockTimer);
 
   if (scrollRaf) cancelAnimationFrame(scrollRaf);
@@ -392,47 +408,59 @@ onBeforeUnmount(() => {
         </div>
 
         <div class="site-start-frame">
-          <div class="site-start-screen">
+          <div class="site-start-screen site-code-block">
             <header class="site-start-screen-head">
-              <span>{{ active.label }}</span>
+              <span class="site-code-label">{{ active.label }}</span>
               <button
+                class="site-code-copy"
                 type="button"
                 :class="{ 'is-copied': copied }"
                 :aria-label="copied ? '已复制' : '复制'"
+                :title="copied ? '已复制' : '复制代码'"
                 @click="copyCode"
               >
                 <template v-if="copied">
                   <svg
-                    viewBox="0 0 16 16"
+                    viewBox="0 0 24 24"
                     aria-hidden="true"
                   >
-                    <path d="M3.2 8.2 6.4 11.4 12.8 4.4" />
+                    <path d="m5 12 4 4L19 6" />
                   </svg>
                 </template>
                 <template v-else>
                   <svg
-                    viewBox="0 0 16 16"
+                    viewBox="0 0 24 24"
                     aria-hidden="true"
                   >
                     <rect
-                      x="6"
-                      y="6"
-                      width="7.5"
-                      height="7.5"
+                      x="8"
+                      y="8"
+                      width="12"
+                      height="12"
+                      rx="2"
                     />
-                    <path d="M10 6V3.2H3.2V10H6" />
+                    <path d="M16 8V4H4v12h4" />
                   </svg>
                 </template>
               </button>
             </header>
+            <span
+              class="site-code-feedback"
+              role="status"
+            >
+              {{ copied ? '已复制' : '' }}
+            </span>
             <div class="site-start-panels">
               <pre
                 v-for="block in blocks"
                 :key="block.id"
-                class="site-start-panel"
+                class="site-start-panel site-code-pre"
                 :class="{ 'is-on': activeId === block.id }"
                 :aria-hidden="activeId !== block.id"
-              ><code>{{ block.code }}</code></pre>
+                :tabindex="activeId === block.id ? 0 : -1"
+                aria-label="代码示例"
+                v-text="block.code"
+              />
             </div>
           </div>
           <div
