@@ -122,17 +122,25 @@ function handleResetWidths() {
 
 | 配置 | 默认值 | 说明 |
 | --- | --- | --- |
-| `data` / `columns` | `[]` / `[]` | 行数据与列配置 |
+| `data` | `[]` | 行数据数组 |
+| `columns` | `[]` | 列配置数组 |
 | `rowKey` | `undefined` | 字段名（支持点分路径）或 `(row) => string \| number`；未配置时在旁路 WeakMap 生成内部行 id（不写回行字段），推荐显式稳定唯一键 |
-| `total` / `remote` | `0` / `false` | 远程数据总数；远程模式由应用处理排序、筛选和分页 |
-| `height` / `maxHeight` / `minHeight` | 未设置 | 数字为像素，也支持 CSS 高度字符串 |
+| `total` | `0` | 远程数据总数，用于分页 |
+| `remote` | `false` | 远程模式，由应用处理排序、筛选和分页 |
+| `height` | 未设置 | 表格高度，数字为像素，也支持 CSS 高度字符串 |
+| `maxHeight` | 未设置 | 表格最大高度，数字为像素，也支持 CSS 高度字符串 |
+| `minHeight` | 未设置 | 表格最小高度，数字为像素，也支持 CSS 高度字符串 |
 | `flexHeight` | `false` | 在 flex 布局中适应父容器高度 |
 | `size` | `'default'` | `'default'`、`'small'`、`'large'` |
-| `bordered` / `stripe` | `false` / `false` | 边框与斑马纹 |
-| `showHeader` / `showOverflowTooltip` | `true` / `true` | 表头和溢出提示 |
-| `tableLayout` / `fit` | `'fixed'` / `false` | 内容测量策略与剩余宽度分配 |
+| `bordered` | `false` | 显示边框 |
+| `stripe` | `false` | 显示斑马纹 |
+| `showHeader` | `true` | 显示表头 |
+| `showOverflowTooltip` | `true` | 显示单元格内容溢出提示 |
+| `tableLayout` | `'fixed'` | 列宽内容测量策略，支持 `'fixed'`、`'auto'` |
+| `fit` | `false` | 没有显式正数 `flex` 时，按基础宽度比例分配剩余宽度 |
 | `loading` | `false` | 加载状态，禁用分页操作 |
-| `emptyText` / `cellEmptyText` | 未设置 | 空数据与空单元格文案 |
+| `emptyText` | 未设置 | 空数据文案 |
+| `cellEmptyText` | 未设置 | 空单元格文案 |
 
 `tableLayout="auto"` 按当前已渲染内容测量没有显式 `width`、`flex` 的普通列，不等于原生 CSS 自动表格布局。未渲染列暂用默认宽度；渲染行样本或横向窗口变化、表格编辑及图片／字体加载后会重新测量。正数 `flex` 按权重承接剩余空间，受 `minWidth` / `maxWidth` 约束；空间不足时保留最小宽度并横向滚动。没有显式正数 `flex` 时，`fit` 可按基础宽度比例拉伸未配置宽度的普通非固定列。用户调整列宽后可调用 `resetColumnWidths()` 恢复配置策略。
 
@@ -142,19 +150,41 @@ function handleResetWidths() {
 
 | 字段 | 说明 |
 | --- | --- |
-| `prop` / `key` / `label` | 数据字段、列标识与标题；`key` 优先于 `prop` |
-| `width` / `minWidth` / `maxWidth` / `flex` | 宽度、边界和弹性权重；固定列、特殊列不参与弹性分配 |
+| `prop` | 数据字段 |
+| `key` | 列标识，优先于 `prop` |
+| `label` | 列标题 |
+| `width` | 列宽 |
+| `minWidth` | 列宽下限 |
+| `maxWidth` | 列宽上限 |
+| `flex` | 弹性宽度权重；固定列、特殊列不参与弹性分配 |
 | `type` | 核心特殊列：`'index'`、`'radio'`、`'selection'`、`'expand'`、`'drag'` |
-| `fixed` / `children` | `true` 或 `'left'` / `'right'` 固定列；子列构成多级表头并继承父级固定配置 |
-| `align` / `titleAlign` / `headerAlign` | 内容和表头对齐；表头优先使用 `titleAlign` |
-| `sortable` / `sorter` / `sortBy` / `sortMethod` | 排序开关与排序器；`sortBy` 为点分路径 / `(row,index,array?)` / 多字段数组；`sortMethod(a,b)` 比较行并由框架应用方向（三参旧签名兼容） |
-| `filterOptions` / `filter` / `filterMethod` / `filterMode` | 筛选选项、`filter(value, row)`、`filterMethod(value, row, column)` 与 `'and'` / `'or'` 组合 |
-| `formatter` / `tooltipFormatter` | `formatter(row, column, cellValue, index)`；`tooltipFormatter({ row, column, cellValue })`，列级优先于表格级 |
-| `index` / `selectable` | `index` 为 `number` 或 `(i) => number`（零基）；`selectable(row, index)` 仅 `type=selection` |
-| `render` / `renderHeader` | 单元格作用域含 `row`、`column`、`$index`；表头为 `{ column, $index }` |
-| `component` / `rules` / `required` / `readonly` | 编辑组件、AsyncValidator 规则、必填标记和只读 |
-| `options` / `optionLabel` | 选项数据和显示标签字段 |
-| `resizable` / `v-if` | 是否允许拖拽宽度、是否显示列 |
+| `fixed` | `true` 或 `'left'` / `'right'` 固定列 |
+| `children` | 子列配置，构成多级表头并继承父级固定配置 |
+| `align` | 单元格内容对齐 |
+| `titleAlign` | 表头对齐，优先于 `headerAlign` |
+| `headerAlign` | 表头对齐，未配置 `titleAlign` 时使用 |
+| `sortable` | 排序开关 |
+| `sorter` | 排序器 |
+| `sortBy` | 排序字段或取值函数：点分路径、`(row,index,array?)` 或多字段数组 |
+| `sortMethod` | `sortMethod(a,b)` 比较行，由框架应用排序方向（三参旧签名兼容） |
+| `filterOptions` | 筛选选项 |
+| `filter` | 筛选函数：`filter(value, row)` |
+| `filterMethod` | 筛选函数：`filterMethod(value, row, column)` |
+| `filterMode` | 筛选条件组合方式：`'and'` 或 `'or'` |
+| `formatter` | 单元格格式化：`formatter(row, column, cellValue, index)` |
+| `tooltipFormatter` | 溢出提示格式化：`tooltipFormatter({ row, column, cellValue })`，列级优先于表格级 |
+| `index` | 序号：`number` 或 `(i) => number`，`i` 为零基索引 |
+| `selectable` | `selectable(row, index)` 判断行是否可选，仅用于 `type=selection` |
+| `render` | 单元格渲染，作用域含 `row`、`column`、`$index` |
+| `renderHeader` | 表头渲染，作用域为 `{ column, $index }` |
+| `component` | 编辑组件 |
+| `rules` | AsyncValidator 校验规则 |
+| `required` | 必填标记 |
+| `readonly` | 只读 |
+| `options` | 选项数据 |
+| `optionLabel` | 选项显示标签字段 |
+| `resizable` | 是否允许拖拽调整列宽 |
+| `v-if` | 是否显示列 |
 | `cellProps` | `(row, column, rowIndex, columnIndex) => object`，与表格级属性合并，列级优先 |
 | `aggregate` | 分组聚合：`'sum'`、`'avg'`、`'count'` 或 `(rows, prop) => value` |
 
@@ -183,21 +213,30 @@ function handleResetWidths() {
 
 | 配置 | 默认值 | 说明 |
 | --- | --- | --- |
-| `pager` / `pageNo` / `pageSize` | `true` / `1` / `10` | 分页开关或布局字符串、页码、每页条数 |
+| `pager` | `true` | 分页开关或布局字符串 |
+| `pageNo` | `1` | 页码 |
+| `pageSize` | `10` | 每页条数 |
 | `pageSizes` | `[10, 20, 30, 40, 50, 100, 200]` | 每页条数选项 |
 | `paginationBehaviorOnFilter` | `'current'` | `'first'` 在结果视图替换时恢复配置的 `pageNo`（未配置时为 1），`'current'` 尽量保留当前页 |
 | `paginateSinglePage` | `false` | 单页数据时是否显示分页区域 |
 | `sortOrders` | `null` | 排序映射：`{ [prop 或 key]: 'ascending' \| 'descending' \| false }`；初始值与后续变化均生效 |
-| `filterOptionValue` / `filterOptionValues` | `null` | 字段到单值或值列表的受控筛选映射 |
-| `workerThreshold` / `workerFallback` | `5000` / `null` | 排序筛选 Worker 阈值与主线程降级回调 `({ reasons, rowCount })` |
+| `filterOptionValue` | `null` | 字段到单值的受控筛选映射 |
+| `filterOptionValues` | `null` | 字段到值列表的受控筛选映射，非 null 时优先于 `filterOptionValue` |
+| `workerThreshold` | `5000` | 排序筛选 Worker 阈值 |
+| `workerFallback` | `null` | Worker 降级到主线程的回调：`({ reasons, rowCount })` |
 | `virtualized` | `false` | 同时开启横向和纵向虚拟滚动 |
-| `virtualScrollX` / `virtualScrollY` | `false` / `false` | 分别开启列、行虚拟化 |
+| `virtualScrollX` | `false` | 开启列虚拟化 |
+| `virtualScrollY` | `false` | 开启行虚拟化 |
 | `headerVirtualScrollX` | `true` | 表头是否参与列虚拟化；`false` 时表头渲染全列，表体仍可虚滚 |
-| `buffer` / `columnBuffer` | `200` / `5` | 纵向缓冲像素数、横向缓冲列数 |
+| `buffer` | `200` | 纵向缓冲像素数 |
+| `columnBuffer` | `5` | 横向缓冲列数 |
 | `estimateRowHeight` | `'fixed'` | `'fixed'`、`'average'`、`'firstMeasured'` |
-| `throttle` / `updateInterval` | `100` / `0` | 滚动结束判定延迟、窗口更新最小间隔，单位毫秒；`throttle` 不限制窗口更新频率 |
-| `infiniteScroll` / `infiniteDistance` | `false` / `80` | 触底加载开关与距离阈值（像素） |
-| `infiniteDisabled` / `infiniteLoadingText` | `false` / `''` | 停止触底加载、覆盖本地化加载文案 |
+| `throttle` | `100` | 滚动结束判定延迟，单位毫秒；不限制窗口更新频率 |
+| `updateInterval` | `0` | 窗口更新最小间隔，单位毫秒 |
+| `infiniteScroll` | `false` | 开启触底加载 |
+| `infiniteDistance` | `80` | 触底加载距离阈值，单位像素 |
+| `infiniteDisabled` | `false` | 停止触底加载 |
+| `infiniteLoadingText` | `''` | 覆盖本地化触底加载文案 |
 
 纵向虚拟滚动需设置有效的高度约束。远程模式由应用监听 `sort-change`、`update:filters`、`page-change`、`size-change` 后请求并更新 `data` / `total`；`remote: true` 展示服务端返回的当前页，不再进行本地分页切片，内置分页器使用服务端 `total`。
 
@@ -215,22 +254,37 @@ function handleResetWidths() {
 
 | 配置 | 默认值 | 说明 |
 | --- | --- | --- |
-| `rowSelection` / `checkedRowKeys` | `false` / `null` | 行选择与受控选中键；非受控初值为 `defaultCheckedRowKeys` |
-| `selectable` / `selectOnIndeterminate` | `null` / `true` | 行可选判断和半选时的全选策略 |
-| `highlightCurrentRow` / `currentRowKey` | `false` / 未设置 | 当前行高亮；传入 `currentRowKey` 时高亮**只跟该受控键**（`setCurrentRow` 仍更新内部当前行并触发 `current-change`，需父组件同步改 `currentRowKey` 才会变高亮） |
+| `rowSelection` | `false` | 行选择 |
+| `checkedRowKeys` | `null` | 受控选中键；非受控初值为 `defaultCheckedRowKeys` |
+| `selectable` | `null` | 行是否可选的判断函数 |
+| `selectOnIndeterminate` | `true` | 半选时的全选策略 |
+| `highlightCurrentRow` | `false` | 当前行高亮 |
+| `currentRowKey` | 未设置 | 受控当前行键；传入后高亮**只跟该受控键**（`setCurrentRow` 仍更新内部当前行并触发 `current-change`，需父组件同步改 `currentRowKey` 才会变高亮） |
 | `editable` | 未设置 | `'ALL'`、`'CLICK'`、`'CLICK_ALL'`、`'DBLCLICK'`、`'DBLCLICK_ALL'` |
-| `readonly` / `keepSource` / `trim` | `false` / `true` / `false` | 只读、比较快照、字符串输入去首尾空白 |
-| `keyboard` / `cellFocus` | `true` / `false` | 键盘导航和焦点视觉效果 |
+| `readonly` | `false` | 只读 |
+| `keepSource` | `true` | 保留比较快照 |
+| `trim` | `false` | 字符串输入去首尾空白 |
+| `keyboard` | `true` | 键盘导航 |
+| `cellFocus` | `false` | 单元格焦点视觉效果 |
 | `contextMenu` | `true` | 核心菜单；`false` 使用浏览器菜单，数组或函数自定义菜单 |
-| `expandRowKeys` / `defaultExpandedRowKeys` | 未设置 / `[]` | 受控展开键和非受控初值 |
-| `defaultExpandAll` / `stickyExpanded` | `false` / `false` | 默认展开和展开内容吸顶 |
+| `expandRowKeys` | 未设置 | 受控展开键 |
+| `defaultExpandedRowKeys` | `[]` | 非受控展开键初值 |
+| `defaultExpandAll` | `false` | 默认展开全部行 |
+| `stickyExpanded` | `false` | 展开内容吸顶 |
 | `treeProps` | `{ children: 'children', hasChildren: 'hasChildren', checkStrictly: false }` | 子节点字段、待加载标记和选择级联开关 |
-| `lazy` / `load` | `false` / `null` | 树形懒加载开关和 `(row, node, resolve)` 加载函数 |
-| `indent` / `treeIndex` | `16` / `false` | 层级缩进像素数和树形层级序号 |
-| `groupBy` / `expandedGroupKeys` | `null` / 未设置 | 分组配置和受控展开分组键 |
-| `showSummary` / `summaryPlacement` | `false` / `'bottom'` | 汇总开关，位置 `'top'` 或 `'bottom'` |
-| `summaryMethod` / `sumText` | `null` / `'Sum'` | `({ data, columns }) => Array \| Array[]` 和首列标题 |
-| `rowDrag` / `columnDrag` / `rowResize` | `false` / `false` / `false` | 行列拖拽排序和行高拖拽 |
+| `lazy` | `false` | 开启树形懒加载 |
+| `load` | `null` | 树形懒加载函数：`(row, node, resolve)` |
+| `indent` | `16` | 树形层级缩进像素数 |
+| `treeIndex` | `false` | 显示树形层级序号 |
+| `groupBy` | `null` | 分组配置 |
+| `expandedGroupKeys` | 未设置 | 受控展开分组键 |
+| `showSummary` | `false` | 显示汇总 |
+| `summaryPlacement` | `'bottom'` | 汇总位置：`'top'` 或 `'bottom'` |
+| `summaryMethod` | `null` | 汇总函数：`({ data, columns }) => Array \| Array[]` |
+| `sumText` | `'Sum'` | 汇总首列标题 |
+| `rowDrag` | `false` | 行拖拽排序 |
+| `columnDrag` | `false` | 列拖拽排序 |
+| `rowResize` | `false` | 行高拖拽 |
 
 树形数据通过 `children`（或 `treeProps.children`）组织。懒加载回调签名为 `(row, treeNode, resolve)`：`treeNode` 含 `level` / `expanded` / `loading` / `indent` 等状态；也可自行写入 `row.children` 后调用 `resolve()`，或写入后完成返回的 Promise。仅 `resolve(children)` 不会自动回填子行，需配合 `updateKeyChildren` 或自行赋值。
 

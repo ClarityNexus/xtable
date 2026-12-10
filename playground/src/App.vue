@@ -1,5 +1,6 @@
 <script setup>
 import {
+  defineAsyncComponent,
   ref,
   computed,
   watch,
@@ -31,6 +32,10 @@ import SiteMarkIcon from './components/site-mark-icon.vue';
 import { scenes } from './scenes';
 import { usePlayground } from './hooks/use-playground';
 import { integrations, useUiIntegration } from './hooks/use-ui-integration';
+
+const SiteDocs = defineAsyncComponent(
+  () => import('./components/site-docs.vue'),
+);
 
 usePlayground();
 
@@ -221,6 +226,10 @@ async function loadStars() {
 
 const page = ref('home');
 
+const docPage = ref('overview');
+
+const docAnchor = ref('');
+
 const currentDemo = ref(demos[0].id);
 
 const lastDemo = ref({ features: demos[0].id, scenes: scenes[0].id });
@@ -251,13 +260,48 @@ const visibleDemos = computed(() =>
 
 const demoView = computed(() => current.value.component);
 
+const mainScroll = ref(null);
+
+/** 同步可分享的文档与示例地址，并支持浏览器前进、后退 */
+function syncRoute() {
+  const [path, anchor = ''] = window.location.hash.slice(1).split('#');
+
+  const [, target, id] = path.split('/');
+
+  if (!['docs', 'examples'].includes(target) || !id) {
+    page.value = 'home';
+
+    return;
+  }
+
+  if (target === 'docs') {
+    page.value = 'docs';
+    docPage.value = id;
+
+    try {
+      docAnchor.value = decodeURIComponent(anchor);
+    } catch {
+      docAnchor.value = '';
+    }
+  } else {
+    page.value = 'examples';
+
+    currentDemo.value = demos.some((item) => item.id === id) ? id : demos[0].id;
+
+    lastDemo.value[directory.value] = currentDemo.value;
+  }
+}
+
 /**
  * 更新当前展示的示例标识
  * @param {string} id 目标示例标识
  */
 function selectDemo(id) {
-  currentDemo.value = id;
-  lastDemo.value[directory.value] = id;
+  if (!demos.some((demo) => demo.id === id)) return;
+
+  window.location.hash = `/examples/${id}`;
+
+  syncRoute();
 }
 
 /**
@@ -445,10 +489,20 @@ function onDemoKey(event) {
  * @param {string} [id] 目标示例标识
  */
 function openExample(id) {
-  page.value = 'examples';
-
-  if (id && demos.some((demo) => demo.id === id)) selectDemo(id);
+  selectDemo(id || currentDemo.value);
 }
+
+/** 返回首页并同步浏览器地址 */
+function openHome() {
+  window.location.hash = '/';
+}
+
+/** 聚焦主要内容，不修改页面路由 */
+function focusMain() {
+  mainScroll.value?.focus();
+}
+
+syncRoute();
 
 /**
  * 切换目录并恢复该目录上次访问的工作台
@@ -457,8 +511,6 @@ function openExample(id) {
 function selectDirectory(id) {
   selectDemo(lastDemo.value[id]);
 }
-
-const mainScroll = ref(null);
 
 const shellScrolled = ref(false);
 
@@ -497,6 +549,7 @@ function onShellScroll() {
 }
 
 onMounted(() => {
+  window.addEventListener('hashchange', syncRoute);
   barObserver = new ResizeObserver(() => syncDemoChrome());
 
   window.addEventListener('resize', syncDemoChrome);
@@ -507,6 +560,7 @@ onMounted(() => {
 });
 
 onBeforeUnmount(() => {
+  window.removeEventListener('hashchange', syncRoute);
   barObserver?.disconnect();
   window.removeEventListener('resize', syncDemoChrome);
 
@@ -532,6 +586,10 @@ watch(page, () => {
 
   nextTick(syncShellScroll);
 });
+
+watch(docPage, () => {
+  if (page.value === 'docs' && mainScroll.value) mainScroll.value.scrollTop = 0;
+});
 </script>
 
 <template>
@@ -540,11 +598,13 @@ watch(page, () => {
     :class="{
       'is-scrolled': shellScrolled || page !== 'home',
       'is-examples': page !== 'home',
+      'is-docs': page === 'docs',
     }"
   >
     <a
       class="site-skip"
       href="#main"
+      @click.prevent="focusMain"
     >
       跳到主要内容
     </a>
@@ -553,7 +613,7 @@ watch(page, () => {
         <button
           type="button"
           class="site-brand"
-          @click="page = 'home'"
+          @click="openHome"
         >
           <span
             class="site-brand-mark"
@@ -563,6 +623,23 @@ watch(page, () => {
           </span>
           <span class="site-brand-name">XTable</span>
         </button>
+        <nav
+          class="site-top-nav"
+          aria-label="网站导航"
+        >
+          <a
+            href="#/docs/overview"
+            :aria-current="page === 'docs' ? 'page' : undefined"
+          >
+            文档
+          </a>
+          <a
+            :href="`#/examples/${currentDemo}`"
+            :aria-current="page === 'examples' ? 'page' : undefined"
+          >
+            示例
+          </a>
+        </nav>
         <a
           class="site-gh"
           :href="GH_URL"
@@ -630,6 +707,7 @@ watch(page, () => {
     <main
       id="main"
       ref="mainScroll"
+      tabindex="-1"
       class="site-main"
       @scroll.passive="onShellScroll"
     >
@@ -637,123 +715,133 @@ watch(page, () => {
         name="site-fade"
         mode="out-in"
       >
-        <SiteHome
-          v-if="page === 'home'"
-          key="home"
-          @open-example="openExample"
-        />
-        <div
-          v-else
-          key="examples"
-          class="site-demo"
-        >
-          <div class="site-demo-bar">
-            <div class="site-demo-toolbar">
-              <div
-                class="site-directory"
-                role="radiogroup"
-                aria-label="示例目录"
-              >
-                <span
-                  class="site-directory-slider"
-                  :class="{ 'is-scenes': directory === 'scenes' }"
-                  aria-hidden="true"
-                />
-                <label
-                  v-for="item in directories"
-                  :key="item.value"
-                  class="site-directory-item"
-                >
-                  <input
-                    type="radio"
-                    name="site-directory"
-                    :value="item.value"
-                    :checked="directory === item.value"
-                    @change="selectDirectory(item.value)"
-                  />
-                  <span>{{ item.label }}</span>
-                </label>
-              </div>
-              <ui-select-v2
-                v-model="integration"
-                class="site-integration"
-                :options="integrations"
-                :props="{ value: 'id' }"
-                aria-label="组件库"
-                @change="setIntegration"
-              />
-            </div>
-            <nav
-              class="site-demo-nav"
-              :aria-label="directory === 'scenes' ? '制造业场景' : '功能示例'"
-              @wheel="onDemoNavWheel"
-            >
-              <div
-                ref="demoScroll"
-                class="site-demo-scroll"
-                role="tablist"
-                @scroll="onDemoScroll"
-                @keydown="onDemoKey"
-              >
-                <button
-                  v-for="demo in visibleDemos"
-                  :id="`site-demo-tab-${demo.id}`"
-                  :key="demo.id"
-                  type="button"
-                  role="tab"
-                  :aria-selected="currentDemo === demo.id"
-                  aria-controls="site-demo-panel"
-                  :tabindex="currentDemo === demo.id ? 0 : -1"
-                  :class="{ 'is-active': currentDemo === demo.id }"
-                  @click="selectDemo(demo.id)"
-                >
-                  {{ demo.label }}
-                </button>
-                <span
-                  v-show="demoBar.w"
-                  class="site-bar site-bar--demo"
-                  :style="{
-                    width: `${demoBar.w}px`,
-                    transform: `translate(${demoBar.x}px, ${demoBar.y}px)`,
-                  }"
-                />
-              </div>
-              <template v-if="demoFade.start">
-                <span
-                  class="site-demo-fade is-start"
-                  aria-hidden="true"
-                />
-              </template>
-              <template v-if="demoFade.end">
-                <span
-                  class="site-demo-fade is-end"
-                  aria-hidden="true"
-                />
-              </template>
-            </nav>
-            <div class="site-demo-meta">
-              <p class="site-demo-desc">
-                {{ current.text }}
-              </p>
-            </div>
-          </div>
+        <template v-if="page === 'home'">
+          <SiteHome
+            key="home"
+            @open-example="openExample"
+          />
+        </template>
+        <template v-else-if="page === 'docs'">
+          <SiteDocs
+            key="docs"
+            :page-id="docPage"
+            :anchor="docAnchor"
+            @open-example="openExample"
+          />
+        </template>
+        <template v-else>
           <div
-            id="site-demo-panel"
-            class="site-demo-stage"
-            role="tabpanel"
-            :aria-labelledby="`site-demo-tab-${currentDemo}`"
+            key="examples"
+            class="site-demo"
           >
-            <div class="site-demo-frame">
-              <KeepAlive>
-                <component
-                  :is="demoView"
-                  :key="currentDemo"
-                  class="site-demo-view"
+            <div class="site-demo-bar">
+              <div class="site-demo-toolbar">
+                <div
+                  class="site-directory"
+                  role="radiogroup"
+                  aria-label="示例目录"
+                >
+                  <span
+                    class="site-directory-slider"
+                    :class="{ 'is-scenes': directory === 'scenes' }"
+                    aria-hidden="true"
+                  />
+                  <label
+                    v-for="item in directories"
+                    :key="item.value"
+                    class="site-directory-item"
+                  >
+                    <input
+                      type="radio"
+                      name="site-directory"
+                      :value="item.value"
+                      :checked="directory === item.value"
+                      @change="selectDirectory(item.value)"
+                    />
+                    <span>{{ item.label }}</span>
+                  </label>
+                </div>
+                <ui-select-v2
+                  v-model="integration"
+                  class="site-integration"
+                  :options="integrations"
+                  :props="{ value: 'id' }"
+                  aria-label="组件库"
+                  @change="setIntegration"
                 />
-              </KeepAlive>
+              </div>
+              <nav
+                class="site-demo-nav"
+                :aria-label="directory === 'scenes' ? '制造业场景' : '功能示例'"
+                @wheel="onDemoNavWheel"
+              >
+                <div
+                  ref="demoScroll"
+                  class="site-demo-scroll"
+                  role="tablist"
+                  @scroll="onDemoScroll"
+                  @keydown="onDemoKey"
+                >
+                  <button
+                    v-for="demo in visibleDemos"
+                    :id="`site-demo-tab-${demo.id}`"
+                    :key="demo.id"
+                    type="button"
+                    role="tab"
+                    :aria-selected="currentDemo === demo.id"
+                    aria-controls="site-demo-panel"
+                    :tabindex="currentDemo === demo.id ? 0 : -1"
+                    :class="{ 'is-active': currentDemo === demo.id }"
+                    @click="selectDemo(demo.id)"
+                  >
+                    {{ demo.label }}
+                  </button>
+                  <span
+                    v-show="demoBar.w"
+                    class="site-bar site-bar--demo"
+                    :style="{
+                      width: `${demoBar.w}px`,
+                      transform: `translate(${demoBar.x}px, ${demoBar.y}px)`,
+                    }"
+                  />
+                </div>
+                <template v-if="demoFade.start">
+                  <span
+                    class="site-demo-fade is-start"
+                    aria-hidden="true"
+                  />
+                </template>
+                <template v-if="demoFade.end">
+                  <span
+                    class="site-demo-fade is-end"
+                    aria-hidden="true"
+                  />
+                </template>
+              </nav>
+              <div class="site-demo-meta">
+                <p class="site-demo-desc">
+                  {{ current.text }}
+                </p>
+              </div>
+            </div>
+            <div
+              id="site-demo-panel"
+              class="site-demo-stage"
+              role="tabpanel"
+              :aria-labelledby="`site-demo-tab-${currentDemo}`"
+            >
+              <div class="site-demo-frame">
+                <KeepAlive>
+                  <component
+                    :is="demoView"
+                    :key="currentDemo"
+                    class="site-demo-view"
+                  />
+                </KeepAlive>
+              </div>
             </div>
           </div>
-        </div>
+        </template>
       </Transition>
     </main>
   </div>
