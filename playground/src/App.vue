@@ -37,6 +37,10 @@ const SiteDocs = defineAsyncComponent(
   () => import('./components/site-docs.vue'),
 );
 
+const SiteSource = defineAsyncComponent(
+  () => import('./components/site-source.vue'),
+);
+
 usePlayground();
 
 const directories = [
@@ -183,7 +187,12 @@ const demos = [
     group: 'plugin',
   },
   ...scenes,
-];
+].map((demo) => ({
+  ...demo,
+  source: `/src/${demo.group === 'scene' ? 'scenes' : 'components'}/${
+    { columns: 'column', slots: 'slot' }[demo.id] || demo.id
+  }.vue`,
+}));
 
 const { integration, setIntegration } = useUiIntegration();
 
@@ -822,6 +831,10 @@ watch(docPage, () => {
                 <p class="site-demo-desc">
                   {{ current.text }}
                 </p>
+                <SiteSource
+                  :key="currentDemo"
+                  :source-path="current.source"
+                />
               </div>
             </div>
             <div
