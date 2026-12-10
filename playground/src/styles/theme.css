@@ -54,9 +54,8 @@
 
   --site-pad-x: clamp(18px, 3.6vw, 40px);
   --site-pad-x-tight: clamp(12px, 2.2vw, 20px);
-  /* 略收于 tasteskill --w-wide 1080，舞台比例仍 1200÷694 */
-  --site-content: 1080px;
-  --site-content-wide: 1080px;
+  --site-content: 1280px;
+  --site-content-wide: 1280px;
   --site-preview-w: 1000px;
   --site-measure: 880px;
   --site-stage-ratio: 1200 / 694;
