@@ -79,11 +79,14 @@ function createConfig(packages, include) {
     },
     plugins: [vue(), vueJsx()],
     resolve: {
-      alias: {
+      alias: [
         ...createAliases(packages, true),
-        '@vue/test-utils': resolveEsmEntry('@vue/test-utils'),
-        'vue-i18n': resolveEsmEntry('vue-i18n'),
-      },
+        {
+          find: '@vue/test-utils',
+          replacement: resolveEsmEntry('@vue/test-utils'),
+        },
+        { find: 'vue-i18n', replacement: resolveEsmEntry('vue-i18n') },
+      ],
     },
     test: {
       environment: 'jsdom',

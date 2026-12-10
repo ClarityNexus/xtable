@@ -51,6 +51,7 @@ import './styles/global.css';
 import './styles/motion.css';
 import './styles/table.scss';
 import './styles/site.css';
+import './styles/docs.css';
 
 document.documentElement.dataset.motion = '';
 
@@ -83,7 +84,7 @@ const i18n = createI18n({
   messages: {},
 });
 
-// 仅合并已启用包的消息；使用 i18n 深合并避免覆盖同一 table 命名空间。
+// 仅合并已启用包的消息；使用 i18n 深合并避免覆盖同一 table 命名空间
 for (const [locale, messages] of [
   [
     'zh-cn',
@@ -160,7 +161,7 @@ registerTablePlugins(app, [
   MasterDetailPlugin,
 ]);
 
-// 声明当前入口实际装配的能力；只检查装配，不代替各场景业务权限。
+// 声明当前入口实际装配的能力；只检查装配，不代替各场景业务权限
 const sceneHost = {
   packages: [
     '@clarity/shared',
@@ -201,7 +202,7 @@ for (const key of Object.keys(mdesign3).filter(
 
 app.provide(UI_ADAPTER_KEY, adapter);
 
-// 保持配置工厂分包，避免能力检查将全部合成素材打入入口主包。
+// 保持配置工厂分包，避免能力检查将全部合成素材打入入口主包
 import('@clarity/manufacturing-scenes')
   .then(({ assertSceneHost }) => {
     for (const id of [

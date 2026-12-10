@@ -10,10 +10,10 @@ const subpaths = {
 };
 
 /**
- * 生成包入口及指定公开子路径的源码别名，供工作区开发和测试使用
+ * 生成包入口、README 资源及指定公开子路径的源码别名，供工作区开发和测试使用
  * @param {Record<string, Array<'locales' | 'utils'>>} packages - 包名与所需子路径
  * @param {boolean} [internal=false] - 是否同时暴露测试专用的内部源码别名
- * @returns {Record<string, string>} 模块标识符到绝对源码路径的映射
+ * @returns {import('vite').Alias[]} 模块标识符到绝对源码路径的映射
  * @throws {import('node:assert').AssertionError} 子路径未知或目标路径不存在时抛出
  */
 export function createAliases(packages, internal = false) {
@@ -21,6 +21,12 @@ export function createAliases(packages, internal = false) {
 
   for (const [name, paths] of Object.entries(packages)) {
     const source = new URL(`${name}/src/`, root);
+
+    const readme = new URL(`${name}/README.md`, root);
+
+    if (existsSync(readme)) {
+      aliases[`@clarity/${name}/README.md`] = fileURLToPath(readme);
+    }
 
     if (name === 'shared')
       aliases['@clarity/shared/services/row-feature-meta'] = fileURLToPath(
@@ -83,5 +89,10 @@ export function createAliases(packages, internal = false) {
     aliases[`@clarity/${name}`] = target;
   }
 
-  return aliases;
+  return Object.entries(aliases).map(([find, replacement]) => ({
+    find: find.endsWith('/README.md')
+      ? new RegExp(`^${find.replace(/\./g, '\\.')}(?=\\?|$)`)
+      : find,
+    replacement,
+  }));
 }

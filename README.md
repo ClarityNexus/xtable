@@ -35,6 +35,8 @@ pnpm add @clarity/plugin-pivot @clarity/plugin-export
 
 ## 快速开始
 
+本地启动 `pnpm dev` 后，可通过顶栏「文档」或 `https://localhost:3100/#/docs/overview` 浏览接入指南、包 API 与插件文档，支持搜索、代码复制和示例跳转。文档内容直接复用各包 README，维护方式见 [Playground 文档站](playground/README.md#文档站)。
+
 先按[核心快速开始](packages/xtable/README.md#快速开始)配置 UI 适配器、`loading` 指令与样式。即使关闭分页也需要 UI 适配器。以下注册片段接续该入口，在 `app.mount` 前执行：
 
 ```js

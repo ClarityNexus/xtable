@@ -11,7 +11,7 @@ const __dirname = fileURLToPath(new URL('.', import.meta.url));
 export default defineConfig({
   root: __dirname,
   resolve: {
-    alias: {
+    alias: [
       ...createAliases({
         'manufacturing-scenes': [],
         xtable: ['locales', 'utils'],
@@ -24,8 +24,8 @@ export default defineConfig({
         'plugin-master-detail': [],
         'plugin-export': ['locales', 'utils'],
       }),
-      '@': resolve(__dirname, 'src'),
-    },
+      { find: '@', replacement: resolve(__dirname, 'src') },
+    ],
   },
   plugins: [vue(), vueJsx(), mkcert()],
   worker: { plugins: () => [vueJsx()] },

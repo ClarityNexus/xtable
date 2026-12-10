@@ -117,6 +117,19 @@ module.exports = {
             extensions: ['.js', '.jsx'],
             alias: {
               '@': './src',
+              ...Object.fromEntries([
+                [
+                  './overview.md?raw',
+                  require('path').resolve(
+                    __dirname,
+                    'playground/src/docs/overview.md',
+                  ),
+                ],
+                ...[...packageNames, 'manufacturing-scenes'].map((name) => [
+                  `@clarity/${name}/README.md?raw`,
+                  resolve(`${name}/README.md`),
+                ]),
+              ]),
               ...Object.fromEntries(
                 ['xtable', 'plugin-pivot', 'plugin-export'].map((name) => [
                   `@clarity/${name}/utils`,

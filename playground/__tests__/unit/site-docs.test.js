@@ -1,0 +1,89 @@
+import { mount } from '@vue/test-utils';
+import { nextTick } from 'vue';
+import SiteDocs from '../../src/components/site-docs.vue';
+import { docPages, resolveDocLink } from '../../src/docs';
+
+describe('documentation', () => {
+  it('uses package sources, resolves internal links and rejects unsafe protocols', () => {
+    expect(new Set(docPages.map((item) => item.id)).size).toBe(docPages.length);
+    expect(
+      decodeURI(
+        resolveDocLink(
+          '../shared/README.md#主要-api',
+          'packages/xtable/README.md',
+        ),
+      ),
+    ).toBe('#/docs/shared#主要-api');
+    expect(
+      decodeURI(
+        resolveDocLink('../../README.md#发行状态', 'packages/xtable/README.md'),
+      ),
+    ).toBe(
+      'https://github.com/ClarityNexus/xtable/blob/main/README.md#发行状态',
+    );
+    expect(
+      resolveDocLink('javascript:alert(1)', 'packages/xtable/README.md'),
+    ).toBeUndefined();
+  });
+
+  it('renders code as text, generates headings and filters documentation', async () => {
+    const wrapper = mount(SiteDocs);
+    expect(wrapper.find('.docs-article h1').text()).toBe('XTable 文档');
+    expect(wrapper.find('.docs-article script').exists()).toBe(false);
+    expect(wrapper.find('.docs-code code').text()).toContain('<script setup>');
+    expect(decodeURI(wrapper.find('.docs-article a').attributes('href'))).toBe(
+      '#/docs/table#快速开始',
+    );
+    expect(wrapper.find('[aria-label="本页章节"]').text()).toContain(
+      '接入路线',
+    );
+    await wrapper.find('input').setValue('无匹配文档xyz');
+    expect(wrapper.find('.docs-empty').exists()).toBe(true);
+    await wrapper.find('input').setValue('UI_ADAPTER_KEY');
+    expect(wrapper.find('.docs-search-excerpt').text()).toContain(
+      'UI_ADAPTER_KEY',
+    );
+    expect(wrapper.find('.docs-search-match').exists()).toBe(true);
+    expect(wrapper.find('[aria-label="文档目录"]').text()).toContain(
+      '核心表格与 API',
+    );
+    await wrapper.setProps({ pageId: 'table' });
+    expect(wrapper.find('.docs-article h1').text()).toBe('@clarity/xtable');
+    await wrapper.setProps({ pageId: 'manufacturing' });
+    expect(wrapper.find('.docs-toc').exists()).toBe(false);
+    await wrapper.setProps({ pageId: 'overview' });
+    expect(wrapper.find('[aria-label="本页章节"]').text()).toContain(
+      '接入路线',
+    );
+    wrapper.unmount();
+  });
+
+  it('copies original code and opens the matching example', async () => {
+    const writeText = vi.fn().mockResolvedValue(undefined);
+    Object.defineProperty(navigator, 'clipboard', {
+      configurable: true,
+      value: { writeText },
+    });
+    const wrapper = mount(SiteDocs, { props: { pageId: 'range' } });
+    const code = wrapper.find('.docs-code code').element.textContent;
+    await wrapper.find('[data-copy-code]').trigger('click');
+    await nextTick();
+    expect(writeText).toHaveBeenCalledWith(code);
+    expect(wrapper.find('[role="status"]').text()).toBe('代码已复制');
+    await wrapper.find('.docs-context button').trigger('click');
+    expect(wrapper.emitted('open-example')[0]).toEqual(['range']);
+    wrapper.unmount();
+  });
+
+  it('shows a useful message when copying fails', async () => {
+    Object.defineProperty(navigator, 'clipboard', {
+      configurable: true,
+      value: { writeText: vi.fn().mockRejectedValue(new Error('Denied')) },
+    });
+    const wrapper = mount(SiteDocs);
+    await wrapper.find('[data-copy-code]').trigger('click');
+    await nextTick();
+    expect(wrapper.find('[role="status"]').text()).toContain('手动复制');
+    wrapper.unmount();
+  });
+});
