@@ -34,13 +34,9 @@ test('基础全部控件更新真实数据、分页、加载与行键', async ({
   await click('resetPageNo');
   await expect(name()).toContainText('产品21');
   await switchOn(page, '加载状态');
-  await expect(
-    table(page).locator('.md-loading-mask,.el-loading-mask'),
-  ).toBeVisible();
+  await expect(table(page).locator('.el-loading-mask')).toBeVisible();
   await switchOn(page, '加载状态', false);
-  await expect(
-    table(page).locator('.md-loading-mask,.el-loading-mask'),
-  ).toHaveCount(0);
+  await expect(table(page).locator('.el-loading-mask')).toHaveCount(0);
   await switchOn(page, 'rowKey 函数形式');
   await expect(page.getByText('首行 key：fn-1', { exact: true })).toBeVisible();
   await switchOn(page, '分页', false);

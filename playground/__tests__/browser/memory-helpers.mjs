@@ -77,17 +77,15 @@ export function table(page) {
 
 /** UI 集成 id 到 SelectV2 选项文案。 */
 export const UI_INTEGRATION_LABELS = {
-  mdesign3: 'Mdesign3',
+  'antdv-next': 'Antdv Next',
   'element-plus': 'Element Plus',
 };
 
 /** 通过站点头 SelectV2 切换 UI 集成。 */
-export async function chooseUiIntegration(page, idOrLabel) {
-  const label = UI_INTEGRATION_LABELS[idOrLabel] || idOrLabel;
+export async function chooseUiIntegration(page, id) {
+  const label = UI_INTEGRATION_LABELS[id];
   const control = page.getByRole('combobox', { name: '组件库', exact: true });
-  await control.click({ force: true });
-  await expect(control).toHaveAttribute('aria-expanded', 'true');
-  await page.getByRole('tooltip').getByText(label, { exact: true }).click();
+  await chooseSelectOption(page, control, label);
   await expect(page.locator('.site-integration')).toContainText(label);
 }
 
@@ -95,7 +93,7 @@ export async function chooseUiIntegration(page, idOrLabel) {
 export async function switchOn(page, name, checked = true) {
   const input = page.getByRole('switch', { name, exact: true });
   if ((await input.getAttribute('aria-checked')) !== String(checked)) {
-    await input.locator('..').click();
+    await input.press('Enter');
   }
   await expect(input).toHaveAttribute('aria-checked', String(checked));
 }
@@ -103,13 +101,42 @@ export async function switchOn(page, name, checked = true) {
 /** 在指定配置字段中选择下拉选项。 */
 export async function choose(page, label, option) {
   const field = page.locator('.control-field-block').filter({ hasText: label });
-  const combobox = field.getByRole('combobox');
-  if ((await combobox.count()) > 0) {
-    await combobox.focus();
-    await page.keyboard.press('Enter');
-    await page.getByRole('tooltip').getByText(option, { exact: true }).click();
-    return;
+  await chooseSelectOption(page, field.getByRole('combobox'), option);
+}
+
+/** 打开虚拟下拉，选择可点击的选项并关闭多选浮层。 */
+export async function chooseSelectOption(page, control, option) {
+  await control.scrollIntoViewIfNeeded();
+  await control.press('Enter');
+  await expect(control).toHaveAttribute('aria-expanded', 'true');
+  const popup = page.locator(
+    '.ant-select-dropdown:not(.ant-select-dropdown-hidden):not([class*="-leave"]):visible, ' +
+      '.el-select__popper[aria-hidden="false"]:not([class*="-leave"]):visible',
+  );
+  await expect(popup).toBeVisible();
+  // Ant's virtual list has separate, non-clickable role=option nodes.
+  const choice = popup
+    .locator('.ant-select-item-option')
+    .filter({ has: page.getByText(option, { exact: true }) })
+    .or(
+      popup
+        .getByRole('option', { name: option, exact: true })
+        .and(page.locator('.el-select__popper [role="option"]')),
+    );
+  if (!(await choice.isVisible())) {
+    await popup.hover();
+    await page.mouse.wheel(0, -10000);
   }
-  await field.locator('.md-select__wrapper').click();
-  await page.getByRole('option', { name: option, exact: true }).click();
+  for (let attempt = 0; attempt < 6 && !(await choice.isVisible()); attempt++) {
+    await popup.hover();
+    await page.mouse.wheel(0, 240);
+  }
+  await choice.click();
+  if (
+    (await control.count()) &&
+    (await control.getAttribute('aria-expanded')) === 'true'
+  ) {
+    await control.press('Escape');
+  }
+  await expect(popup).toBeHidden();
 }

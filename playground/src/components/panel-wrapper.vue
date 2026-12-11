@@ -43,7 +43,7 @@ const scrollbarContentSelectors = ['.control-panel-group'];
 </template>
 
 <style scoped>
-:deep(.md-button + .md-button),
+:deep(.ant-btn + .ant-btn),
 :deep(.el-button + .el-button) {
   margin-left: 0;
 }

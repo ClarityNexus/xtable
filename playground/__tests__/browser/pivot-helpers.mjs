@@ -1,4 +1,5 @@
 import { expect } from '@playwright/test';
+import { chooseSelectOption } from './memory-helpers.mjs';
 
 /** 通过键盘应用示例预设。 */
 export async function selectPreset(page, name) {
@@ -11,31 +12,8 @@ export async function selectPreset(page, name) {
 
 /** 通过键盘选择透视配置下拉选项并关闭弹层。 */
 export async function selectOption(page, label, option) {
-  const control = page.getByLabel(label, { exact: true });
-  await control.scrollIntoViewIfNeeded();
-  await control.focus();
-  await page.keyboard.press('Enter');
-  const popup = page.locator(
-    '.md-select__popper[role="tooltip"][aria-hidden="false"]:not([class*="-leave-"]):visible',
-  );
-  const choice = popup.getByText(option, { exact: true });
-  await expect(popup).toBeVisible();
-  const popupId = await popup.getAttribute('id');
-  if (!(await choice.isVisible())) {
-    await popup.hover();
-    await page.mouse.wheel(0, -10000);
-  }
-  for (
-    let attempt = 0;
-    attempt < 6 && !(await choice.isVisible());
-    attempt += 1
-  ) {
-    await popup.hover();
-    await page.mouse.wheel(0, 240);
-  }
-  await choice.click();
-  await page.keyboard.press('Escape');
-  await expect(page.locator(`[id="${popupId}"]`)).toBeHidden();
+  const control = page.getByRole('combobox', { name: label, exact: true });
+  await chooseSelectOption(page, control, option);
 }
 
 /** 读取下载文本并移除 BOM。 */

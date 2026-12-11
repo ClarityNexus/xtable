@@ -1,4 +1,5 @@
 import { test, expect } from '@playwright/test';
+import { chooseSelectOption } from './memory-helpers.mjs';
 
 /**
  * 按标签定位条件格式配置字段
@@ -19,9 +20,11 @@ const field = (page, label) =>
  * @returns {Promise<void>} 选项点击完成后结束
  */
 async function select(page, label, option) {
-  await field(page, label).getByRole('combobox').focus();
-  await page.keyboard.press('Enter');
-  await page.getByRole('tooltip').getByText(option, { exact: true }).click();
+  await chooseSelectOption(
+    page,
+    field(page, label).getByRole('combobox'),
+    option,
+  );
 }
 
 /**

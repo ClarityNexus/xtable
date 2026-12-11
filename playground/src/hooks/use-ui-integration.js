@@ -1,16 +1,15 @@
 import { ref, shallowReactive, watch, inject, h, normalizeClass } from 'vue';
-import * as mdesign3 from 'mdesign3';
 import * as elementPlus from 'element-plus';
 import { THEME_SCOPE_KEY } from '@clarity/shared';
+import { createAntdvNextAdapter } from './antdv-next-adapter';
 import '../integrations/index.scss';
-import '../integrations/mdesign3/index.scss';
 import '../integrations/element-plus/index.scss';
 
 const STORAGE_KEY = 'clarity-ui-integration';
 
 export const integrations = [
-  { id: 'mdesign3', label: 'Mdesign3' },
-  { id: 'element-plus', label: 'Element Plus' },
+  { value: 'antdv-next', label: 'Antdv Next' },
+  { value: 'element-plus', label: 'Element Plus' },
 ];
 
 /**
@@ -187,38 +186,6 @@ export function createUiAdapterComponent({
 }
 
 /**
- * 将 Mdesign3 组件映射为共享 UI 适配器并透传属性与插槽
- * @returns {{[name: string]: import('vue').Component|Function|import('vue').Directive}} 组件名到适配组件、消息框服务或加载指令的动态映射
- */
-export function createMdesign3Adapter() {
-  const adapter = {};
-
-  for (const [key, component] of Object.entries(mdesign3).filter(([name]) =>
-    name.startsWith('Md'),
-  )) {
-    const name = key.slice(2);
-
-    adapter[name] =
-      key === 'MdMessageBox'
-        ? component
-        : createUiAdapterComponent({
-            name: `UiMdesign3${name}`,
-            component,
-            mapAttrs:
-              key === 'MdSelectV2'
-                ? (attrs) => ({ ...attrs, options: attrs.options ?? [] })
-                : undefined,
-          });
-  }
-
-  adapter.StandardSelect = adapter.Select;
-  adapter.Select = adapter.SelectV2;
-  adapter.LoadingDirective = mdesign3.MdLoadingDirective;
-
-  return adapter;
-}
-
-/**
  * 将 Element Plus 组件与虚拟选择器映射为共享 UI 适配器
  * @returns {{[name: string]: import('vue').Component|Function|import('vue').Directive}} 组件名到适配组件、消息框服务或加载指令的动态映射
  */
@@ -251,21 +218,29 @@ export function createElementPlusAdapter() {
 }
 
 const adapters = {
-  mdesign3: createMdesign3Adapter(),
+  'antdv-next': createAntdvNextAdapter(),
   'element-plus': createElementPlusAdapter(),
 };
 
 const stored = localStorage.getItem(STORAGE_KEY);
 
-const integration = ref(Object.hasOwn(adapters, stored) ? stored : 'mdesign3');
+const integration = ref(
+  Object.hasOwn(adapters, stored) ? stored : 'antdv-next',
+);
 
 const adapter = shallowReactive({ ...adapters[integration.value] });
+
+const componentNames = Object.keys(adapters['antdv-next']).filter(
+  (name) =>
+    !['StandardSelect', 'LoadingDirective', 'MessageBox'].includes(name),
+);
 
 /**
  * 管理示例 UI 集成并同步共享适配器与持久化选择
  * @returns {{
- *   integration: import('vue').Ref<'mdesign3'|'element-plus'>,
+ *   integration: import('vue').Ref<'antdv-next'|'element-plus'>,
  *   adapter: object,
+ *   componentNames: string[],
  *   setIntegration: Function
  * }} 集成状态、适配器与切换函数
  */
@@ -286,5 +261,5 @@ export function useUiIntegration() {
     localStorage.setItem(STORAGE_KEY, id);
   }
 
-  return { integration, adapter, setIntegration };
+  return { integration, adapter, componentNames, setIntegration };
 }

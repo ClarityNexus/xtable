@@ -180,19 +180,6 @@
     border-radius: 0;
     box-shadow: var(--clarity-xtable-popup-shadow);
 
-    .clarity-xtable--filter-popover-actions {
-      display: flex;
-      flex-wrap: wrap;
-      gap: var(--clarity-xtable-filter-gap);
-      padding-top: var(--clarity-xtable-filter-padding);
-      margin-top: var(--clarity-xtable-filter-gap);
-      border-top: 1px solid var(--site-line);
-    }
-
-    .#{$namespace}-button + .#{$namespace}-button {
-      margin-left: 0;
-    }
-
     .clarity-xtable--filter-popover-group > .#{$namespace}-checkbox-group {
       gap: var(--clarity-xtable-filter-option-gap);
     }

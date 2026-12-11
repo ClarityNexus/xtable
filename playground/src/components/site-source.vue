@@ -1,6 +1,6 @@
 <script setup>
 import { defineAsyncComponent, ref, computed, onBeforeUnmount } from 'vue';
-import { MdDrawer } from 'mdesign3';
+import { Drawer } from 'antdv-next';
 import SiteCopyButton from './site-copy-button.vue';
 import SiteSourceTree from './site-source-tree.vue';
 
@@ -152,17 +152,17 @@ onBeforeUnmount(() => {
       </svg>
       查看源码
     </button>
-    <MdDrawer
-      v-model="expanded"
-      class="site-source-drawer"
-      title="示例源码"
-      direction="rtl"
-      size="min(1180px, calc(100vw - 64px))"
-      append-to-body
-      destroy-on-close
-      @closed="toggle?.focus()"
+    <Drawer
+      v-model:open="expanded"
+      root-class="site-source-drawer"
+      placement="right"
+      :closable="{ placement: 'end' }"
+      :styles="{ wrapper: { width: 'var(--site-source-drawer-width)' } }"
+      destroy-on-hidden
+      :focusable="{ focusTriggerAfterClose: false }"
+      :after-open-change="(open) => !open && toggle?.focus()"
     >
-      <template #header>
+      <template #title>
         <div class="site-source-head">
           <div>
             <h2 id="site-source-title">示例源码</h2>
@@ -237,7 +237,7 @@ onBeforeUnmount(() => {
           </div>
         </template>
       </template>
-    </MdDrawer>
+    </Drawer>
   </div>
 </template>
 
@@ -269,12 +269,16 @@ onBeforeUnmount(() => {
 }
 
 .site-source-drawer {
+  --site-source-drawer-width: min(1180px, calc(100vw - 64px));
+}
+
+.site-source-drawer .ant-drawer-section {
   color: var(--site-ink);
   background: var(--site-paper);
   box-shadow: 0 24px 80px rgb(5 9 16 / 24%);
 }
 
-.site-source-drawer .md-drawer__header {
+.site-source-drawer .ant-drawer-header {
   gap: 16px;
   padding: 16px 20px;
   margin: 0;
@@ -282,7 +286,7 @@ onBeforeUnmount(() => {
   box-shadow: none;
 }
 
-.site-source-drawer .md-drawer__body {
+.site-source-drawer .ant-drawer-body {
   display: flex;
   flex-direction: column;
   min-height: 0;
@@ -349,8 +353,32 @@ onBeforeUnmount(() => {
 }
 
 .site-source-files nav {
+  --site-source-scroll-thumb: color-mix(
+    in srgb,
+    var(--site-ink) 28%,
+    transparent
+  );
+
   margin-top: 8px;
   overflow: auto;
+}
+
+.site-source-files nav,
+.site-source-workspace .cm-scroller {
+  scrollbar-width: thin;
+  scrollbar-color: var(--site-source-scroll-thumb) transparent;
+}
+
+.site-source-workspace .cm-scroller {
+  --site-source-scroll-thumb: rgb(219 226 238 / 36%);
+}
+
+@media (forced-colors: active) {
+  .site-source-files nav,
+  .site-source-workspace .cm-scroller {
+    scrollbar-width: auto;
+    scrollbar-color: auto;
+  }
 }
 
 .site-source-workspace .site-code-block {
@@ -402,7 +430,7 @@ onBeforeUnmount(() => {
 }
 
 .site-source-toggle:focus-visible,
-.site-source-drawer .md-drawer__close-btn:focus-visible,
+.site-source-drawer .ant-drawer-close:focus-visible,
 .site-source-find:focus-visible,
 .site-source-files input:focus-visible {
   outline: 2px solid var(--site-accent);
@@ -415,8 +443,7 @@ onBeforeUnmount(() => {
   }
 
   .site-source-drawer {
-    width: 100% !important;
-    border-radius: 0;
+    --site-source-drawer-width: 100vw;
   }
 
   .site-source-workspace {

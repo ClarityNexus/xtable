@@ -1,6 +1,6 @@
 /** 通过可见标签切换示例开关。 */
 export async function toggle(root, name) {
-  await root.getByRole('switch', { name, exact: true }).locator('..').click();
+  await root.getByRole('switch', { name, exact: true }).press('Enter');
 }
 
 /** 打开选区示例并授予剪贴板权限。 */

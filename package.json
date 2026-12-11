@@ -78,11 +78,7 @@
   },
   "pnpm": {
     "overrides": {
-      "@mdesign3/icons-vue": "2.0.2",
       "serialize-javascript": "6.0.2"
-    },
-    "patchedDependencies": {
-      "mdesign3@2.0.3": "patches/mdesign3@2.0.3.patch"
     }
   }
 }

@@ -21,7 +21,7 @@ test('example source loads on demand, copies exact files and resets on navigatio
     });
   });
   await page.goto('/#/examples/data');
-  const source = page.getByRole('dialog', { name: '示例源码' });
+  const source = page.getByRole('dialog', { name: /示例源码/ });
   const toggle = page.getByRole('button', { name: '查看源码' });
   await expect(toggle).toHaveAttribute('aria-expanded', 'false');
   await expect(toggle).toHaveCSS(
@@ -56,6 +56,16 @@ test('example source loads on demand, copies exact files and resets on navigatio
   expect(content.startsWith('<script setup>')).toBe(true);
   expect(content.endsWith('\n')).toBe(true);
   const files = source.getByRole('navigation', { name: '源码文件' });
+  const scroller = source.locator('.cm-scroller');
+  for (const pane of [files, scroller]) {
+    await expect(pane).toHaveCSS('scrollbar-width', 'thin');
+    await expect(pane).toHaveCSS('scrollbar-color', /rgba?\(0, 0, 0, 0\)$/);
+    expect(
+      await pane.evaluate(
+        (element) => element.scrollHeight > element.clientHeight,
+      ),
+    ).toBe(true);
+  }
   await expect(
     files.getByRole('button', { name: 'use-playground.js', exact: false }),
   ).toHaveCount(1);
@@ -168,7 +178,7 @@ test('example source loads on demand, copies exact files and resets on navigatio
     'column.vue',
   );
   await expect(code).toContainText('useFixedColumns');
-  await source.locator('.md-drawer__close-btn').click();
+  await source.locator('.ant-drawer-close').click();
   await expect(toggle).toBeFocused();
   if (page.viewportSize().width > 700) {
     await toggle.click();
@@ -192,7 +202,7 @@ test('manufacturing examples expose their actual source and clipboard failure fe
     });
   });
   await page.goto('/#/examples/doc-line');
-  const source = page.getByRole('dialog', { name: '示例源码' });
+  const source = page.getByRole('dialog', { name: /示例源码/ });
   await page.getByRole('button', { name: '查看源码' }).click();
   await expect(source.locator('.site-source-filename')).toHaveText(
     'doc-line.vue',

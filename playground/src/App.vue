@@ -770,12 +770,17 @@ watch(docPage, () => {
                     <span>{{ item.label }}</span>
                   </label>
                 </div>
+                <label
+                  for="site-integration-control"
+                  class="site-integration-label"
+                >
+                  组件库
+                </label>
                 <ui-select-v2
+                  id="site-integration-control"
                   v-model="integration"
                   class="site-integration"
                   :options="integrations"
-                  :props="{ value: 'id' }"
-                  aria-label="组件库"
                   @change="setIntegration"
                 />
               </div>
