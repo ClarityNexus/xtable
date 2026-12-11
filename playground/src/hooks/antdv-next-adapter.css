@@ -1,0 +1,11 @@
+.clarity-xtable--filter-popover-group > .ant-checkbox-group {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.clarity-xtable--filter-popper.clarity-antdv-next-popup--spreadsheet
+  .clarity-xtable--filter-popover-group
+  > .ant-checkbox-group {
+  gap: 4px;
+}

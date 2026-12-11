@@ -2353,12 +2353,18 @@ defineExpose({
             label="显示方式"
             class="pivot-metric-setting"
           >
+            <label
+              :for="`pivot-show-as-${index}`"
+              class="site-integration-label"
+            >
+              指标 {{ index + 1 }} 显示方式
+            </label>
             <ui-select-v2
+              :id="`pivot-show-as-${index}`"
               v-model="value.showAs"
               :options="showAsOptions"
               size="small"
               class="w-full"
-              :aria-label="`指标 ${index + 1} 显示方式`"
               :disabled="busy"
               placeholder="聚合值"
               @update:model-value="resetMetricDisplay(value, true)"
@@ -2846,9 +2852,15 @@ defineExpose({
           @update:model-value="draft.columnTotals = $event"
         />
         <FieldBlock label="明细规模">
+          <label
+            for="pivot-source-size"
+            class="site-integration-label"
+          >
+            明细规模
+          </label>
           <ui-select-v2
+            id="pivot-source-size"
             v-model="sourceSize"
-            aria-label="明细规模"
             :options="[
               { label: '96 条 · 功能演示', value: 96 },
               { label: '10,000 条 · 聚合演示', value: 10000 },
@@ -3215,12 +3227,12 @@ defineExpose({
   scrollbar-width: thin;
 }
 
-.pivot-view-selector :deep(.md-segmented),
+.pivot-view-selector :deep(.ant-segmented),
 .pivot-view-selector :deep(.el-segmented) {
   vertical-align: middle;
 }
 
-.pivot-view-selector :deep(.md-segmented__item-label),
+.pivot-view-selector :deep(.ant-segmented-item-label),
 .pivot-view-selector :deep(.el-segmented__item-label) {
   white-space: nowrap;
 }
@@ -3353,7 +3365,7 @@ defineExpose({
   color: var(--site-muted);
 }
 
-.pivot-workbench :deep(.control-panel-footer .md-button:first-child),
+.pivot-workbench :deep(.control-panel-footer .ant-btn:first-child),
 .pivot-workbench :deep(.control-panel-footer .el-button:first-child) {
   flex: 1;
 }

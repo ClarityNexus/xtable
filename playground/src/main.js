@@ -17,7 +17,8 @@ import '@clarity/plugin-find/theme/index.css';
 import '@clarity/plugin-format/theme/index.css';
 import '@clarity/plugin-sparkline/theme/index.css';
 import '@clarity/plugin-master-detail/theme/index.css';
-import * as mdesign3 from 'mdesign3';
+import { ConfigProvider } from 'antdv-next';
+import antZhCN from 'antdv-next/locale/zh_CN';
 import { ElConfigProvider } from 'element-plus';
 import elementZhCN from 'element-plus/es/locale/lang/zh-cn';
 
@@ -42,7 +43,6 @@ import {
 } from './hooks/use-ui-integration';
 import App from './App.vue';
 
-import 'mdesign3/theme-chalk/src/index.scss';
 import 'element-plus/dist/index.css';
 
 import './styles/theme.css';
@@ -55,14 +55,14 @@ import './styles/docs.css';
 
 document.documentElement.dataset.motion = '';
 
-/** 嵌套 Mdesign3 / Element Plus 配置提供者并挂载应用根 */
+/** 为两套示例组件提供中文本地化 */
 const RootProviders = {
   name: 'RootProviders',
   setup() {
     return () =>
       h(
-        mdesign3.MdConfigProvider,
-        { namespace: 'md' },
+        ConfigProvider,
+        { locale: antZhCN },
         {
           default: () =>
             h(
@@ -117,7 +117,7 @@ for (const [locale, messages] of [
 
 const app = createApp(RootProviders);
 
-const { adapter } = useUiIntegration();
+const { adapter, componentNames } = useUiIntegration();
 
 const loadingDirectives = new WeakMap();
 
@@ -185,11 +185,7 @@ const sceneHost = {
 app.use(i18n);
 app.use(MotionPlugin);
 
-for (const key of Object.keys(mdesign3).filter(
-  (name) => name.startsWith('Md') && adapter[name.slice(2)]?.setup,
-)) {
-  const name = key.slice(2);
-
+for (const name of componentNames) {
   app.component(
     `Ui${name}`,
     createUiAdapterComponent({

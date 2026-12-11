@@ -776,7 +776,7 @@ defineExpose({
   color: var(--site-faint);
 }
 
-.remote-workbench :deep(.md-button + .md-button),
+.remote-workbench :deep(.ant-btn + .ant-btn),
 .remote-workbench :deep(.el-button + .el-button) {
   margin-left: 0;
 }

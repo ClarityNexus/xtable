@@ -1,5 +1,5 @@
 import { test, expect } from '@playwright/test';
-import { openPivot, enableSwitch } from './pivot-helpers.mjs';
+import { openPivot, enableSwitch, selectOption } from './pivot-helpers.mjs';
 
 test('draft does not alter accepted rows and cancel restores controls', async ({
   page,
@@ -32,14 +32,7 @@ test('showAs change enables apply and cancel restores previous mode', async ({
   await openPivot(page);
   const result = page.getByRole('region', { name: '分析结果' });
   const initial = await result.locator('tbody').textContent();
-  const showAs = page.getByLabel('指标 1 显示方式', { exact: true });
-  await showAs.scrollIntoViewIfNeeded();
-  await showAs.focus();
-  await page.keyboard.press('Enter');
-  await page
-    .getByRole('tooltip')
-    .getByText('占行合计', { exact: true })
-    .click();
+  await selectOption(page, '指标 1 显示方式', '占行合计');
   await expect(
     page.getByRole('button', { name: '应用配置', exact: true }),
   ).toBeEnabled();
@@ -134,11 +127,7 @@ test('large source renders accepted rows and analysis controls remain responsive
   page,
 }) => {
   await openPivot(page);
-  const sizeSelect = page.getByLabel('明细规模', { exact: true });
-  await sizeSelect.scrollIntoViewIfNeeded();
-  await sizeSelect.focus();
-  await page.keyboard.press('Enter');
-  await page.getByText('10,000 条 · 聚合演示', { exact: true }).click();
+  await selectOption(page, '明细规模', '10,000 条 · 聚合演示');
   await page.getByRole('button', { name: '应用配置', exact: true }).click();
   const result = page.getByRole('region', { name: '分析结果' });
   await expect(result.locator('tbody tr')).not.toHaveCount(0);

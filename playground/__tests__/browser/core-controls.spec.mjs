@@ -1,4 +1,5 @@
 import { test, expect } from '@playwright/test';
+import { chooseSelectOption } from './memory-helpers.mjs';
 
 /** 打开独立页面中的核心示例。 */
 async function open(page, name) {
@@ -13,7 +14,7 @@ async function open(page, name) {
 async function toggle(page, name) {
   const control = page.getByRole('switch', { name, exact: true });
   const checked = await control.getAttribute('aria-checked');
-  await control.locator('..').locator('.md-switch__core').click();
+  await control.press('Enter');
   await expect(control).toHaveAttribute(
     'aria-checked',
     checked === 'true' ? 'false' : 'true',
@@ -79,9 +80,7 @@ async function select(page, label, value) {
   const field = page.locator('.control-field-block').filter({
     has: page.locator('.control-field-label', { hasText: label }),
   });
-  await field.getByRole('combobox').focus();
-  await page.keyboard.press('Enter');
-  await page.getByRole('tooltip').getByText(value, { exact: true }).click();
+  await chooseSelectOption(page, field.getByRole('combobox'), value);
 }
 
 const cell = (page, key) => page.locator(`td[data-v-col-key="${key}"]`).first();

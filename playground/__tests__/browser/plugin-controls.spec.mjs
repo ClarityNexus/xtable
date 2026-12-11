@@ -1,5 +1,6 @@
 import { readFile } from 'node:fs/promises';
 import { test, expect } from '@playwright/test';
+import { chooseSelectOption } from './memory-helpers.mjs';
 
 const field = (page, label) =>
   page.locator('.control-field-block').filter({
@@ -9,9 +10,11 @@ const field = (page, label) =>
   });
 
 async function select(page, label, option) {
-  await field(page, label).getByRole('combobox').focus();
-  await page.keyboard.press('Enter');
-  await page.getByRole('tooltip').getByText(option, { exact: true }).click();
+  await chooseSelectOption(
+    page,
+    field(page, label).getByRole('combobox'),
+    option,
+  );
 }
 
 async function toggle(page, name) {
@@ -271,13 +274,11 @@ test('export and import Worker modes preserve workbook values and sheet names', 
     await open(page, '数据导出');
     await panel('Excel 导出').locator('input').nth(1).fill('WorkerAudit');
     await page.keyboard.press('Escape');
-    await panel('Excel 导出').getByRole('combobox').scrollIntoViewIfNeeded();
-    await panel('Excel 导出').getByRole('combobox').focus();
-    await page.keyboard.press('Enter');
-    await page
-      .locator('[role="tooltip"]:visible')
-      .getByText(mode, { exact: true })
-      .click();
+    await chooseSelectOption(
+      page,
+      panel('Excel 导出').getByRole('combobox'),
+      mode,
+    );
     const downloading = page.waitForEvent('download');
     await page.getByRole('button', { name: '下载 Excel', exact: true }).click();
     const bytes = await readFile(await (await downloading).path());
@@ -289,13 +290,11 @@ test('export and import Worker modes preserve workbook values and sheet names', 
       'false（同步）',
     ]) {
       await page.keyboard.press('Escape');
-      await panel('Excel 导入').getByRole('combobox').scrollIntoViewIfNeeded();
-      await panel('Excel 导入').getByRole('combobox').focus();
-      await page.keyboard.press('Enter');
-      await page
-        .locator('[role="tooltip"]:visible')
-        .getByText(importMode, { exact: true })
-        .click();
+      await chooseSelectOption(
+        page,
+        panel('Excel 导入').getByRole('combobox'),
+        importMode,
+      );
       await page.locator('input[type="file"]').setInputFiles({
         name: 'worker.xlsx',
         mimeType:

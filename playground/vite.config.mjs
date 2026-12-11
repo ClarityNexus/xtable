@@ -33,7 +33,6 @@ export default defineConfig({
   css: {
     preprocessorOptions: {
       scss: {
-        additionalData: `@use "@/_variable.scss" as *;`,
         silenceDeprecations: [
           'global-builtin',
           'import',

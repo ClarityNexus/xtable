@@ -3,35 +3,38 @@ import { mount } from '@vue/test-utils';
 import { THEME_SCOPE_KEY } from '@clarity/shared';
 import { createUiAdapterComponent } from '../../src/hooks/use-ui-integration';
 
-vi.mock('mdesign3', () => ({ MdLoadingDirective: {} }));
-vi.mock('element-plus', () => ({ ElLoadingDirective: {} }));
+vi.mock('element-plus', () => ({
+  ElLoadingDirective: {},
+  ElMessageBox: {},
+}));
 
-describe('playground UI popover theme integration', () => {
-  it.each(['UiMdesign3Button', 'UiElementPlusSelectV2', 'UiMdesign3Checkbox'])(
-    '%s marks the control with its live injected theme',
-    async (name) => {
-      const component = defineComponent({
-        inheritAttrs: true,
-        setup: () => () => h('div'),
-      });
-      const scope = ref({ theme: 'default', size: 'small' });
-      const host = mount(createUiAdapterComponent({ name, component }), {
-        global: { provide: { [THEME_SCOPE_KEY]: scope } },
-      });
-      try {
-        expect(host.attributes('data-clarity-ui-theme')).toBe('default');
-        scope.value = { theme: 'spreadsheet', size: 'large' };
-        await nextTick();
-        expect(host.attributes('data-clarity-ui-theme')).toBe('spreadsheet');
-        scope.value = {};
-        await nextTick();
-        expect(host.attributes('data-clarity-ui-theme')).toBeUndefined();
-      } finally {
-        host.unmount();
-      }
-    },
-  );
-  it.each(['UiMdesign3Popover', 'UiElementPlusPopover'])(
+describe('playground Element Plus theme integration', () => {
+  it.each([
+    'UiElementPlusButton',
+    'UiElementPlusSelectV2',
+    'UiElementPlusCheckbox',
+  ])('%s marks the control with its live injected theme', async (name) => {
+    const component = defineComponent({
+      inheritAttrs: true,
+      setup: () => () => h('div'),
+    });
+    const scope = ref({ theme: 'default', size: 'small' });
+    const host = mount(createUiAdapterComponent({ name, component }), {
+      global: { provide: { [THEME_SCOPE_KEY]: scope } },
+    });
+    try {
+      expect(host.attributes('data-clarity-ui-theme')).toBe('default');
+      scope.value = { theme: 'spreadsheet', size: 'large' };
+      await nextTick();
+      expect(host.attributes('data-clarity-ui-theme')).toBe('spreadsheet');
+      scope.value = {};
+      await nextTick();
+      expect(host.attributes('data-clarity-ui-theme')).toBeUndefined();
+    } finally {
+      host.unmount();
+    }
+  });
+  it.each(['UiElementPlusPopover'])(
     '%s preserves explicit filter width and limits compact defaults to filters',
     async (name) => {
       const component = defineComponent({
@@ -58,7 +61,7 @@ describe('playground UI popover theme integration', () => {
       }
     },
   );
-  it.each(['UiMdesign3Popover', 'UiElementPlusPopover'])(
+  it.each(['UiElementPlusPopover'])(
     '%s propagates live theme attributes and preserves user modifiers',
     async (name) => {
       const popup = defineComponent({
@@ -151,12 +154,7 @@ describe('playground UI popover theme integration', () => {
     },
   );
 
-  it.each([
-    'UiElementPlusSelect',
-    'UiMdesign3SelectV2',
-    'UiElementPlusDatePicker',
-    'UiMdesign3DatePicker',
-  ])(
+  it.each(['UiElementPlusSelect', 'UiElementPlusDatePicker'])(
     '%s scopes floating panels without applying filter layout',
     async (name) => {
       const component = defineComponent({
@@ -213,7 +211,7 @@ describe('playground UI popover theme integration', () => {
     }
   });
 
-  it.each(['UiElementPlusTooltip', 'UiMdesign3Tooltip'])(
+  it.each(['UiElementPlusTooltip'])(
     '%s tracks its own density without select or filter styling',
     async (name) => {
       const component = defineComponent({

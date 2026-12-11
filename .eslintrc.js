@@ -117,6 +117,10 @@ module.exports = {
             extensions: ['.js', '.jsx'],
             alias: {
               '@': './src',
+              'antdv-next/locale/zh_CN': require('path').resolve(
+                __dirname,
+                'playground/node_modules/antdv-next/dist/locale/zh_CN.js',
+              ),
               ...Object.fromEntries([
                 [
                   './overview.md?raw',

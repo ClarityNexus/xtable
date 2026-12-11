@@ -8,6 +8,7 @@ import {
   table,
   cell,
   switchOn,
+  chooseSelectOption,
   readProbe,
   waitProbe,
 } from '../../../../playground/__tests__/browser/memory-helpers.mjs';
@@ -20,14 +21,7 @@ import {
  */
 async function chooseEditableMode(page, option) {
   const control = page.locator('.control-segmented-block').first();
-  const combobox = control.getByRole('combobox');
-
-  if ((await combobox.count()) > 0) {
-    await combobox.click({ force: true });
-  } else {
-    await control.click();
-  }
-  await page.getByRole('tooltip').getByText(option, { exact: true }).click();
+  await chooseSelectOption(page, control.getByRole('combobox'), option);
 }
 
 /**

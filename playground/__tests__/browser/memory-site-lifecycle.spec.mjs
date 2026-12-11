@@ -96,7 +96,7 @@ test.describe('memory lifecycle', () => {
       await expect(
         page.locator('.clarity-pager, .playground-table-wrapper'),
       ).toBeVisible();
-      await chooseUiIntegration(page, 'mdesign3');
+      await chooseUiIntegration(page, 'antdv-next');
       await expect(names).toHaveCount(50);
     }
 

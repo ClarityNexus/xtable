@@ -1,4 +1,5 @@
 import { test, expect } from '@playwright/test';
+import { choose } from '../../../../playground/__tests__/browser/memory-helpers.mjs';
 
 /**
  * 打开指定示例并等待表格可见
@@ -65,25 +66,9 @@ function cells(page, key) {
 async function switchOn(page, name, checked = true) {
   const input = page.getByRole('switch', { name, exact: true });
   if ((await input.getAttribute('aria-checked')) !== String(checked)) {
-    await input.locator('..').click();
+    await input.press('Enter');
   }
   await expect(input).toHaveAttribute('aria-checked', String(checked));
-}
-
-/**
- * 在指定配置字段中选择下拉选项
- * @param {import('@playwright/test').Page} page - 浏览器页面
- * @param {string} label - 配置字段标签
- * @param {string} option - 目标选项名称
- * @returns {Promise<void>} 选项点击完成后结束
- */
-async function choose(page, label, option) {
-  await page
-    .locator('.control-field-block')
-    .filter({ hasText: label })
-    .locator('.md-select__wrapper')
-    .click();
-  await page.getByRole('option', { name: option, exact: true }).click();
 }
 
 test('pagination and data APIs replace visible rows and reset the page', async ({

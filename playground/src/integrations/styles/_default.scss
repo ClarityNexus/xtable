@@ -95,18 +95,5 @@
       .#{$namespace}-checkbox__inner::after {
       transform: translate(-50%, -65%) rotate(45deg) scaleY(1);
     }
-
-    .clarity-xtable--filter-popover-actions {
-      display: flex;
-      flex-wrap: wrap;
-      gap: var(--clarity-xtable-filter-gap);
-      padding-top: var(--clarity-xtable-filter-padding);
-      margin-top: var(--clarity-xtable-filter-gap);
-      border-top: var(--clarity-xtable-border);
-    }
-
-    .#{$namespace}-button + .#{$namespace}-button {
-      margin-left: 0;
-    }
   }
 }
