@@ -102,6 +102,102 @@ function resolveLinks(token) {
     });
 }
 
+/**
+ * 注册文档表格和代码块的渲染规则
+ * @param {MarkdownIt} markdown Markdown 渲染实例
+ */
+function configureDocRenderer(markdown) {
+  const { fence } = markdown.renderer.rules;
+
+  markdown.renderer.rules.table_open = (items, index, options) => {
+    const end = items.findIndex(
+      (item, position) => position > index && item.type === 'thead_close',
+    );
+
+    const headers = items
+      .slice(index, end)
+      .filter((item) => item.type === 'inline')
+      .map((item) => item.content.trim());
+
+    const isConfig =
+      headers.length === 3 &&
+      ['配置', '默认值', '说明'].every(
+        (title, position) => headers[position] === title,
+      );
+
+    return `<div class="docs-table" tabindex="0" aria-label="文档表格">${markdown.renderer.renderToken(items, index, options)}${isConfig ? '<colgroup><col style="width:28%"><col style="width:16%"><col style="width:56%"></colgroup>' : ''}`;
+  };
+
+  markdown.renderer.rules.table_close = () => '</table></div>';
+
+  markdown.renderer.rules.fence = (...args) => {
+    const language = markdown.utils.escapeHtml(
+      args[0][args[1]].info.trim().split(/\s+/)[0],
+    );
+
+    return `<div class="docs-code site-code-block"><span class="site-code-label">${language}</span><button class="site-code-copy" type="button" data-copy-code aria-label="复制代码" title="复制代码"><svg viewBox="0 0 24 24" aria-hidden="true"><g class="docs-copy-icon"><rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V4H4v12h4"/></g><path class="docs-copy-check" d="m5 12 4 4L19 6"/></svg></button><span class="docs-code-feedback site-code-feedback" aria-hidden="true"></span>${fence(...args).replace('<pre>', '<pre class="site-code-pre" tabindex="0" aria-label="代码示例">')}</div>`;
+  };
+}
+
+/**
+ * 渲染文档正文，仅折叠共享 README 的组件库接入小节
+ * @param {MarkdownIt} markdown Markdown 渲染实例
+ * @param {object[]} tokens Markdown 解析节点
+ * @param {string} pageId 当前文档标识
+ * @returns {string} 文档正文 HTML
+ */
+function renderDocBody(markdown, tokens, pageId) {
+  const render = (items) =>
+    markdown.renderer.render(items, markdown.options, {});
+
+  let html;
+
+  // 仅将共享 README 的接入小节折叠，标题与内容仍由 Markdown 渲染
+  const guide =
+    pageId === 'shared'
+      ? tokens.findIndex((token) => token.attrGet('id') === '组件库接入')
+      : -1;
+
+  if (guide < 0) {
+    html = render(tokens);
+  } else {
+    const boundary = tokens.findIndex(
+      (token, index) =>
+        index > guide &&
+        token.type === 'heading_open' &&
+        ['h1', 'h2', 'h3'].includes(token.tag),
+    );
+
+    const end = boundary < 0 ? tokens.length : boundary;
+
+    const sections = [];
+
+    for (let index = guide + 3; index < end; index += 1) {
+      if (tokens[index].type === 'heading_open' && tokens[index].tag === 'h4')
+        sections.push(index);
+    }
+
+    html = render(tokens.slice(0, sections[0] ?? end));
+
+    sections.forEach((index, position) => {
+      const title = markdown.utils.escapeHtml(tokens[index + 1].content);
+
+      const open = tokens[index].attrGet('id') === 'antdv-next' ? ' open' : '';
+
+      const id = markdown.utils.escapeHtml(tokens[index].attrGet('id'));
+
+      const body = render(
+        tokens.slice(index + 3, sections[position + 1] ?? end),
+      );
+
+      html += `<details class="docs-integration"${open}><summary id="${id}">${title}</summary>${body}</details>`;
+    });
+    html += render(tokens.slice(end));
+  }
+
+  return html;
+}
+
 const document = computed(() => {
   const markdown = new MarkdownIt({ html: false, linkify: true });
 
@@ -138,86 +234,10 @@ const document = computed(() => {
     resolveLinks(token);
   }
 
-  const { fence } = markdown.renderer.rules;
-
-  markdown.renderer.rules.table_open = (items, index, options) => {
-    const end = items.findIndex(
-      (item, position) => position > index && item.type === 'thead_close',
-    );
-
-    const headers = items
-      .slice(index, end)
-      .filter((item) => item.type === 'inline')
-      .map((item) => item.content.trim());
-
-    const isConfig =
-      headers.length === 3 &&
-      ['配置', '默认值', '说明'].every(
-        (title, position) => headers[position] === title,
-      );
-
-    return `<div class="docs-table" tabindex="0" aria-label="文档表格">${markdown.renderer.renderToken(items, index, options)}${isConfig ? '<colgroup><col style="width:28%"><col style="width:16%"><col style="width:56%"></colgroup>' : ''}`;
-  };
-
-  markdown.renderer.rules.table_close = () => '</table></div>';
-
-  markdown.renderer.rules.fence = (...args) => {
-    const language = markdown.utils.escapeHtml(
-      args[0][args[1]].info.trim().split(/\s+/)[0],
-    );
-
-    return `<div class="docs-code site-code-block"><span class="site-code-label">${language}</span><button class="site-code-copy" type="button" data-copy-code aria-label="复制代码" title="复制代码"><svg viewBox="0 0 24 24" aria-hidden="true"><g class="docs-copy-icon"><rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V4H4v12h4"/></g><path class="docs-copy-check" d="m5 12 4 4L19 6"/></svg></button><span class="docs-code-feedback site-code-feedback" aria-hidden="true"></span>${fence(...args).replace('<pre>', '<pre class="site-code-pre" tabindex="0" aria-label="代码示例">')}</div>`;
-  };
-
-  const render = (items) =>
-    markdown.renderer.render(items, markdown.options, {});
-
-  let html;
-
-  // 仅将共享 README 的接入小节折叠，标题与内容仍由 Markdown 渲染
-  const guide =
-    current.value.id === 'shared'
-      ? tokens.findIndex((token) => token.attrGet('id') === '组件库接入')
-      : -1;
-
-  if (guide < 0) {
-    html = render(tokens);
-  } else {
-    const boundary = tokens.findIndex(
-      (token, index) =>
-        index > guide &&
-        token.type === 'heading_open' &&
-        ['h1', 'h2', 'h3'].includes(token.tag),
-    );
-
-    const end = boundary < 0 ? tokens.length : boundary;
-
-    const sections = [];
-
-    for (let index = guide + 3; index < end; index += 1) {
-      if (tokens[index].type === 'heading_open' && tokens[index].tag === 'h4')
-        sections.push(index);
-    }
-
-    html = render(tokens.slice(0, sections[0] ?? end));
-    sections.forEach((index, position) => {
-      const title = markdown.utils.escapeHtml(tokens[index + 1].content);
-
-      const open = tokens[index].attrGet('id') === 'antdv-next' ? ' open' : '';
-
-      const id = markdown.utils.escapeHtml(tokens[index].attrGet('id'));
-
-      const body = render(
-        tokens.slice(index + 3, sections[position + 1] ?? end),
-      );
-
-      html += `<details class="docs-integration"${open}><summary id="${id}">${title}</summary>${body}</details>`;
-    });
-    html += render(tokens.slice(end));
-  }
+  configureDocRenderer(markdown);
 
   return {
-    html,
+    html: renderDocBody(markdown, tokens, current.value.id),
     headings,
   };
 });
@@ -270,15 +290,18 @@ function updateTableHeaders() {
     if (!overlay) overlay = createTableHeader(wrapper, table);
 
     overlay.hidden = false;
+
     Object.assign(overlay.style, {
       top: `${top}px`,
       left: `${rect.left + wrapper.clientLeft}px`,
       width: `${wrapper.clientWidth}px`,
     });
+
     const clone = overlay.firstElementChild;
 
     clone.style.width = `${table.getBoundingClientRect().width}px`;
     clone.style.transform = `translateX(${-wrapper.scrollLeft}px)`;
+
     [...clone.querySelectorAll('th')].forEach((cell, index) => {
       cell.style.width = `${head.querySelectorAll('th')[index].getBoundingClientRect().width}px`;
     });
@@ -295,9 +318,11 @@ async function handleArticleClick(event) {
   if (!button) return;
 
   copyStatus.value = '';
+
   const feedback = button.parentElement.querySelector('.docs-code-feedback');
 
   feedback.textContent = '';
+
   delete button.dataset.copied;
 
   await nextTick();
@@ -311,6 +336,7 @@ async function handleArticleClick(event) {
     await navigator.clipboard.writeText(
       button.parentElement.querySelector('code').textContent,
     );
+
     copyStatus.value = '代码已复制';
     button.dataset.copied = 'true';
     button.title = '已复制';
@@ -328,6 +354,7 @@ watch(
     copyStatus.value = '';
 
     await nextTick();
+
     updateTableHeaders();
 
     if (!props.anchor || !article.value) return;

@@ -1,12 +1,8 @@
 <script setup>
-import { defineAsyncComponent, ref, computed, onBeforeUnmount } from 'vue';
-import { Drawer } from 'antdv-next';
+import { ref, shallowRef, computed, onBeforeUnmount } from 'vue';
+import { Drawer, Skeleton, SkeletonInput } from 'antdv-next';
 import SiteCopyButton from './site-copy-button.vue';
 import SiteSourceTree from './site-source-tree.vue';
-
-const SiteCodeEditor = defineAsyncComponent(
-  () => import('./site-code-editor.vue'),
-);
 
 const sources = import.meta.glob(
   [
@@ -41,6 +37,8 @@ const error = ref('');
 
 const editor = ref(null);
 
+const SiteCodeEditor = shallowRef(null);
+
 let disposed = false;
 
 const current = computed(() =>
@@ -60,7 +58,9 @@ async function loadSource() {
   if (files.value.length || loading.value) return;
 
   loading.value = true;
+
   error.value = '';
+
   const visited = new Set();
 
   const result = [];
@@ -73,9 +73,11 @@ async function loadSource() {
     if (visited.has(path)) return;
 
     visited.add(path);
+
     const content = await sources[path]();
 
     result.push({ path, content });
+
     // 同时覆盖静态导入、动态导入和 new URL 的本地资源
     const references = [
       ...content.matchAll(/['"]((?:\.{1,2}\/|@\/)[^'"\n]+)['"]/g),
@@ -99,12 +101,18 @@ async function loadSource() {
   }
 
   try {
-    await visit(props.sourcePath);
-    if (props.sourcePath.startsWith('/src/components/')) {
-      await visit('/src/hooks/use-playground.js');
-    }
+    const [{ default: CodeEditor }] = await Promise.all([
+      import('./site-code-editor.vue'),
+      (async () => {
+        await visit(props.sourcePath);
+        if (props.sourcePath.startsWith('/src/components/')) {
+          await visit('/src/hooks/use-playground.js');
+        }
+      })(),
+    ]);
 
     if (!disposed) {
+      SiteCodeEditor.value = CodeEditor;
       files.value = result;
       selected.value = props.sourcePath;
     }
@@ -173,66 +181,110 @@ onBeforeUnmount(() => {
         </div>
       </template>
       <template v-if="expanded">
-        <template v-if="loading">
-          <p role="status">正在加载源码…</p>
+        <template v-if="error">
+          <div class="site-source-error">
+            <p role="alert">{{ error }}</p>
+            <button
+              class="site-source-toggle"
+              type="button"
+              @click="loadSource"
+            >
+              重试
+            </button>
+          </div>
         </template>
-        <template v-else-if="error">
-          <p role="alert">{{ error }}</p>
-          <button
-            type="button"
-            @click="loadSource"
-          >
-            重试
-          </button>
-        </template>
-        <template v-else-if="current">
+        <template v-else-if="loading || current">
           <div class="site-source-workspace">
             <aside class="site-source-files">
-              <input
-                v-model="query"
-                type="search"
-                aria-label="搜索源码文件"
-                placeholder="搜索文件…"
-              />
-              <nav aria-label="源码文件">
-                <SiteSourceTree
-                  :files="visibleFiles"
-                  :selected="selected"
-                  @select="selectFile"
+              <template v-if="loading">
+                <div
+                  class="site-source-files-placeholder"
+                  aria-hidden="true"
+                >
+                  <SkeletonInput
+                    block
+                    :classes="{ content: 'site-source-search-skeleton' }"
+                  />
+                  <Skeleton
+                    class="site-source-skeleton"
+                    :title="false"
+                    :paragraph="{ rows: 2, width: ['64%', '46%'] }"
+                    :classes="{ paragraph: 'site-source-skeleton-lines' }"
+                  />
+                </div>
+              </template>
+              <template v-else>
+                <input
+                  v-model="query"
+                  type="search"
+                  aria-label="搜索源码文件"
+                  placeholder="搜索文件…"
                 />
-                <template v-if="!visibleFiles.length">
-                  <p>没有匹配文件</p>
-                </template>
-              </nav>
+                <nav aria-label="源码文件">
+                  <SiteSourceTree
+                    :files="visibleFiles"
+                    :selected="selected"
+                    @select="selectFile"
+                  />
+                  <template v-if="!visibleFiles.length">
+                    <p>没有匹配文件</p>
+                  </template>
+                </nav>
+              </template>
             </aside>
             <div class="site-code-block">
               <div class="site-source-code-head">
                 <span
                   class="site-source-filename"
-                  :title="current.path"
+                  :title="current?.path ?? sourcePath"
                 >
-                  {{ current.path.split('/').pop() }}
+                  {{ (current?.path ?? sourcePath).split('/').pop() }}
                 </span>
-                <button
-                  class="site-source-find"
-                  type="button"
-                  title="Ctrl/Cmd+F"
-                  :disabled="!editor"
-                  @click="editor.find()"
-                >
-                  查找
-                </button>
-                <SiteCopyButton
-                  :text="current.content"
-                  label="复制源码"
-                />
+                <template v-if="loading">
+                  <span
+                    class="site-source-loading-label"
+                    role="status"
+                  >
+                    正在加载源码…
+                  </span>
+                </template>
+                <template v-if="current">
+                  <button
+                    class="site-source-find"
+                    type="button"
+                    title="Ctrl/Cmd+F"
+                    :disabled="!editor"
+                    @click="editor.find()"
+                  >
+                    查找
+                  </button>
+                  <SiteCopyButton
+                    :text="current.content"
+                    label="复制源码"
+                  />
+                </template>
               </div>
-              <SiteCodeEditor
-                :key="current.path"
-                ref="editor"
-                :source="current.content"
-                :path="current.path"
-              />
+              <template v-if="loading">
+                <Skeleton
+                  class="site-source-code-placeholder site-source-skeleton"
+                  aria-hidden="true"
+                  :title="false"
+                  :paragraph="{
+                    rows: 7,
+                    width: ['38%', '54%', '28%', '46%', '34%', '58%', '24%'],
+                  }"
+                  :classes="{ paragraph: 'site-source-skeleton-lines' }"
+                />
+              </template>
+              <template v-else>
+                <component
+                  :is="SiteCodeEditor"
+                  :key="current.path"
+                  ref="editor"
+                  :source="current.content"
+                  :path="current.path"
+                />
+              </template>
             </div>
           </div>
         </template>
@@ -350,6 +402,90 @@ onBeforeUnmount(() => {
   background: var(--site-paper);
   border: 1px solid var(--site-line);
   border-radius: var(--site-radius-sm);
+}
+
+.site-source-loading-label {
+  flex-shrink: 0;
+  padding-right: 8px;
+  font-size: 12px;
+  color: var(--site-on-deep-muted);
+}
+
+.site-source-files-placeholder {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+
+  --site-source-skeleton-fill: var(--site-line);
+  --site-source-skeleton-height: 10px;
+}
+
+.site-source-code-placeholder {
+  flex: 1;
+  padding: 18px 24px;
+  overflow: hidden;
+  background: var(--site-ink-deep);
+
+  --site-source-skeleton-fill: color-mix(
+    in srgb,
+    var(--site-on-deep) 15%,
+    transparent
+  );
+  --site-source-skeleton-height: 11px;
+}
+
+.site-source-drawer
+  .site-source-files-placeholder
+  .site-source-search-skeleton {
+  height: 40px;
+  background: transparent;
+  border: 1px solid var(--site-line);
+  border-radius: var(--site-radius-sm);
+}
+
+.site-source-drawer .site-source-skeleton .site-source-skeleton-lines {
+  margin: 0;
+}
+
+.site-source-drawer
+  .site-source-files-placeholder
+  .site-source-skeleton
+  .site-source-skeleton-lines {
+  padding-inline-start: 8px;
+}
+
+.site-source-drawer
+  .site-source-workspace
+  .site-source-skeleton
+  .site-source-skeleton-lines
+  > li {
+  height: var(--site-source-skeleton-height);
+  background: var(--site-source-skeleton-fill);
+  border-radius: var(--site-radius-sm);
+}
+
+.site-source-drawer
+  .site-source-workspace
+  .site-source-skeleton
+  .site-source-skeleton-lines
+  > li
+  + li {
+  margin-block-start: 12px;
+}
+
+.site-source-error {
+  display: grid;
+  flex: 1;
+  gap: 8px;
+  place-content: center;
+  justify-items: center;
+  padding: 20px;
+  text-align: center;
+}
+
+.site-source-error p {
+  margin: 0;
+  color: var(--site-muted);
 }
 
 .site-source-files nav {

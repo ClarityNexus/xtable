@@ -1,6 +1,47 @@
 import { readFile } from 'node:fs/promises';
 import { test, expect } from '@playwright/test';
 
+test('source drawer reserves its layout while the editor loads', async ({
+  page,
+}, testInfo) => {
+  let releaseEditor;
+  const editorGate = new Promise((resolve) => {
+    releaseEditor = resolve;
+  });
+  await page.route(/\/site-code-editor\.vue(?:\?.*)?$/, async (route) => {
+    await editorGate;
+    await route.continue();
+  });
+  await page.goto('/#/examples/data');
+  const source = page.getByRole('dialog', { name: /示例源码/ });
+  const workspace = source.locator('.site-source-workspace');
+  let loadingBounds;
+  try {
+    await page.getByRole('button', { name: '查看源码' }).click();
+    await expect(source.getByRole('status')).toHaveText('正在加载源码…');
+    await expect(source.locator('.site-source-filename')).toHaveText(
+      'data.vue',
+    );
+    await expect(
+      source.locator('.site-source-files-placeholder'),
+    ).toBeVisible();
+    await expect(source.locator('.site-source-code-placeholder')).toBeVisible();
+    await expect(source.getByRole('button', { name: '复制源码' })).toHaveCount(
+      0,
+    );
+    await page.screenshot({
+      animations: 'disabled',
+      path: testInfo.outputPath('source-loading.png'),
+    });
+    loadingBounds = await workspace.boundingBox();
+  } finally {
+    releaseEditor();
+  }
+  await expect(source.getByRole('textbox', { name: '示例源码' })).toBeVisible();
+  await expect(source.locator('.site-source-code-placeholder')).toHaveCount(0);
+  expect(await workspace.boundingBox()).toEqual(loadingBounds);
+});
+
 test('example source loads on demand, copies exact files and resets on navigation', async ({
   page,
 }, testInfo) => {
