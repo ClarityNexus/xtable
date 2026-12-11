@@ -4,7 +4,7 @@ test('registered pivot questions preview, apply, drill and roll back', async ({
   page,
 }) => {
   await page.goto('/');
-  await page.getByRole('button', { name: '查看示例', exact: true }).click();
+  await page.getByRole('button', { name: '在线体验', exact: true }).click();
   await page
     .getByRole('radio', { name: '制造业场景', exact: true })
     .locator('..')
@@ -152,7 +152,7 @@ test('registered pivot questions preview, apply, drill and roll back', async ({
   await page.getByRole('tab', { name: '受控透视问数', exact: true }).click();
   await expect(count).toContainText('4 条');
   await page.reload();
-  await page.getByRole('button', { name: '查看示例', exact: true }).click();
+  await page.getByRole('button', { name: '在线体验', exact: true }).click();
   await page
     .getByRole('radio', { name: '制造业场景', exact: true })
     .locator('..')

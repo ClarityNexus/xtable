@@ -3,6 +3,7 @@ import { h, nextTick, onBeforeUnmount, onMounted, ref } from 'vue';
 import { ClarityXTable } from '@clarity/xtable';
 import { enterMotion } from '../hooks/use-enter-motion';
 import SiteStart from './site-start.vue';
+import SiteFoot from './site-foot.vue';
 
 const emit = defineEmits([
   /**
@@ -863,7 +864,9 @@ function watchScrollRise() {
   scrollRiseObserver = null;
   window.clearTimeout(featuresEnterTimer);
 
-  const nodes = [...document.querySelectorAll('.site-home .site-scroll-rise')];
+  const nodes = [
+    ...document.querySelectorAll('.site-home-scroll .site-scroll-rise'),
+  ];
 
   if (!nodes.length) return;
 
@@ -971,12 +974,15 @@ function scrollToStart(event) {
 
   const startTop = start.getBoundingClientRect().top;
 
+  const margin =
+    Number.parseFloat(getComputedStyle(start).scrollMarginTop) || 0;
+
   const reduceMotion = window.matchMedia(
     '(prefers-reduced-motion: reduce)',
   ).matches;
 
   main.scrollTo({
-    top: main.scrollTop + (startTop - mainTop),
+    top: main.scrollTop + (startTop - mainTop) - margin,
     behavior: reduceMotion ? 'auto' : 'smooth',
   });
 }
@@ -1026,150 +1032,169 @@ function copyInstall() {
       aria-labelledby="site-hero-title"
       data-hero="true"
     >
-      <div class="site-hero-copy site-hero-copy--center">
-        <div class="site-hero-badge">
-          <span class="site-hero-badge-copy">
-            <b>@clarity/xtable</b>
-            <span> · </span>
-            <a
-              href="#start"
-              @click="scrollToStart"
+      <div
+        class="site-hero-cells"
+        aria-hidden="true"
+      >
+        <span
+          class="site-hero-cell"
+          data-cell="a"
+        />
+        <span
+          class="site-hero-cell"
+          data-cell="b"
+        />
+        <span
+          class="site-hero-cell"
+          data-cell="c"
+        />
+      </div>
+      <div class="site-hero-inner">
+        <div class="site-hero-copy site-hero-copy--center">
+          <div class="site-hero-badge">
+            <span class="site-hero-badge-copy">
+              <b>@clarity/xtable</b>
+              <span> · </span>
+              <a
+                href="#start"
+                @click="scrollToStart"
+              >
+                快速接入
+              </a>
+            </span>
+            <svg
+              class="site-hero-badge-arrow"
+              viewBox="0 0 14 14"
+              aria-hidden="true"
             >
-              快速接入
-            </a>
-          </span>
-          <svg
-            class="site-hero-badge-arrow"
-            viewBox="0 0 14 14"
-            aria-hidden="true"
-          >
-            <path
-              d="M3 7h8M8 3.5 11.5 7 8 10.5"
-              fill="none"
-              stroke="currentColor"
-              stroke-width="1.4"
-              stroke-linecap="round"
-              stroke-linejoin="round"
-            />
-          </svg>
-        </div>
-        <h1 id="site-hero-title">
-          <span
-            v-for="(line, lineIndex) in heroTitleWords"
-            :key="lineIndex"
-            class="site-hero-line"
-          >
+              <path
+                d="M3 7h8M8 3.5 11.5 7 8 10.5"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="1.4"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+              />
+            </svg>
+          </div>
+          <h1 id="site-hero-title">
             <span
-              v-for="word in line.words"
-              :key="`${line.line}-${word.w}`"
-              class="site-hero-word"
+              v-for="(line, lineIndex) in heroTitleWords"
+              :key="lineIndex"
+              class="site-hero-line"
             >
-              <span :style="{ '--w': word.w, '--l': word.l }">
-                {{ word.char }}
+              <span
+                v-for="word in line.words"
+                :key="`${line.line}-${word.w}`"
+                class="site-hero-word"
+              >
+                <span :style="{ '--w': word.w, '--l': word.l }">
+                  {{ word.char }}
+                </span>
               </span>
             </span>
-          </span>
-        </h1>
-        <p class="site-hero-lead">
-          专为单据、主数据与复杂列表打造的 Vue 3
-          表格。可视区按需渲染，树形、分组、编辑与筛选一气呵成。
-        </p>
-        <div class="site-actions site-actions--center">
-          <button
-            type="button"
-            class="site-cmd"
-            :class="{ 'is-copied': installCopied }"
-            :aria-label="installCopied ? '已复制安装命令' : '复制安装命令'"
-            @click="copyInstall"
-          >
-            <span class="site-cmd-text">$ {{ installCmd }}</span>
-            <span
-              class="site-cmd-icon"
-              aria-hidden="true"
+          </h1>
+          <p class="site-hero-lead">
+            专为单据、主数据与复杂列表打造的 Vue 3
+            表格。可视区按需渲染，树形、分组、编辑与筛选一气呵成。
+          </p>
+          <div class="site-actions site-actions--center">
+            <button
+              type="button"
+              class="site-cmd"
+              :class="{ 'is-copied': installCopied }"
+              :aria-label="installCopied ? '已复制安装命令' : '复制安装命令'"
+              @click="copyInstall"
             >
-              <template v-if="installCopied">
-                <svg
-                  class="site-cmd-check"
-                  viewBox="0 0 16 16"
-                >
-                  <path d="M3.2 8.2 6.4 11.4 12.8 4.4" />
-                </svg>
-              </template>
-              <template v-else>
-                <svg viewBox="0 0 16 16">
-                  <rect
-                    x="6"
-                    y="6"
-                    width="7.5"
-                    height="7.5"
-                  />
-                  <path d="M10 6V3.2H3.2V10H6" />
-                </svg>
-              </template>
-            </span>
-          </button>
-          <button
-            type="button"
-            class="site-cta"
-            @click="emit('open-example', 'data')"
-          >
-            查看示例
-            <svg
-              class="site-cta-arrow"
-              width="16"
-              height="16"
-              viewBox="0 0 24 24"
-              fill="none"
-              stroke="currentColor"
-              stroke-width="1.75"
-              stroke-linecap="round"
-              stroke-linejoin="round"
-              aria-hidden="true"
-            >
-              <path d="M5 12h14" />
-              <path d="m13 6 6 6-6 6" />
-            </svg>
-          </button>
-        </div>
-      </div>
-
-      <div class="site-preview">
-        <div class="site-preview-scene">
-          <div class="site-preview-frame">
-            <div class="site-stage">
-              <div
-                ref="tableHost"
-                class="site-stage-table"
+              <span class="site-cmd-text">$ {{ installCmd }}</span>
+              <span
+                class="site-cmd-icon"
+                aria-hidden="true"
               >
-                <ClarityXTable
-                  ref="tableRef"
-                  :data="rows"
-                  :columns="columns"
-                  row-key="id"
-                  fit
-                  virtualized
-                  :pager="false"
-                  :buffer="0"
-                  :height="stageTableHeight"
-                  highlight-current-row
-                  @scroll="syncStageWindow"
-                  @row-click="onRowClick"
-                  @sort-change="settleWindow"
-                />
-              </div>
-              <aside class="site-stage-float">
-                <div class="site-stage-float-copy">
-                  <div class="site-stage-float-row">
-                    <span class="site-live"
-                      >可见 {{ rangeText }} / {{ rows.length }}</span
-                    >
-                  </div>
-                  <p class="site-stage-note">
-                    排序与选中作用于全部数据，可视区域外的行不进入 DOM。
-                  </p>
+                <template v-if="installCopied">
+                  <svg
+                    class="site-cmd-check"
+                    viewBox="0 0 16 16"
+                  >
+                    <path d="M3.2 8.2 6.4 11.4 12.8 4.4" />
+                  </svg>
+                </template>
+                <template v-else>
+                  <svg viewBox="0 0 16 16">
+                    <rect
+                      x="6"
+                      y="6"
+                      width="7.5"
+                      height="7.5"
+                    />
+                    <path d="M10 6V3.2H3.2V10H6" />
+                  </svg>
+                </template>
+              </span>
+            </button>
+            <button
+              type="button"
+              class="site-cta"
+              @click="emit('open-example', 'data')"
+            >
+              查看示例
+              <svg
+                class="site-cta-arrow"
+                width="16"
+                height="16"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="1.75"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                aria-hidden="true"
+              >
+                <path d="M5 12h14" />
+                <path d="m13 6 6 6-6 6" />
+              </svg>
+            </button>
+          </div>
+        </div>
+
+        <div class="site-preview">
+          <div class="site-preview-scene">
+            <div class="site-preview-frame">
+              <div class="site-stage">
+                <div
+                  ref="tableHost"
+                  class="site-stage-table"
+                >
+                  <ClarityXTable
+                    ref="tableRef"
+                    :data="rows"
+                    :columns="columns"
+                    row-key="id"
+                    fit
+                    virtualized
+                    :pager="false"
+                    :buffer="0"
+                    :height="stageTableHeight"
+                    highlight-current-row
+                    @scroll="syncStageWindow"
+                    @row-click="onRowClick"
+                    @sort-change="settleWindow"
+                  />
                 </div>
-                <strong>当前渲染 {{ renderedCount }} 行</strong>
-              </aside>
+                <aside class="site-stage-float">
+                  <div class="site-stage-float-copy">
+                    <div class="site-stage-float-row">
+                      <span class="site-live"
+                        >可见 {{ rangeText }} / {{ rows.length }}</span
+                      >
+                    </div>
+                    <p class="site-stage-note">
+                      排序与选中作用于全部数据，可视区域外的行不进入 DOM。
+                    </p>
+                  </div>
+                  <strong>当前渲染 {{ renderedCount }} 行</strong>
+                </aside>
+              </div>
             </div>
           </div>
         </div>
@@ -1246,16 +1271,14 @@ function copyInstall() {
       >
         <SiteStart />
       </section>
+    </div>
 
-      <footer
-        v-motion
-        class="site-foot site-scroll-rise"
-        v-bind="enterMotion('fade', 0)"
-      >
-        <strong>CLARITY XTable</strong>
-        <span>@clarity/xtable</span>
-        <span>Vue 3</span>
-      </footer>
+    <div
+      v-motion
+      class="site-scroll-rise"
+      v-bind="enterMotion('fade', 0)"
+    >
+      <SiteFoot />
     </div>
   </div>
 </template>

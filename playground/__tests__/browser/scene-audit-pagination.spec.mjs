@@ -34,7 +34,7 @@ test('local audit pages are bounded and preserve current preview and storage', a
       database.close();
     }
   });
-  await page.getByRole('button', { name: '查看示例', exact: true }).click();
+  await page.getByRole('button', { name: '在线体验', exact: true }).click();
   await page
     .getByRole('radio', { name: '制造业场景', exact: true })
     .locator('..')

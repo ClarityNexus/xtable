@@ -4,7 +4,7 @@ test('document permissions, full-source submission and reversible view', async (
   page,
 }) => {
   await page.goto('/');
-  await page.getByRole('button', { name: '查看示例', exact: true }).click();
+  await page.getByRole('button', { name: '在线体验', exact: true }).click();
   await page
     .getByRole('radio', { name: '制造业场景', exact: true })
     .locator('..')
@@ -101,7 +101,7 @@ test('document permissions, full-source submission and reversible view', async (
   ).toBeDisabled();
   const records = await page.getByLabel('单据本地审计记录数').textContent();
   await page.reload();
-  await page.getByRole('button', { name: '查看示例', exact: true }).click();
+  await page.getByRole('button', { name: '在线体验', exact: true }).click();
   await page
     .getByRole('radio', { name: '制造业场景', exact: true })
     .locator('..')

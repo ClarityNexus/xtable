@@ -4,7 +4,7 @@ import { chooseSelectOption } from './memory-helpers.mjs';
 /** 打开独立页面中的核心示例。 */
 async function open(page, name) {
   await page.goto('/');
-  await page.getByRole('button', { name: '查看示例', exact: true }).click();
+  await page.getByRole('button', { name: '在线体验', exact: true }).click();
   await page.getByRole('tab', { name, exact: true }).click();
   await expect(page.getByRole('tabpanel', { name, exact: true })).toBeVisible();
   await expect(page.locator('.clarity-xtable')).toHaveCount(1);

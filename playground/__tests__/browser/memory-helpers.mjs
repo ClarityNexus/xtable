@@ -38,7 +38,7 @@ export async function waitDemoReady(page, name) {
 /** 打开指定示例并等待表格可见。 */
 export async function openDemo(page, name) {
   await page.goto('/');
-  await page.getByRole('button', { name: '查看示例', exact: true }).click();
+  await page.getByRole('button', { name: '在线体验', exact: true }).click();
   await page.getByRole('tab', { name, exact: true }).click();
   await waitDemoReady(page, name);
 }
@@ -58,7 +58,7 @@ export async function goHome(page) {
 
 /** 从首页进入示例并打开指定页签。 */
 export async function openExamples(page, name) {
-  await page.getByRole('button', { name: '查看示例', exact: true }).click();
+  await page.getByRole('button', { name: '在线体验', exact: true }).click();
   await page.getByRole('tab', { name, exact: true }).click();
   await waitDemoReady(page, name);
 }

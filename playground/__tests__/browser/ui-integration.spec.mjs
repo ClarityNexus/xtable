@@ -17,7 +17,7 @@ test('UI integrations switch controls, table pagination, filters and loading', a
   const errors = [];
   page.on('pageerror', (error) => errors.push(error.message));
   await page.goto('/');
-  await page.getByRole('button', { name: '查看示例', exact: true }).click();
+  await page.getByRole('button', { name: '在线体验', exact: true }).click();
 
   const table = page.locator('.playground-table-wrapper .clarity-xtable');
   const names = table.locator('tr[data-v-row-key] td[data-v-col-key="name"]');
@@ -126,7 +126,7 @@ test('the retired stored integration falls back to Antdv Next', async ({
     localStorage.setItem('clarity-ui-integration', 'mdesign3'),
   );
   await page.goto('/');
-  await page.getByRole('button', { name: '查看示例', exact: true }).click();
+  await page.getByRole('button', { name: '在线体验', exact: true }).click();
   await expect(page.locator('.site-integration')).toContainText(
     UI_INTEGRATION_LABELS['antdv-next'],
   );
@@ -141,7 +141,7 @@ test('both integrations support slot select options and cell editors', async ({
   const errors = [];
   page.on('pageerror', (error) => errors.push(error.message));
   await page.goto('/');
-  await page.getByRole('button', { name: '查看示例', exact: true }).click();
+  await page.getByRole('button', { name: '在线体验', exact: true }).click();
   for (const [id, namespace] of [...integrations].reverse()) {
     await chooseUiIntegration(page, id);
     expect(
@@ -188,7 +188,7 @@ test('Element Plus controls and teleported selects inherit site CSS variables', 
   page,
 }) => {
   await page.goto('/');
-  await page.getByRole('button', { name: '查看示例', exact: true }).click();
+  await page.getByRole('button', { name: '在线体验', exact: true }).click();
   await chooseUiIntegration(page, 'element-plus');
   // 合成变量覆盖验证控件继承，不代表已删除的站点主题选择器。
   for (const [background, text] of [
@@ -240,7 +240,7 @@ test('both UI integrations render every demo without runtime errors', async ({
       errors.push(message.text());
   });
   await page.goto('/');
-  await page.getByRole('button', { name: '查看示例', exact: true }).click();
+  await page.getByRole('button', { name: '在线体验', exact: true }).click();
   for (const [id, namespace] of integrations) {
     const button = id === 'antdv-next' ? '.ant-btn' : '.el-button';
     await chooseUiIntegration(page, id);
