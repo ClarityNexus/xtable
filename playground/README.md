@@ -1,6 +1,6 @@
 # @clarity/playground
 
-私有示例应用，用于本地演示与浏览器端验证，**不发布**。依赖工作区内全部 `@clarity/*` 产品包，开发时通过 `@clarity/devkit` 提供源码别名。
+私有示例应用，用于本地演示与浏览器端验证，**不发布到 npm**。依赖工作区内全部 `@clarity/*` 产品包，开发时通过 `@clarity/devkit` 提供源码别名。
 
 ## 启动
 
@@ -23,6 +23,19 @@ pnpm --filter @clarity/playground preview
 顶栏「文档」打开 `/#/docs/overview`，支持搜索、章节导航、代码复制和示例跳转。
 
 指南与 API 直接读取各包 README，接入路线位于 `src/docs/overview.md`。新增页面在 `src/docs/index.js` 登记来源与对应示例。
+
+## GitHub Pages
+
+1. 确认示例源码与前端依赖允许通过站点对外分发。「查看源码」会将示例文件及可解析的本地依赖交付给浏览器。
+2. 在仓库 **Settings → Pages** 中，将发布源设为 **GitHub Actions**。
+3. 工作流会检出独立插件与场景仓库。若其中有私有仓库，在 Actions Secrets 中配置仅对这些仓库有 `Contents: Read` 权限的 `PLAYGROUND_WORKSPACE_READ_TOKEN`。
+4. 在 **Settings → Secrets and variables → Actions → Variables** 中设置 `PLAYGROUND_PAGES_ENABLED=true`，然后在 **Actions → Deploy Playground to GitHub Pages** 手动运行。之后推送到 `main` 会自动部署。
+
+工作流按 Pages 的基础路径构建，只上传 `playground/dist`。Pages 不提供 Vite 开发服务器的 `/web` 代理。
+
+## UI 集成
+
+Playground 提供 Antdv Next（默认）和 Element Plus 两种可运行的集成。Mdesign3 仅作接入说明：如需在自己的项目中使用，可通过 `provideUiAdapter` 映射所需控件、属性、事件和插槽；本站不安装、不加载，也不提供 Mdesign3 演示。
 
 ## 测试
 
