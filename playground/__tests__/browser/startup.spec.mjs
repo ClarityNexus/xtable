@@ -57,7 +57,7 @@ test('fresh homepage documents link modules and mount without reload retries', a
   try {
     for (iteration = 0; iteration < 10; iteration += 1) {
       await page.goto(`/?startup-audit=${iteration}`);
-      const examples = page.getByRole('button', { name: '查看示例', exact: true });
+      const examples = page.getByRole('button', { name: '在线体验', exact: true });
       await expect(examples).toBeVisible();
       await examples.click();
       await expect(page.getByRole('tab').first()).toBeVisible();
@@ -107,7 +107,7 @@ for (const fontResponse of ['pending', 'failed', 'loaded']) {
     });
     try {
       await page.goto('/');
-      const examples = page.getByRole('button', { name: '查看示例', exact: true });
+      const examples = page.getByRole('button', { name: '在线体验', exact: true });
       await expect(examples).toBeVisible();
       await examples.click();
       await expect(page.getByRole('tab').first()).toBeVisible();

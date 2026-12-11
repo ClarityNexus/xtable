@@ -4,7 +4,7 @@ test('BOM lazy hierarchy, failure retry and permission-filtered cascade', async 
   page,
 }) => {
   await page.goto('/');
-  await page.getByRole('button', { name: '查看示例', exact: true }).click();
+  await page.getByRole('button', { name: '在线体验', exact: true }).click();
   await page
     .getByRole('radio', { name: '制造业场景', exact: true })
     .locator('..')

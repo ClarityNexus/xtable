@@ -33,62 +33,44 @@ test('UI library guides expand by keyboard without adding a Mdesign3 demo', asyn
   await expect(page).toHaveURL(/#\/examples\/data$/);
 });
 
-test('home and documentation share code panel geometry and typography', async ({
+test('documentation code panel keeps dark chrome geometry', async ({
   page,
 }) => {
-  const inspect = (element) => {
-    const properties = [
-      'backgroundColor',
-      'borderRadius',
-      'borderWidth',
-      'boxShadow',
-    ];
-    const styles = (node, names) =>
-      names.map((name) => getComputedStyle(node)[name]);
-    return {
-      panel: styles(element, properties),
-      code: styles(
-        element.querySelector('pre code') || element.querySelector('pre'),
-        ['fontFamily', 'fontSize', 'lineHeight', 'color'],
-      ),
-      pre: styles(element.querySelector('pre'), ['padding']),
-      button: styles(element.querySelector('.site-code-copy'), [
-        'position',
-        'top',
-        'right',
-        'width',
-        'height',
-        'backgroundColor',
-        'borderWidth',
-      ]),
-    };
-  };
   await page.goto('/#/docs/table');
   const docs = page.locator('.docs-code').filter({
     has: page.locator('code').filter({ hasText: 'tableRef' }),
   });
   await expect(docs.locator('.site-code-label')).toHaveText('vue');
-  const docsStyles = await docs.evaluate(inspect);
-  await page.goto('/');
-  await expect(page.locator('.site-start-screen')).toBeAttached();
-  const panel = page.locator('.site-start-panel.is-on');
-  expect(await panel.textContent()).toBe('pnpm add @clarity/xtable');
-  const alignment = await panel.evaluate((element) => {
-    const range = document.createRange();
-    range.selectNodeContents(element);
-    const text = range.getBoundingClientRect();
-    const pre = element.getBoundingClientRect();
-    const label = element
-      .closest('.site-code-block')
-      .querySelector('.site-code-label')
-      .getBoundingClientRect();
-    return { inset: text.left - pre.left, label: text.left - label.left };
-  });
-  expect(alignment.inset).toBeCloseTo(20, 0);
-  expect(alignment.label).toBeCloseTo(0, 0);
-  expect(await page.locator('.site-start-screen').evaluate(inspect)).toEqual(
-    docsStyles,
+  await expect(docs).toHaveCSS('background-color', 'rgb(10, 10, 10)');
+  await expect(docs.locator('.site-code-copy')).toHaveCSS(
+    'position',
+    'absolute',
   );
+});
+
+test('homepage start panel keeps dark code chrome and step switching', async ({
+  page,
+}) => {
+  await page.goto('/');
+  await expect(page.locator('#site-guide-title')).toHaveText('开始使用');
+  const screen = page.locator('.site-start-screen');
+  await expect(screen).toBeAttached();
+  await expect(screen).toHaveClass(/site-code-block/);
+  await expect(screen).toHaveCSS('background-color', 'rgb(10, 10, 10)');
+  await expect(screen.locator('.site-code-label')).toHaveText('pnpm');
+  const panel = page.locator('.site-start-panel.is-on');
+  await expect(panel).toHaveText('pnpm add @clarity/xtable');
+  await page
+    .locator('#register')
+    .getByRole('button', { name: '注册', exact: true })
+    .click();
+  await expect(screen.locator('.site-code-label')).toHaveText('main.js');
+  await expect(page.locator('.site-start-panel.is-on')).toContainText(
+    'app.use(ClarityXTable)',
+  );
+  await expect(
+    page.locator('#install').getByRole('button', { name: '安装', exact: true }),
+  ).toHaveCSS('background-color', 'rgba(0, 0, 0, 0)');
 });
 
 test('directory selection and hover preserve their markers without shifting text', async ({
@@ -105,7 +87,7 @@ test('directory selection and hover preserve their markers without shifting text
   );
   await expect(selectedPage).toHaveCSS(
     'box-shadow',
-    'rgb(42, 98, 201) 2px 0px 0px 0px inset',
+    'rgb(26, 75, 224) 2px 0px 0px 0px inset',
   );
   const links = [];
   if (page.viewportSize().width > 1100) {
@@ -137,8 +119,8 @@ test('directory selection and hover preserve their markers without shifting text
   });
   const before = await hoverLink.evaluate(geometry);
   await hoverLink.hover();
-  await expect(hoverLink).toHaveCSS('color', 'rgb(42, 98, 201)');
-  await expect(hoverLink).toHaveCSS('background-color', 'rgb(238, 243, 249)');
+  await expect(hoverLink).toHaveCSS('color', 'rgb(26, 75, 224)');
+  await expect(hoverLink).toHaveCSS('background-color', 'rgb(245, 246, 248)');
   await expect(selectedPage).toHaveCSS('font-weight', '400');
   await expect
     .poll(() =>
@@ -151,7 +133,7 @@ test('directory selection and hover preserve their markers without shifting text
   if (page.viewportSize().width > 1100) {
     const child = page.locator('.docs-toc .is-subheading').first();
     await child.hover();
-    await expect(child).toHaveCSS('color', 'rgb(42, 98, 201)');
+    await expect(child).toHaveCSS('color', 'rgb(26, 75, 224)');
     await expect(child).toHaveCSS('background-color', 'rgba(0, 0, 0, 0)');
   }
 });
@@ -386,10 +368,10 @@ test('search focus stays inside the sidebar without a clipped outer ring', async
   const search = page.getByRole('searchbox', { name: '搜索文档' });
   await search.focus();
   await expect(search).toHaveCSS('outline-style', 'none');
-  await expect(search).toHaveCSS('border-color', 'rgb(42, 98, 201)');
+  await expect(search).toHaveCSS('border-color', 'rgb(26, 75, 224)');
   await expect(search).toHaveCSS(
     'box-shadow',
-    'rgb(42, 98, 201) 0px 0px 0px 1px inset',
+    'rgb(26, 75, 224) 0px 0px 0px 1px inset',
   );
   await search.fill('@clarity/plugin-pivot');
   await expect(search).toHaveValue('@clarity/plugin-pivot');

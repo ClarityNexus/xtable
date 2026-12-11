@@ -1,15 +1,13 @@
 * {
-  margin: 0;
-  padding: 0;
   box-sizing: border-box;
+  padding: 0;
+  margin: 0;
 }
 
 html,
 body,
 #app {
   height: 100%;
-  color: var(--site-ink);
-  background: var(--site-bg);
   font-family:
     Geist,
     system-ui,
@@ -18,9 +16,11 @@ body,
     'Segoe UI',
     sans-serif;
   font-size: var(--site-fs-body);
-  line-height: var(--site-lh-body);
   font-feature-settings: 'ss01' on, 'cv11' on;
+  line-height: var(--site-lh-body);
+  color: var(--site-ink);
   letter-spacing: var(--site-track-ui);
+  background: var(--site-bg);
 }
 
 button,

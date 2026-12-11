@@ -4,7 +4,7 @@ const browser = await chromium.connectOverCDP('http://127.0.0.1:59458');
 const page = await browser.contexts()[0].newPage();
 try {
   await page.goto('https://localhost:3100/');
-  await page.getByRole('button', { name: '查看示例', exact: true }).click();
+  await page.getByRole('button', { name: '在线体验', exact: true }).click();
   await page.getByRole('tab', { name: '列配置', exact: true }).click();
   console.log(await page.locator('body').innerText());
   console.log(

@@ -7,7 +7,7 @@ export async function toggle(root, name) {
 export async function openRange(page) {
   await page.context().grantPermissions(['clipboard-read', 'clipboard-write']);
   await page.goto('/', { waitUntil: 'domcontentloaded' });
-  await page.getByRole('button', { name: '查看示例', exact: true }).click();
+  await page.getByRole('button', { name: '在线体验', exact: true }).click();
   await page.getByRole('tab', { name: '区域框选', exact: true }).click();
   await toggle(page, '启用区域框选');
   return page.locator('#site-demo-panel');

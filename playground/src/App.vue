@@ -590,11 +590,14 @@ watch([page, currentDemo], () => {
   });
 });
 
-watch(page, () => {
+/**
+ * 页切换 leave 完成后再归零滚动，避免离场动画中途跳顶造成抖动
+ */
+function onPageFadeAfterLeave() {
   if (mainScroll.value) mainScroll.value.scrollTop = 0;
 
   nextTick(syncShellScroll);
-});
+}
 
 watch(docPage, () => {
   if (page.value === 'docs' && mainScroll.value) mainScroll.value.scrollTop = 0;
@@ -723,6 +726,7 @@ watch(docPage, () => {
       <Transition
         name="site-fade"
         mode="out-in"
+        @after-leave="onPageFadeAfterLeave"
       >
         <template v-if="page === 'home'">
           <SiteHome

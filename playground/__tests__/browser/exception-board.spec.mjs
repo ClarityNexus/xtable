@@ -4,7 +4,7 @@ test('exception view previews, applies to real rows and rolls back', async ({
   page,
 }) => {
   await page.goto('/');
-  await page.getByRole('button', { name: '查看示例', exact: true }).click();
+  await page.getByRole('button', { name: '在线体验', exact: true }).click();
   await page
     .getByRole('radio', { name: '制造业场景', exact: true })
     .locator('..')
@@ -51,7 +51,7 @@ test('exception view previews, applies to real rows and rolls back', async ({
   const count = page.getByLabel('本地审计记录数', { exact: true });
   const persisted = await count.textContent();
   await page.reload();
-  await page.getByRole('button', { name: '查看示例', exact: true }).click();
+  await page.getByRole('button', { name: '在线体验', exact: true }).click();
   await page
     .getByRole('radio', { name: '制造业场景', exact: true })
     .locator('..')

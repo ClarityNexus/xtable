@@ -76,7 +76,10 @@ test('quick-start link scrolls the main container to the start section', async (
 }) => {
   await page.goto('/');
   const main = page.locator('.site-main');
-  await page.getByRole('link', { name: '快速接入', exact: true }).click();
+  await page
+    .locator('.site-hero-badge')
+    .getByRole('link', { name: '快速接入', exact: true })
+    .click();
   await expect
     .poll(async () => {
       const atEnd = await main.evaluate(
@@ -86,11 +89,12 @@ test('quick-start link scrolls the main container to the start section', async (
           ) < 2,
       );
       if (atEnd) return 0;
-      const [mainBox, startBox] = await Promise.all([
-        main.boundingBox(),
-        page.locator('#start').boundingBox(),
-      ]);
-      return Math.abs(startBox.y - mainBox.y);
+      return page.locator('#start').evaluate((start, mainEl) => {
+        const mainBox = mainEl.getBoundingClientRect();
+        const startBox = start.getBoundingClientRect();
+        const margin = Number.parseFloat(getComputedStyle(start).scrollMarginTop) || 0;
+        return Math.abs(startBox.top - mainBox.top - margin);
+      }, await main.elementHandle());
     })
     .toBeLessThan(2);
   await expect(page.locator('#site-guide-title')).toBeInViewport();
@@ -178,10 +182,11 @@ test('homepage copy controls work and feature cards open demos', async ({
     'role',
     'button',
   );
-  await expect(
-    page.getByRole('link', { name: '快速接入', exact: true }),
-  ).toHaveCSS('text-decoration-line', 'underline');
-  await page.getByRole('link', { name: '快速接入', exact: true }).click();
+  const quickStart = page
+    .locator('.site-hero-badge')
+    .getByRole('link', { name: '快速接入', exact: true });
+  await expect(quickStart).toHaveCSS('text-decoration-line', 'underline');
+  await quickStart.click();
   await expect(page.locator('#start')).toBeInViewport();
   await expect(page.locator('#site-guide-title')).toBeInViewport();
   await page.locator('.site-main').evaluate((element) => {
@@ -243,13 +248,19 @@ test('homepage remains within the viewport at supported widths', async ({
     const status = await page.locator('.site-stage-float').boundingBox();
     expect(table.y + table.height).toBeLessThanOrEqual(status.y + 1);
     if (width >= 768) {
-      expect(
-        await page
-          .locator('.site-stage .clarity-xtable--body-wrapper')
-          .evaluate(
-            (element) => element.scrollWidth <= element.clientWidth + 1,
-          ),
-      ).toBe(true);
+      await expect
+        .poll(
+          async () =>
+            page
+              .locator('.site-stage .clarity-xtable--body-wrapper')
+              .evaluate(
+                (element) =>
+                  element.clientWidth > 0 &&
+                  element.scrollWidth <= element.clientWidth + 1,
+              ),
+          { timeout: 10000 },
+        )
+        .toBe(true);
     }
     const copy = await page.locator('.site-hero-copy').boundingBox();
     const preview = await page.locator('.site-preview').boundingBox();

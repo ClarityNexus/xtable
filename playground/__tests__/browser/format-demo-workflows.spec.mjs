@@ -42,7 +42,7 @@ async function toggle(page, name) {
 
 test.beforeEach(async ({ page }) => {
   await page.goto('/');
-  await page.getByRole('button', { name: '查看示例', exact: true }).click();
+  await page.getByRole('button', { name: '在线体验', exact: true }).click();
   await page.getByRole('tab', { name: '条件格式', exact: true }).click();
 });
 

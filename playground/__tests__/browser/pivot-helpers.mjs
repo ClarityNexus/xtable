@@ -29,7 +29,7 @@ export async function readDownload(download) {
 /** 打开远程透视示例并等待参考服务版本。 */
 export async function openRemote(page) {
   await page.goto('/', { waitUntil: 'domcontentloaded' });
-  await page.getByRole('button', { name: '查看示例', exact: true }).click();
+  await page.getByRole('button', { name: '在线体验', exact: true }).click();
   await page.getByRole('tab', { name: '远程透视', exact: true }).click();
   const result = page.getByRole('region', {
     name: '远程透视结果',
@@ -42,7 +42,7 @@ export async function openRemote(page) {
 /** 打开本地透视示例并等待初始结果。 */
 export async function openPivot(page) {
   await page.goto('/', { waitUntil: 'domcontentloaded' });
-  const examples = page.getByRole('button', { name: '查看示例', exact: true });
+  const examples = page.getByRole('button', { name: '在线体验', exact: true });
   if (!(await page.getByRole('tab', { name: '透视分析' }).isVisible()))
     await examples.click();
   await page.getByRole('tab', { name: '透视分析', exact: true }).click();
