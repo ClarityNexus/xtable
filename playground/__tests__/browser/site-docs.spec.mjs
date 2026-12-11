@@ -1,5 +1,38 @@
 import { test, expect } from '@playwright/test';
 
+test('UI library guides expand by keyboard without adding a Mdesign3 demo', async ({
+  page,
+}) => {
+  await page.goto('/#/docs/overview');
+  await page
+    .locator('.docs-article')
+    .getByRole('link', { name: '接入说明' })
+    .click();
+  await expect(page).toHaveURL(/#\/docs\/shared#(?:组件库接入|%)/);
+
+  const guides = page.locator('.docs-integration');
+  await expect(guides.locator('summary')).toHaveText([
+    'Antdv Next',
+    'Element Plus',
+    'Mdesign3',
+  ]);
+
+  const ant = guides.nth(0);
+  const element = guides.nth(1);
+  const mdesign = guides.nth(2);
+  await expect(ant).toHaveJSProperty('open', true);
+  await expect(element).toHaveJSProperty('open', false);
+  await expect(mdesign).toHaveJSProperty('open', false);
+  await mdesign.locator('summary').press('Enter');
+  await expect(
+    mdesign.getByText('没有在线演示', { exact: false }),
+  ).toBeVisible();
+  await expect(mdesign.getByRole('link')).toHaveCount(0);
+  await element.locator('summary').press('Space');
+  await element.getByRole('link', { name: '查看基础示例' }).click();
+  await expect(page).toHaveURL(/#\/examples\/data$/);
+});
+
 test('home and documentation share code panel geometry and typography', async ({
   page,
 }) => {
@@ -30,8 +63,10 @@ test('home and documentation share code panel geometry and typography', async ({
       ]),
     };
   };
-  await page.goto('/#/docs/overview');
-  const docs = page.locator('.docs-code').first();
+  await page.goto('/#/docs/table');
+  const docs = page.locator('.docs-code').filter({
+    has: page.locator('code').filter({ hasText: 'tableRef' }),
+  });
   await expect(docs.locator('.site-code-label')).toHaveText('vue');
   const docsStyles = await docs.evaluate(inspect);
   await page.goto('/');
@@ -207,11 +242,16 @@ test('documentation keyboard navigation and empty chapters remain usable', async
   );
   await search.press('Enter');
   await expect(page).toHaveURL(/#\/docs\/table$/);
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await expect(page.locator('.docs-context button')).toHaveCSS(
+    'transition-duration',
+    '0s',
+  );
   await page.goto('/#/docs/manufacturing');
   await expect(page.locator('.docs-article h1')).toBeVisible();
   await expect(page.locator('.docs-toc')).toHaveCount(0);
   await expect(page.locator('.docs-layout')).toHaveClass(/without-toc/);
-  await page.goto('/#/docs/overview');
+  await page.goto('/#/docs/table');
   await expect(page.locator('.docs-code pre').first()).toHaveAttribute(
     'tabindex',
     '0',
@@ -220,11 +260,6 @@ test('documentation keyboard navigation and empty chapters remain usable', async
   await expect(page.locator('.docs-code pre').first()).toHaveCSS(
     'outline-offset',
     '-2px',
-  );
-  await page.emulateMedia({ reducedMotion: 'reduce' });
-  await expect(page.locator('.docs-context button')).toHaveCSS(
-    'transition-duration',
-    '0s',
   );
   await page.locator('.site-skip').focus();
   await expect(page.locator('.site-skip')).toBeVisible();
@@ -408,6 +443,11 @@ test('docs support deep links, search, chapter navigation and example handoff', 
   await page.goto('/#/docs/overview');
   await expect(page.locator('.docs-article h1')).toHaveText('XTable 文档');
   await page.getByRole('searchbox', { name: '搜索文档' }).fill('无匹配文档xyz');
+  const viewExample = page.locator('.docs-context').getByRole('button', {
+    name: '查看示例',
+    exact: true,
+  });
+  await expect(page.locator('.docs-context button')).toHaveCount(0);
   await expect(page.locator('.docs-empty')).toBeVisible();
   await page.getByRole('searchbox', { name: '搜索文档' }).fill('');
   await page
@@ -430,7 +470,8 @@ test('docs support deep links, search, chapter navigation and example handoff', 
     () => document.documentElement.scrollWidth > innerWidth,
   );
   expect(overflow).toBe(false);
-  await page.getByRole('button', { name: '运行示例', exact: true }).click();
+  await viewExample.click();
+  await expect(page).toHaveURL(/#\/examples\/data$/);
   await expect(page.locator('.site-demo-view')).toBeVisible();
   await page.goBack();
   await expect(page.locator('.docs-article h1')).toHaveText('@clarity/xtable');
@@ -450,22 +491,21 @@ test('header opens docs and clipboard controls copy the original source', async 
     .getByRole('link', { name: '文档', exact: true })
     .click();
   await expect(page.locator('.docs-article h1')).toHaveText('XTable 文档');
-  await page
-    .getByRole('button', { name: '复制代码', exact: true })
-    .first()
-    .scrollIntoViewIfNeeded();
+  await page.getByRole('link', { name: '核心快速开始', exact: true }).click();
+  const code = page.locator('.docs-code').filter({
+    has: page.locator('code').filter({ hasText: 'tableRef' }),
+  });
+  const copyButton = code.getByRole('button', {
+    name: '复制代码',
+    exact: true,
+  });
+  await copyButton.scrollIntoViewIfNeeded();
   const articleBeforeCopy = await page.locator('.docs-article').boundingBox();
-  await page
-    .getByRole('button', { name: '复制代码', exact: true })
-    .first()
-    .click();
+  await copyButton.click();
   await expect(page.getByRole('status')).toHaveText('代码已复制');
-  await expect(page.locator('.docs-code-feedback').first()).toHaveText(
-    '已复制',
-  );
+  await expect(code.locator('.docs-code-feedback')).toHaveText('已复制');
   const articleAfterCopy = await page.locator('.docs-article').boundingBox();
   expect(articleAfterCopy).toEqual(articleBeforeCopy);
-  const copyButton = page.locator('[data-copy-code]').first();
   await expect(copyButton).toHaveText('');
   await expect(copyButton).toHaveCSS('position', 'absolute');
   await expect(copyButton).toHaveCSS('background-color', 'rgba(0, 0, 0, 0)');
@@ -473,10 +513,7 @@ test('header opens docs and clipboard controls copy the original source', async 
   await copyButton.hover();
   await expect(copyButton).toHaveCSS('background-color', 'rgba(0, 0, 0, 0)');
   await expect(copyButton.locator('.docs-copy-check')).toBeVisible();
-  await expect(page.locator('.docs-code pre').first()).toHaveCSS(
-    'padding-top',
-    '48px',
-  );
+  await expect(code.locator('pre')).toHaveCSS('padding-top', '48px');
   expect(await page.evaluate(() => navigator.clipboard.readText())).toContain(
     "import { XTable } from '@clarity/xtable'",
   );

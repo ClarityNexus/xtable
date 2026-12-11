@@ -48,8 +48,7 @@ describe('documentation', () => {
   it('renders code as text, generates headings and filters documentation', async () => {
     const wrapper = mount(SiteDocs);
     expect(wrapper.find('.docs-article h1').text()).toBe('XTable 文档');
-    expect(wrapper.find('.docs-article script').exists()).toBe(false);
-    expect(wrapper.find('.docs-code code').text()).toContain('<script setup>');
+    expect(wrapper.find('.docs-code').exists()).toBe(false);
     expect(decodeURI(wrapper.find('.docs-article a').attributes('href'))).toBe(
       '#/docs/table#快速开始',
     );
@@ -68,6 +67,8 @@ describe('documentation', () => {
     );
     await wrapper.setProps({ pageId: 'table' });
     expect(wrapper.find('.docs-article h1').text()).toBe('@clarity/xtable');
+    expect(wrapper.find('.docs-article script').exists()).toBe(false);
+    expect(wrapper.find('.docs-article').text()).toContain('<script setup>');
     const tables = wrapper.findAll('.docs-table');
     expect(tables.length).toBeGreaterThan(0);
     tables.forEach((table) => {
@@ -122,7 +123,7 @@ describe('documentation', () => {
       configurable: true,
       value: { writeText: vi.fn().mockRejectedValue(new Error('Denied')) },
     });
-    const wrapper = mount(SiteDocs);
+    const wrapper = mount(SiteDocs, { props: { pageId: 'table' } });
     await wrapper.find('[data-copy-code]').trigger('click');
     await nextTick();
     expect(wrapper.find('[role="status"]').text()).toContain('手动复制');
