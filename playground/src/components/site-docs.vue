@@ -169,8 +169,55 @@ const document = computed(() => {
     return `<div class="docs-code site-code-block"><span class="site-code-label">${language}</span><button class="site-code-copy" type="button" data-copy-code aria-label="复制代码" title="复制代码"><svg viewBox="0 0 24 24" aria-hidden="true"><g class="docs-copy-icon"><rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V4H4v12h4"/></g><path class="docs-copy-check" d="m5 12 4 4L19 6"/></svg></button><span class="docs-code-feedback site-code-feedback" aria-hidden="true"></span>${fence(...args).replace('<pre>', '<pre class="site-code-pre" tabindex="0" aria-label="代码示例">')}</div>`;
   };
 
+  const render = (items) =>
+    markdown.renderer.render(items, markdown.options, {});
+
+  let html;
+
+  // 仅将共享 README 的接入小节折叠，标题与内容仍由 Markdown 渲染
+  const guide =
+    current.value.id === 'shared'
+      ? tokens.findIndex((token) => token.attrGet('id') === '组件库接入')
+      : -1;
+
+  if (guide < 0) {
+    html = render(tokens);
+  } else {
+    const boundary = tokens.findIndex(
+      (token, index) =>
+        index > guide &&
+        token.type === 'heading_open' &&
+        ['h1', 'h2', 'h3'].includes(token.tag),
+    );
+
+    const end = boundary < 0 ? tokens.length : boundary;
+
+    const sections = [];
+
+    for (let index = guide + 3; index < end; index += 1) {
+      if (tokens[index].type === 'heading_open' && tokens[index].tag === 'h4')
+        sections.push(index);
+    }
+
+    html = render(tokens.slice(0, sections[0] ?? end));
+    sections.forEach((index, position) => {
+      const title = markdown.utils.escapeHtml(tokens[index + 1].content);
+
+      const open = tokens[index].attrGet('id') === 'antdv-next' ? ' open' : '';
+
+      const id = markdown.utils.escapeHtml(tokens[index].attrGet('id'));
+
+      const body = render(
+        tokens.slice(index + 3, sections[position + 1] ?? end),
+      );
+
+      html += `<details class="docs-integration"${open}><summary id="${id}">${title}</summary>${body}</details>`;
+    });
+    html += render(tokens.slice(end));
+  }
+
   return {
-    html: markdown.renderer.render(tokens, markdown.options, {}),
+    html,
     headings,
   };
 });
@@ -349,12 +396,14 @@ onBeforeUnmount(() => {
     <div class="docs-content">
       <div class="docs-context">
         <span>{{ current.group }} / {{ current.title }}</span>
-        <button
-          type="button"
-          @click="emit('open-example', current.demo)"
-        >
-          运行示例
-        </button>
+        <template v-if="current.demo">
+          <button
+            type="button"
+            @click="emit('open-example', current.demo)"
+          >
+            查看示例
+          </button>
+        </template>
       </div>
       <p
         class="docs-copy-status"

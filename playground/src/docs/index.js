@@ -19,7 +19,6 @@ export const docPages = [
     group: '开始使用',
     content: overview,
     source: 'playground/src/docs/overview.md',
-    demo: 'data',
   },
   {
     id: 'table',

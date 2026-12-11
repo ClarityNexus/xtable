@@ -235,6 +235,24 @@
   scroll-margin-top: 88px;
 }
 
+.docs-integration {
+  padding: 10px 0;
+  border-bottom: 1px solid var(--site-line);
+}
+
+.docs-integration summary {
+  width: fit-content;
+  min-height: 32px;
+  padding: 2px 4px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.docs-integration summary:focus-visible {
+  outline: 2px solid var(--site-accent);
+  outline-offset: 2px;
+}
+
 .docs-article p,
 .docs-article ul,
 .docs-article ol {

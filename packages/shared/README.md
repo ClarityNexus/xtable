@@ -62,6 +62,24 @@ Worker 与无 DOM 宿主通过 `@clarity/shared/services/row-feature-meta` 导�
 
 表格的 `loading` 指令需要应用单独注册，注入适配器不会注册指令。可运行的表格接入示例见 [核心快速开始](../xtable/README.md#快速开始)。
 
+### 组件库接入
+
+#### Antdv Next
+
+对照 [Playground 适配器](../../playground/src/hooks/antdv-next-adapter.js)，将实际使用的控件映射到共享协议。例如，选择框将 `modelValue` 映射到 `value`，再将 `update:value` 转为 `update:modelValue`。挂载前注入适配器并单独注册 `loading` 指令。Playground 当前复用 Element Plus 的加载指令和确认服务，自有项目可提供自己的实现。
+
+[查看基础示例](#/examples/data)，在「组件库」中选择 Antdv Next。
+
+#### Element Plus
+
+按 [核心快速开始](../xtable/README.md#快速开始) 配置：导入 Element Plus 样式，将 `ElSelectV2` 等控件映射到适配器，通过 `app.provide(UI_ADAPTER_KEY, adapter)` 注入，并用 `app.directive('loading', ElLoadingDirective)` 注册加载指令。
+
+[查看基础示例](#/examples/data)，在「组件库」中选择 Element Plus。
+
+#### Mdesign3
+
+Mdesign3 仅作接入说明，不是本站依赖，也没有在线演示。在自己的应用中，按上方 UI 适配器协议映射所需控件及其属性、事件和插槽，可在宿主组件的 `setup` 中使用 `provideUiAdapter(adapter)` 为后代提供映射。表格所用的 `loading` 指令仍须单独注册。
+
 ### 组件
 
 | 导出 | 说明 |
