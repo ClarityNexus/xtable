@@ -44,30 +44,44 @@ export function createKeyboardNavReveal({
 
     if (!scrollEl || !cell) return;
 
-    {
-      const viewport = scrollEl.getBoundingClientRect();
+    const viewport = scrollEl.getBoundingClientRect();
 
-      const rect = cell.getBoundingClientRect();
+    const rect = cell.getBoundingClientRect();
 
-      const top = viewport.top + scrollEl.clientTop;
+    const top = viewport.top + scrollEl.clientTop;
 
-      const bottom = top + scrollEl.clientHeight;
+    const bottom = top + scrollEl.clientHeight;
 
-      if (rect.top < top) scrollEl.scrollTop += rect.top - top;
-      else if (rect.bottom > bottom) scrollEl.scrollTop += rect.bottom - bottom;
+    if (rect.top < top) scrollEl.scrollTop += rect.top - top;
+    else if (rect.bottom > bottom) scrollEl.scrollTop += rect.bottom - bottom;
+
+    const row = cell.closest('tr');
+
+    let fixedLeft = 0;
+
+    let fixedRight = 0;
+
+    if (row) {
+      queryAllCached(row, 'td.clarity-xtable--body-cell-fixed-left').forEach(
+        (el) => {
+          fixedLeft += el.offsetWidth;
+        },
+      );
+      queryAllCached(row, 'td.clarity-xtable--body-cell-fixed-right').forEach(
+        (el) => {
+          fixedRight += el.offsetWidth;
+        },
+      );
     }
 
-    const left = cell.offsetLeft;
+    const viewLeft = viewport.left + scrollEl.clientLeft + fixedLeft;
 
-    const right = left + cell.offsetWidth;
+    const viewRight =
+      viewport.left + scrollEl.clientLeft + scrollEl.clientWidth - fixedRight;
 
-    const viewLeft = scrollEl.scrollLeft;
-
-    const viewRight = viewLeft + scrollEl.clientWidth;
-
-    if (left < viewLeft) scrollEl.scrollLeft = left;
-    else if (right > viewRight)
-      scrollEl.scrollLeft = right - scrollEl.clientWidth;
+    if (rect.left < viewLeft) scrollEl.scrollLeft += rect.left - viewLeft;
+    else if (rect.right > viewRight)
+      scrollEl.scrollLeft += rect.right - viewRight;
   }
 
   /**

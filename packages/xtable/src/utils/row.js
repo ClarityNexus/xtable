@@ -109,6 +109,9 @@ export function isSameRowByKey(target, source, rowKey) {
   return getRowId(target, rowKey) === getRowId(source, rowKey);
 }
 
+/** 校验错误键分隔符（避免 prop / rowId 中的 `-` 造成误切） */
+export const ERROR_KEY_SEP = '\u001f';
+
 /**
  * 组合行标识与列字段，生成单元格校验错误的索引键
  * @param {object} row - 当前行
@@ -117,7 +120,27 @@ export function isSameRowByKey(target, source, rowKey) {
  * @returns {string} 校验错误索引键
  */
 export function resolveErrorKey(row, rowKey, prop) {
-  return `${getRowId(row, rowKey)}-${prop}`;
+  return `${getRowId(row, rowKey)}${ERROR_KEY_SEP}${prop}`;
+}
+
+/**
+ * 从校验错误键解析行标识前缀
+ * @param {string} key - `${rowId}${ERROR_KEY_SEP}${prop}`
+ * @returns {string|null} 行标识，无法解析时为 null
+ */
+export function readErrorKeyRowId(key) {
+  if (key == null || key === '') return null;
+
+  const sep = key.indexOf(ERROR_KEY_SEP);
+
+  if (sep > 0) return key.slice(0, sep);
+
+  // 兼容历史 `-` 分隔键：仅当 prop 不含 `-` 时可靠
+  const legacy = key.lastIndexOf('-');
+
+  if (legacy <= 0) return null;
+
+  return key.slice(0, legacy);
 }
 
 /**

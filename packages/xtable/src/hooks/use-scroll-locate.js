@@ -41,6 +41,8 @@ function isScrollAlignOptions(value) {
  *   key?: string,
  *   prop?: string
  * }>>} [options.leafColumns] - 叶子列
+ * @param {Record<string, number>} [options.pagination] - 分页状态
+ * @param {(page: number) => void} [options.setPageNo] - 切换页码
  * @param {import('vue').Ref<boolean>} options.isVirtualized - 纵向虚滚
  * @param {import('vue').Ref<boolean>} [options.isVirtualScrollX] - 横向虚滚
  * @param {import('vue').Ref<number>} [options.startX] - 横向窗口起点
@@ -60,6 +62,8 @@ export function useScrollLocate({
   filteredData,
   pagedData,
   leafColumns,
+  pagination,
+  setPageNo,
   isVirtualized,
   isVirtualScrollX,
   startX,
@@ -79,16 +83,89 @@ export function useScrollLocate({
 
   // --- 方法 ---
   /**
-   * 解析行为当前页数据中的零基索引
+   * 是否具备本地分页切页能力
+   * @returns {boolean} 可按筛选全量视图切页时为 true
+   */
+  function canLocateAcrossPages() {
+    return Boolean(
+      setPageNo &&
+        pagination &&
+        props.pager &&
+        !props.remote &&
+        !props.infiniteScroll,
+    );
+  }
+
+  /**
+   * 按视图下标切到对应页，返回页内零基索引
+   * @param {number} viewIndex - 筛选全量视图下标
+   * @returns {number} 页内下标；pageSize 无效时原样返回
+   */
+  function switchPageForViewIndex(viewIndex) {
+    const pageSizeField = props.fields?.pageSize ?? 'pageSize';
+
+    const pageNoField = props.fields?.pageNo ?? 'pageNo';
+
+    const pageSize = pagination[pageSizeField];
+
+    if (!pageSize || pageSize <= 0) return viewIndex;
+
+    const pageNo = Math.floor(viewIndex / pageSize) + 1;
+
+    if (pagination[pageNoField] !== pageNo) setPageNo(pageNo);
+
+    return viewIndex % pageSize;
+  }
+
+  /**
+   * 分页时按筛选全量视图定位目标行并切页，返回当前页内零基索引
+   * @param {number|object|string} target - 行索引、行对象或行 id
+   * @returns {number} 当前页零基索引，未找到为 -1
+   */
+  function ensureTargetRowPage(target) {
+    if (!canLocateAcrossPages()) {
+      return resolveScrollRowIndex(
+        target,
+        pagedData?.value ?? filteredData.value,
+        props.rowKey,
+      );
+    }
+
+    const rows = filteredData.value;
+
+    if (!Array.isArray(rows) || rows.length === 0) return -1;
+
+    // 数字：视为筛选全量视图下标，切页后换算为页内下标
+    if (typeof target === 'number' && Number.isFinite(target)) {
+      if (target < 0 || target >= rows.length) return -1;
+
+      return switchPageForViewIndex(target);
+    }
+
+    const viewIndex = resolveScrollRowIndex(target, rows, props.rowKey);
+
+    if (viewIndex < 0) return -1;
+
+    const pageSize = pagination[props.fields?.pageSize ?? 'pageSize'];
+
+    if (!pageSize || pageSize <= 0) {
+      return resolveScrollRowIndex(
+        target,
+        pagedData?.value ?? rows,
+        props.rowKey,
+      );
+    }
+
+    return switchPageForViewIndex(viewIndex);
+  }
+
+  /**
+   * 解析行为当前页数据中的零基索引（必要时先切页）
    * @param {number|object|string} target - 行索引、行对象或行 id
    * @returns {number} 零基索引，未找到为 -1
    */
   function toRowIndex(target) {
-    return resolveScrollRowIndex(
-      target,
-      pagedData?.value ?? filteredData.value,
-      props.rowKey,
-    );
+    return ensureTargetRowPage(target);
   }
 
   /**

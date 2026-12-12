@@ -125,7 +125,9 @@ describe('行索引增量', () => {
     await expect(
       validation.validate(undefined, undefined, false),
     ).rejects.toThrow();
-    expect(Object.keys(validation.validateErrorMap.value)).toEqual(['p-name']);
+    expect(Object.keys(validation.validateErrorMap.value)).toEqual([
+      `p${'\u001f'}name`,
+    ]);
 
     const child = { id: 'c', name: '' };
 
@@ -137,8 +139,8 @@ describe('行索引增量', () => {
       validation.validate(undefined, undefined, false),
     ).rejects.toThrow();
     expect(Object.keys(validation.validateErrorMap.value)).toEqual([
-      'p-name',
-      'c-name',
+      `p${'\u001f'}name`,
+      `c${'\u001f'}name`,
     ]);
     wrapper.unmount();
 
@@ -164,7 +166,9 @@ describe('行索引增量', () => {
     await expect(
       validation.validate(undefined, undefined, false),
     ).rejects.toThrow();
-    expect(Object.keys(validation.validateErrorMap.value)).toEqual(['p-name']);
+    expect(Object.keys(validation.validateErrorMap.value)).toEqual([
+      `p${'\u001f'}name`,
+    ]);
 
     viewRows.value = [row, child];
     validation.clearValidate();
@@ -172,8 +176,8 @@ describe('行索引增量', () => {
       validation.validate(undefined, undefined, false),
     ).rejects.toThrow();
     expect(Object.keys(validation.validateErrorMap.value)).toEqual([
-      'p-name',
-      'c-name',
+      `p${'\u001f'}name`,
+      `c${'\u001f'}name`,
     ]);
     withView.unmount();
   });
