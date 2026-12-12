@@ -124,7 +124,7 @@ export function useRowModel(ctx) {
 
     if (signature === expandedKeysCache.signature) return expandedKeysCache.set;
 
-    const set = new Set(keys);
+    const set = new Set(keys.map((key) => String(key)));
 
     expandedKeysCache = { signature, set };
 
