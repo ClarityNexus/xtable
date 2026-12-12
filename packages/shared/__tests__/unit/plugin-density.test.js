@@ -1,8 +1,10 @@
-import { resolve } from 'node:path';
+import { fileURLToPath, URL as FileURL } from 'node:url';
 import { renderSync } from 'sass';
 import postcss from 'postcss';
 
-const source = resolve('packages/shared/src/styles/var.scss');
+const source = fileURLToPath(
+  new FileURL('../../src/styles/var.scss', import.meta.url),
+);
 
 describe('shared plugin density', () => {
   it('does not emit CSS when importing the density module', () => {

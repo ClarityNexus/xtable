@@ -27,6 +27,9 @@ describe('shared scrollbar', () => {
       expect(thumb.element.style.height).toBe('20px');
       element.scrollTop = 450;
       element.dispatchEvent(new Event('scroll'));
+      await new Promise((resolve) => {
+        requestAnimationFrame(resolve);
+      });
       await nextTick();
       expect(thumb.element.style.top).toBe('36px');
       await thumb.trigger('mousedown', { clientY: 0 });
