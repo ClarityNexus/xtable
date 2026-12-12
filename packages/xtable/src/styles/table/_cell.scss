@@ -122,6 +122,11 @@
     white-space: nowrap;
   }
 
+  &--cell-content#{&}--cell-text {
+    display: block;
+    flex: none;
+  }
+
   // 单元格对齐（header-cell 的 align / titleAlign 通过 flex justify-content 实现）
   &--header-cell-align-center &--cell-content,
   &--header-cell-title-align-center &--cell-content {
