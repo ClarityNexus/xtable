@@ -84,7 +84,7 @@
   z-index: 1;
   display: inline-flex;
   flex-shrink: 0;
-  gap: 4px;
+  gap: 7px;
   align-items: center;
   height: 34px;
   padding: 0 2px 0 0;
@@ -102,8 +102,8 @@
   display: grid;
   flex-shrink: 0;
   place-items: center;
-  width: 22px;
-  height: 22px;
+  width: 24px;
+  height: 24px;
   color: inherit;
   background: none;
 }
@@ -116,7 +116,7 @@
 }
 
 .site-mark-back {
-  opacity: 0.28;
+  opacity: 0.26;
   transition: opacity 0.2s ease;
 }
 
@@ -124,13 +124,19 @@
 .site-brand:focus-visible .site-mark-back,
 .site-foot-logo:hover .site-mark-back,
 .site-foot-logo:focus-visible .site-mark-back {
-  opacity: 0.42;
+  opacity: 0.4;
 }
 
 .site-brand-mark [data-mark-accent],
 .site-foot-logo-mark [data-mark-accent] {
   fill: var(--mark-accent, var(--site-accent));
-  transition: fill 0.2s ease;
+  transition: fill 0.2s ease, opacity 0.2s ease;
+}
+
+/* 右下选中格略淡于表头短条，避免双蓝抢戏 */
+.site-brand-mark [data-mark-cell],
+.site-foot-logo-mark [data-mark-cell] {
+  opacity: 0.82;
 }
 
 .site-brand:hover [data-mark-accent],
@@ -138,6 +144,13 @@
 .site-foot-logo:hover [data-mark-accent],
 .site-foot-logo:focus-visible [data-mark-accent] {
   fill: color-mix(in srgb, var(--mark-accent, var(--site-accent)) 82%, rgb(255 255 255));
+}
+
+.site-brand:hover [data-mark-cell],
+.site-brand:focus-visible [data-mark-cell],
+.site-foot-logo:hover [data-mark-cell],
+.site-foot-logo:focus-visible [data-mark-cell] {
+  opacity: 0.92;
 }
 
 .site-brand-name {
@@ -1279,7 +1292,7 @@
   --mark-accent: rgb(107 150 255);
 
   display: inline-flex;
-  gap: 4px;
+  gap: 7px;
   align-items: center;
   width: fit-content;
   height: 20px;
