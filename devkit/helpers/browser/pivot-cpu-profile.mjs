@@ -4,7 +4,7 @@ import { basename, dirname, relative, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const assets = fileURLToPath(
-  new URL('../../../playground/dist/performance/assets/', import.meta.url),
+  new URL('../../../site/dist/performance/assets/', import.meta.url),
 );
 const root = fileURLToPath(new URL('../../../', import.meta.url));
 

@@ -1,6 +1,6 @@
 # 单据行工作台
 
-入口：Playground「查看示例 → 制造业场景 → 单据行工作台」。业务辅助实现位于 `packages/manufacturing-scenes/src/doc-line.js`，页面位于 `playground/src/scenes/doc-line.vue`，通过 `createScene('doc-line')` 创建独立配置，仅使用四条合成采购行，不连接客户系统。
+入口：Site「查看示例 → 制造业场景 → 单据行工作台」。业务辅助实现位于 `packages/manufacturing-scenes/src/doc-line.js`，页面位于 `site/src/scenes/doc-line.vue`，通过 `createScene('doc-line')` 创建独立配置，仅使用四条合成采购行，不连接客户系统。
 
 ## 字段与权限
 

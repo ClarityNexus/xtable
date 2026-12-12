@@ -4,16 +4,16 @@ import { describe, expect, it } from 'vitest';
 
 const require = createRequire(import.meta.url);
 const resolver = require('eslint-import-resolver-custom-alias');
-const file = resolve('playground/src/docs/index.js');
+const file = resolve('site/src/docs/index.js');
 const config = require('../../../.eslintrc.js').overrides.find((item) =>
-  item.files.includes('playground/**/*'),
+  item.files.includes('site/**/*'),
 ).settings['import/resolver']['eslint-import-resolver-custom-alias'];
 
 describe('documentation import aliases', () => {
   it('resolves raw imports to existing source files', () => {
     const result = resolver.resolve('./overview.md?raw', file, config);
     expect(result.found).toBe(true);
-    expect(result.path).toBe(resolve('playground/src/docs/overview.md'));
+    expect(result.path).toBe(resolve('site/src/docs/overview.md'));
   });
 
   it('rejects missing raw imports instead of suppressing resolution errors', () => {

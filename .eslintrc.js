@@ -106,27 +106,27 @@ module.exports = {
       },
     },
     {
-      files: ['playground/**/*'],
+      files: ['site/**/*'],
       rules: {
         'max-lines': 'off',
       },
       settings: {
         'import/resolver': {
           'eslint-import-resolver-custom-alias': {
-            packages: ['playground'],
+            packages: ['site'],
             extensions: ['.js', '.jsx'],
             alias: {
               '@': './src',
               'antdv-next/locale/zh_CN': require('path').resolve(
                 __dirname,
-                'playground/node_modules/antdv-next/dist/locale/zh_CN.js',
+                'site/node_modules/antdv-next/dist/locale/zh_CN.js',
               ),
               ...Object.fromEntries([
                 [
                   './overview.md?raw',
                   require('path').resolve(
                     __dirname,
-                    'playground/src/docs/overview.md',
+                    'site/src/docs/overview.md',
                   ),
                 ],
                 ...[...packageNames, 'manufacturing-scenes'].map((name) => [

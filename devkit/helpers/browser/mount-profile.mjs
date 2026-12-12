@@ -2,7 +2,7 @@ import { readFile } from 'node:fs/promises';
 import { SourceMapConsumer } from 'source-map-js';
 
 const output = new URL(
-  '../../../playground/dist/performance/',
+  '../../../site/dist/performance/',
   import.meta.url,
 );
 

@@ -1,4 +1,4 @@
-name: Deploy Playground to GitHub Pages
+name: Deploy Site to GitHub Pages
 
 on:
   push:
@@ -13,7 +13,7 @@ concurrency:
 
 jobs:
   build:
-    if: github.ref == 'refs/heads/main' && vars.PLAYGROUND_PAGES_ENABLED == 'true'
+    if: github.ref == 'refs/heads/main' && vars.SITE_PAGES_ENABLED == 'true'
     runs-on: ubuntu-latest
     timeout-minutes: 20
     permissions:
@@ -25,7 +25,7 @@ jobs:
           persist-credentials: false
       - name: Check out workspace packages
         env:
-          GH_TOKEN: ${{ secrets.PLAYGROUND_WORKSPACE_READ_TOKEN }}
+          GH_TOKEN: ${{ secrets.SITE_WORKSPACE_READ_TOKEN }}
         run: |
           for package in plugin-export plugin-find plugin-format plugin-master-detail plugin-pivot plugin-range plugin-sparkline manufacturing-scenes; do
             repo="ClarityNexus/$package"
@@ -45,13 +45,13 @@ jobs:
         id: pages
       - name: Install workspace dependencies
         run: pnpm install --no-frozen-lockfile
-      - name: Build Playground
-        run: pnpm --filter @clarity/playground build --base="${PAGES_BASE_PATH%/}/"
+      - name: Build Site
+        run: pnpm --filter @clarity/site build --base="${PAGES_BASE_PATH%/}/"
         env:
           PAGES_BASE_PATH: ${{ steps.pages.outputs.base_path }}
       - uses: actions/upload-pages-artifact@v3
         with:
-          path: playground/dist
+          path: site/dist
 
   deploy:
     needs: build

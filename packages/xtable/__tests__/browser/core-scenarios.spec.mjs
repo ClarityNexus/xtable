@@ -1,5 +1,5 @@
 import { test, expect } from '@playwright/test';
-import { choose } from '../../../../playground/__tests__/browser/memory-helpers.mjs';
+import { choose } from '../../../../site/__tests__/browser/memory-helpers.mjs';
 
 /**
  * 打开指定示例并等待表格可见
@@ -12,7 +12,7 @@ async function openDemo(page, name) {
   await page.getByRole('button', { name: '查看示例', exact: true }).click();
   await page.getByRole('tab', { name, exact: true }).click();
   await expect(
-    page.locator('.playground-table-wrapper .clarity-xtable'),
+    page.locator('.site-table-wrapper .clarity-xtable'),
   ).toBeVisible();
 }
 
@@ -26,7 +26,7 @@ async function waitRowDragReady(page) {
     .poll(() =>
       page.evaluate(() => {
         const tbody = document.querySelector(
-          '.playground-table-wrapper .clarity-xtable tbody',
+          '.site-table-wrapper .clarity-xtable tbody',
         );
 
         return Boolean(
@@ -43,7 +43,7 @@ async function waitRowDragReady(page) {
  * @returns {import('@playwright/test').Locator} 表格定位器
  */
 function table(page) {
-  return page.locator('.playground-table-wrapper .clarity-xtable');
+  return page.locator('.site-table-wrapper .clarity-xtable');
 }
 
 /**
@@ -211,13 +211,13 @@ test('checkbox, radio, keyboard selection and expanded row details are usable', 
   await firstRow.getByRole('checkbox').locator('..').click();
   const reservedKey = await firstRow.getAttribute('data-v-row-key');
   await page
-    .locator('.playground-table-wrapper')
+    .locator('.site-table-wrapper')
     .getByRole('button', { name: '下一页', exact: true })
     .click();
   await expect(cells(page, 'name').first()).toContainText('产品11');
   await firstRow.getByRole('checkbox').locator('..').click();
   await page
-    .locator('.playground-table-wrapper')
+    .locator('.site-table-wrapper')
     .getByRole('button', { name: '第一页', exact: true })
     .click();
   await expect(
@@ -664,20 +664,20 @@ test('appearance, empty/loading and chrome slots render actual changed content',
   await expect(table(page).getByRole('columnheader')).toHaveCount(0);
   await page.getByRole('tab', { name: '插槽', exact: true }).click();
   await switchOn(page, 'header 插槽 (表格上方)');
-  await expect(page.locator('.playground-slot-header')).toBeVisible();
+  await expect(page.locator('.site-slot-header')).toBeVisible();
   await switchOn(page, 'append 插槽 (表体下方)');
-  await expect(page.locator('.playground-slot-append')).toBeVisible();
+  await expect(page.locator('.site-slot-append')).toBeVisible();
   await switchOn(page, 'footer 插槽 (表格最下方)');
-  await expect(page.locator('.playground-slot-footer')).toBeVisible();
+  await expect(page.locator('.site-slot-footer')).toBeVisible();
   await switchOn(page, 'empty 插槽 (自定义空状态)');
-  await expect(page.locator('.playground-custom-empty')).toBeVisible();
+  await expect(page.locator('.site-custom-empty')).toBeVisible();
   await expect(cells(page, 'name')).toHaveCount(0);
   await switchOn(page, 'empty 插槽 (自定义空状态)', false);
   await switchOn(page, 'loading 插槽 (自定义加载)');
   await page.getByRole('tab', { name: '基础', exact: true }).click();
   await switchOn(page, '加载状态');
-  await expect(page.locator('.playground-custom-loading')).toBeVisible();
+  await expect(page.locator('.site-custom-loading')).toBeVisible();
   await switchOn(page, '加载状态', false);
-  await expect(page.locator('.playground-custom-loading')).toHaveCount(0);
+  await expect(page.locator('.site-custom-loading')).toHaveCount(0);
   await expect(cells(page, 'name').first()).toBeVisible();
 });

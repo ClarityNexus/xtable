@@ -113,7 +113,7 @@ execFileSync('node', ['smoke.mjs'], { cwd: consumer, stdio: 'inherit' });
 writeFileSync(
   resolve(consumer, 'scene-pack.ts'),
   readFileSync(
-    resolve(root, 'playground/__tests__/types/scene-pack.ts'),
+    resolve(root, 'site/__tests__/types/scene-pack.ts'),
     'utf8',
   ),
 );

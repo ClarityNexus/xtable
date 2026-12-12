@@ -32,8 +32,8 @@ export default defineConfig({
     outDir: fileURLToPath(
       new URL(
         eagerSelection
-          ? '../../playground/dist/performance-eager'
-          : '../../playground/dist/performance',
+          ? '../../site/dist/performance-eager'
+          : '../../site/dist/performance',
         import.meta.url,
       ),
     ),

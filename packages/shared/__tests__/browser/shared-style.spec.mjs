@@ -151,7 +151,7 @@ test('real shared typography and context menu inherit CSS variables and stay on 
 }) => {
   await page.goto('/');
   await page.getByRole('button', { name: '查看示例', exact: true }).click();
-  const table = page.locator('.playground-table-wrapper .clarity-xtable');
+  const table = page.locator('.site-table-wrapper .clarity-xtable');
   const cell = table.locator('td[data-v-col-key="name"]').first();
   const typography = table
     .locator('th[data-v-col-key="name"] .clarity-typography')

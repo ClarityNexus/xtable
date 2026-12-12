@@ -63,7 +63,7 @@ export const packageAliasSets = {
   ],
   'plugin-range': ['shared', 'xtable', 'plugin-range'],
   'plugin-sparkline': ['shared', 'plugin-sparkline'],
-  playground: Object.keys(testPackages),
+  site: Object.keys(testPackages),
 };
 
 /**
@@ -101,7 +101,7 @@ function createConfig(packages, include) {
 
 /**
  * 按包裁剪别名并统一 unit include 的 Vitest 配置
- * @param {keyof typeof packageAliasSets} name - 包目录名或 playground
+ * @param {keyof typeof packageAliasSets} name - 包目录名或 site
  * @returns {import('vitest/config').UserConfig} 供该包 vitest.config 直接导出的配置
  */
 export function createVitestConfig(name) {
@@ -128,6 +128,6 @@ export default createConfig(testPackages, [
     new URL('../../packages/*/__tests__/unit/**/*.test.js', import.meta.url),
   ),
   fileURLToPath(
-    new URL('../../playground/__tests__/unit/**/*.test.js', import.meta.url),
+    new URL('../../site/__tests__/unit/**/*.test.js', import.meta.url),
   ),
 ]);

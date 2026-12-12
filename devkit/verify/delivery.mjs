@@ -8,7 +8,7 @@ const steps = [
   ['pnpm', ['build']],
   ['pnpm', ['test']],
   ['node', ['devkit/verify/package.mjs']],
-  ['pnpm', ['--filter', '@clarity/playground', 'build']],
+  ['pnpm', ['--filter', '@clarity/site', 'build']],
   ['pnpm', ['verify:browser']],
   ['node', ['devkit/verify/delivery-audit.mjs']],
   ['pnpm', ['verify:release-approval']],
