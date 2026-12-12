@@ -2,23 +2,36 @@ import { getRowId } from './row';
 import { traverseTreeData } from './tree';
 
 /**
- * 构建平铺行定位和选择索引，树专用映射在实际读取时才生成
- * @param {Array<object>} data - 平铺数据
- * @param {string|Function} rowKey - 行标识
- * @returns {object} 与树索引一致的索引结构
+ * 解析平铺行标识（空值 / 分组回退 getRowId）
+ * @param {object} row - 行
+ * @param {string|Function} rowKey - 行键
+ * @param {boolean} simpleKey - 是否为无点号的普通字符串键
+ * @returns {string} 行标识
  */
-export function resolveFlatIndex(data, rowKey) {
-  const byKey = new Map();
+function resolveFlatRowId(row, rowKey, simpleKey) {
+  if (simpleKey) {
+    const rid = row[rowKey];
 
-  const pos = new Map();
+    if (rid !== undefined && rid !== null && rid !== '') return String(rid);
+  }
 
-  const flatRows = data.slice();
+  return getRowId(row, rowKey);
+}
 
-  const ids = new Array(data.length);
+/**
+ * 由已收集的平铺行与标识构建懒物化索引
+ * @param {Array<object>} flatRows - 平铺行
+ * @param {Array<string>} ids - 与 flatRows 对齐的行标识快照
+ * @returns {object} 与树索引字段对齐的平铺索引
+ */
+function createFlatIndex(flatRows, ids) {
+  let byKey;
+
+  let pos;
+
+  let mapsReady = false;
 
   let selectableRootSet;
-
-  let selectableCount = 0;
 
   let rootOf;
 
@@ -26,23 +39,37 @@ export function resolveFlatIndex(data, rowKey) {
 
   let indexInParent;
 
-  for (let i = 0; i < data.length; i += 1) {
-    const row = data[i];
+  /**
+   * 物化 byKey / pos；增量写入路径首次触达时也会走到这里
+   */
+  function ensureMaps() {
+    if (mapsReady) return;
 
-    const id = getRowId(row, rowKey);
+    mapsReady = true;
+    byKey = new Map();
+    pos = new Map();
 
-    ids[i] = id;
-    byKey.set(id, row);
-    pos.set(id, i);
+    for (let i = 0; i < ids.length; i += 1) {
+      const id = ids[i];
 
-    selectableCount += 1;
+      byKey.set(id, flatRows[i]);
+      pos.set(id, i);
+    }
   }
 
   return {
-    byKey,
-    pos,
+    get byKey() {
+      ensureMaps();
+
+      return byKey;
+    },
+    get pos() {
+      ensureMaps();
+
+      return pos;
+    },
     flatRows,
-    selectableCount,
+    selectableCount: flatRows.length,
     hasTree: false,
     parentOf: new Map(),
     childrenByParent: new Map(),
@@ -50,7 +77,7 @@ export function resolveFlatIndex(data, rowKey) {
       if (!selectableRootSet) {
         selectableRootSet = new Set();
 
-        for (const id of ids) selectableRootSet.add(id);
+        for (let i = 0; i < ids.length; i += 1) selectableRootSet.add(ids[i]);
       }
 
       return selectableRootSet;
@@ -59,7 +86,11 @@ export function resolveFlatIndex(data, rowKey) {
       if (!rootOf) {
         rootOf = new Map();
 
-        for (const id of ids) rootOf.set(id, id);
+        for (let i = 0; i < ids.length; i += 1) {
+          const id = ids[i];
+
+          rootOf.set(id, id);
+        }
       }
 
       return rootOf;
@@ -68,7 +99,9 @@ export function resolveFlatIndex(data, rowKey) {
       if (!indexInParent) {
         indexInParent = new Map();
 
-        for (const id of ids) {
+        for (let i = 0; i < ids.length; i += 1) {
+          const id = ids[i];
+
           if (!indexInParent.has(id)) indexInParent.set(id, indexInParent.size);
         }
       }
@@ -99,6 +132,46 @@ export function resolveFlatIndex(data, rowKey) {
 }
 
 /**
+ * 构建平铺行定位和选择索引；byKey/pos 等映射首次读取时再物化
+ * @param {Array<object>} data - 平铺数据
+ * @param {string|Function} rowKey - 行标识
+ * @param {string} [childrenKey] - 若提供，构建中发现非空子节点则返回 null，由调用方走树路径
+ * @returns {object|null} 与树索引一致的索引结构；发现树形子节点时返回 null
+ */
+export function resolveFlatIndex(data, rowKey, childrenKey) {
+  const size = data.length;
+
+  // flatRows 会被原地追加；发现树结构时提前返回
+  const flatRows = new Array(size);
+
+  // 行键在构建时快照，避免首次读 selectableRootSet 时读到后续被改写的字段
+  const ids = new Array(size);
+
+  const sniffTree = childrenKey != null && childrenKey !== '';
+
+  const simpleKey =
+    typeof rowKey === 'string' &&
+    rowKey !== '' &&
+    rowKey !== '$v_id' &&
+    rowKey.indexOf('.') === -1;
+
+  for (let i = 0; i < size; i += 1) {
+    const row = data[i];
+
+    if (sniffTree) {
+      const children = row[childrenKey];
+
+      if (Array.isArray(children) && children.length > 0) return null;
+    }
+
+    flatRows[i] = row;
+    ids[i] = resolveFlatRowId(row, rowKey, simpleKey);
+  }
+
+  return createFlatIndex(flatRows, ids);
+}
+
+/**
  * 遍历树数据，建立行定位、父子关系、根节点范围及可选行索引
  * @param {Array<object>} data - 根行数据
  * @param {string} childrenKey - 子节点字段名
@@ -121,19 +194,16 @@ export function resolveFlatIndex(data, rowKey) {
  *   hasTree: boolean
  * }} 行关系、平铺数据及选择统计索引
  */
-export function resolveRowIndex(data, childrenKey, rowKey, canSelect) {
+/**
+ * 遍历树数据构建完整行索引（含父子关系与可选统计）
+ * @param {Array<object>} data - 根行数据
+ * @param {string} childrenKey - 子节点字段名
+ * @param {string|((row: object) => string|number)} rowKey - 行标识字段或取值函数
+ * @param {((row: object, index: number) => boolean)|null} canSelect - 行可选性判断函数
+ * @returns {object} 行关系、平铺数据及选择统计索引
+ */
+function resolveTreeIndex(data, childrenKey, rowKey, canSelect) {
   // 业务回调可能修改子行，保留原遍历中的调用与读取顺序。
-  if (
-    !canSelect &&
-    typeof rowKey !== 'function' &&
-    !data.some((row) => {
-      const children = row[childrenKey];
-
-      return Array.isArray(children) && children.length > 0;
-    })
-  )
-    return resolveFlatIndex(data, rowKey);
-
   const byKey = new Map();
 
   const parentOf = new Map();
@@ -240,4 +310,37 @@ export function resolveRowIndex(data, childrenKey, rowKey, canSelect) {
     selectableCount,
     hasTree,
   };
+}
+
+/**
+ * 遍历树数据，建立行定位、父子关系、根节点范围及可选行索引
+ * @param {Array<object>} data - 根行数据
+ * @param {string} childrenKey - 子节点字段名
+ * @param {string|((row: object) => string|number)} rowKey - 行标识字段或取值函数
+ * @param {((row: object, index: number) => boolean)|null} canSelect - 行可选性判断函数
+ * @returns {{
+ *   byKey: Map<string, object>,
+ *   parentOf: Map<string, object>,
+ *   childrenByParent: Map<string, Array<string>>,
+ *   rootOf: Map<string, string>,
+ *   rootSpans: Map<string, {
+ *     start: number,
+ *     end: number
+ *   }>,
+ *   flatRows: Array<object>,
+ *   pos: Map<string, number>,
+ *   indexInParent: Map<string, number>,
+ *   selectableRootSet: Set<string>,
+ *   selectableCount: number,
+ *   hasTree: boolean
+ * }} 行关系、平铺数据及选择统计索引
+ */
+export function resolveRowIndex(data, childrenKey, rowKey, canSelect) {
+  if (!canSelect && typeof rowKey !== 'function') {
+    const flat = resolveFlatIndex(data, rowKey, childrenKey);
+
+    if (flat) return flat;
+  }
+
+  return resolveTreeIndex(data, childrenKey, rowKey, canSelect);
 }

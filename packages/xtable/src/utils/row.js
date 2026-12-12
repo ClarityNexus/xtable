@@ -66,10 +66,15 @@ export function getRowId(row, rowKey) {
     return ensureRowInternalId(row);
   }
 
-  const rid =
-    typeof rowKey === 'function'
-      ? rowKey(row)
-      : getNestedValue(row, `${rowKey}`);
+  let rid;
+
+  if (typeof rowKey === 'function') {
+    rid = rowKey(row);
+  } else if (typeof rowKey === 'string' && !rowKey.includes('.')) {
+    rid = row[rowKey];
+  } else {
+    rid = getNestedValue(row, `${rowKey}`);
+  }
 
   if (rid !== undefined && rid !== null && rid !== '') return String(rid);
 

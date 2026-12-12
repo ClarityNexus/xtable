@@ -3,6 +3,102 @@ import { mount } from '@vue/test-utils';
 import { getRowInternalId, createGroupRow } from '@clarity/shared';
 import { useRowIndex } from '../../src/hooks/use-row-index';
 import { useValidate } from '../../src/hooks/use-validate';
+import {
+  resolveFlatIndex,
+  resolveRowIndex,
+} from '../../src/utils/row-index';
+
+describe('resolveFlatIndex / resolveRowIndex 平铺短路', () => {
+  it('单次遍历建平铺索引，空 children 不落入树路径', () => {
+    const data = [
+      { id: 'a', children: [] },
+      { id: 'b' },
+    ];
+    const flat = resolveFlatIndex(data, 'id', 'children');
+
+    expect(flat).not.toBeNull();
+    expect(flat.hasTree).toBe(false);
+    expect(flat.byKey.size).toBe(2);
+    const viaRowIndex = resolveRowIndex(data, 'children', 'id', null);
+
+    expect(viaRowIndex.hasTree).toBe(false);
+    expect([...viaRowIndex.byKey.keys()]).toEqual(['a', 'b']);
+  });
+
+  it('构建中发现非空子节点则返回 null，由 resolveRowIndex 走树路径', () => {
+    const data = [
+      { id: 'a' },
+      { id: 'b', children: [{ id: 'b1' }] },
+    ];
+
+    expect(resolveFlatIndex(data, 'id', 'children')).toBeNull();
+    const tree = resolveRowIndex(data, 'children', 'id', null);
+
+    expect(tree.hasTree).toBe(true);
+    expect(tree.flatRows.map((row) => row.id)).toEqual(['a', 'b', 'b1']);
+  });
+
+  it('简单 rowKey 快路径：空 id 回退内部标识，分组行仍用 groupKey', () => {
+    const blank = { id: '' };
+    const group = createGroupRow({
+      key: 'g1',
+      field: 'type',
+      value: 'x',
+      count: 0,
+      level: 0,
+      children: [],
+    });
+    const flat = resolveFlatIndex([blank, group], 'id', 'children');
+
+    expect(flat).not.toBeNull();
+    expect(flat.byKey.get('g1')).toBe(group);
+    expect(flat.pos.get('g1')).toBe(1);
+    const blankId = [...flat.byKey.keys()].find((key) => key !== 'g1');
+
+    expect(blankId).toBeTruthy();
+    expect(flat.byKey.get(blankId)).toBe(blank);
+  });
+
+  it('flatRows 为可写快照，源数组 push 不影响已建索引长度', () => {
+    const data = [{ id: 'a' }];
+    const flat = resolveFlatIndex(data, 'id', 'children');
+
+    data.push({ id: 'b' });
+    expect(flat.flatRows).toHaveLength(1);
+    flat.flatRows.push({ id: 'c' });
+    expect(data).toHaveLength(2);
+  });
+
+  it('行键构建时快照；byKey/pos 首次读取才建 Map', () => {
+    let reads = 0;
+    const data = Array.from({ length: 8 }, (_, index) => ({
+      get id() {
+        reads += 1;
+
+        return String(index);
+      },
+    }));
+    const flat = resolveFlatIndex(data, 'id', 'children');
+
+    expect(flat.hasTree).toBe(false);
+    expect(flat.selectableCount).toBe(8);
+    expect(reads).toBe(8);
+    expect([...flat.selectableRootSet]).toEqual([
+      '0',
+      '1',
+      '2',
+      '3',
+      '4',
+      '5',
+      '6',
+      '7',
+    ]);
+    expect(reads).toBe(8);
+    expect(flat.byKey.get('3')).toBe(data[3]);
+    expect(flat.pos.get('3')).toBe(3);
+    expect(reads).toBe(8);
+  });
+});
 
 describe('行索引增量', () => {
   it('空数据的延迟映射保持稳定，重建后生成新的映射', () => {
