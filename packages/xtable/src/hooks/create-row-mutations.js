@@ -1,6 +1,6 @@
 import { mergeWith } from 'lodash-es';
 import { setRowTreeIndex } from '@clarity/shared';
-import { isSameRowByKey } from '../utils/row';
+import { getRowId, isSameRowByKey } from '../utils/row';
 import { traverseTreeData } from '../utils/tree';
 
 /**
@@ -86,7 +86,7 @@ export function createRowMutations({
   }
 
   /**
-   * 在目标行之前插入初始化后的行
+   * 在目标行之前插入初始化后的行（先拷贝再赋值，保留 watch 增量索引所需 prev）
    * @param {object|number} row - 目标行，0 表示头部，-1 表示尾部
    * @param {...object|boolean} items - 新增行，末尾布尔值表示是否跳过快照
    */
@@ -98,19 +98,20 @@ export function createRowMutations({
 
     if (!skipSnapshot) insertComparisonSource(rows);
 
+    const next = dataSource.data.slice();
+
     if (row === 0) {
-      dataSource.data.unshift(...rows);
+      next.unshift(...rows);
     } else if (row === -1) {
-      dataSource.data.push(...rows);
+      next.push(...rows);
     } else {
-      operateOnMatchedRow(dataSource.data, row, (parentArr, i) => {
+      operateOnMatchedRow(next, row, (parentArr, i) => {
         parentArr.splice(i, 0, ...rows);
       });
     }
 
+    dataSource.data = next;
     refreshTreeIndexes();
-
-    touchData?.();
   }
 
   /**
@@ -123,18 +124,19 @@ export function createRowMutations({
 
     insertComparisonSource(rows);
 
+    const next = dataSource.data.slice();
+
     let placed = false;
 
-    operateOnMatchedRow(dataSource.data, row, (parentArr, index) => {
+    operateOnMatchedRow(next, row, (parentArr, index) => {
       parentArr.splice(index + 1, 0, ...rows);
       placed = true;
     });
 
-    if (!placed) dataSource.data.push(...rows);
+    if (!placed) next.push(...rows);
 
+    dataSource.data = next;
     refreshTreeIndexes();
-
-    touchData?.();
   }
 
   /**
@@ -147,20 +149,56 @@ export function createRowMutations({
     if (row) {
       const rows = Array.isArray(row) ? row : [row];
 
-      for (let rowIdx = 0; rowIdx < rows.length; rowIdx += 1) {
-        operateOnMatchedRow(dataSource.data, rows[rowIdx], (parentArr, i) => {
-          traverseTreeData([parentArr[i]], childrenKey.value, (entry) => {
-            removed.push(entry);
-          });
-          parentArr.splice(i, 1);
-        });
-      }
+      const { rowKey } = props;
+
+      const removeIds = new Set(
+        rows.map((entry) => getRowId(entry, rowKey)).filter(Boolean),
+      );
+
+      if (removeIds.size === 0) return;
+
+      const cKey = childrenKey.value;
+
+      const next = dataSource.data.slice();
+
+      /**
+       * 自顶向下剔除匹配行，并收集被删子树
+       * @param {Array<object>} list - 当前层级
+       * @returns {Array<object>} 过滤后的同级列表
+       */
+      const purge = (list) => {
+        const kept = [];
+
+        for (let i = 0; i < list.length; i += 1) {
+          const node = list[i];
+
+          if (removeIds.has(getRowId(node, rowKey))) {
+            traverseTreeData([node], cKey, (entry) => {
+              removed.push(entry);
+            });
+          } else {
+            const children = node?.[cKey];
+
+            if (Array.isArray(children) && children.length) {
+              const nextChildren = purge(children);
+
+              if (nextChildren !== children) node[cKey] = nextChildren;
+            }
+
+            kept.push(node);
+          }
+        }
+
+        return kept.length === list.length ? list : kept;
+      };
+
+      // 先通知清理选择/展开，再换引用，避免数据 watch 静默剪枝后 toggle 不再 emit
+      const purged = purge(next);
 
       if (removed.length) onRemoveRows?.(removed);
 
+      dataSource.data = purged;
       refreshTreeIndexes();
-
-      touchData?.();
     } else {
       traverseTreeData(dataSource.data, childrenKey.value, (entry) => {
         removed.push(entry);

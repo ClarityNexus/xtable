@@ -48,7 +48,9 @@ export function useTreeExpand({
 }) {
   // --- 状态 ---
   const uncontrolledExpandedRowKeys = shallowRef(
-    props.defaultExpandedRowKeys ? [...props.defaultExpandedRowKeys] : [],
+    props.defaultExpandedRowKeys
+      ? props.defaultExpandedRowKeys.map((key) => String(key))
+      : [],
   );
 
   const loadingRowKeys = shallowRef(new Set());
@@ -61,9 +63,11 @@ export function useTreeExpand({
   );
 
   const expandRows = computed(() => {
-    if (props.expandRowKeys) return props.expandRowKeys;
+    const keys = props.expandRowKeys
+      ? props.expandRowKeys
+      : uncontrolledExpandedRowKeys.value;
 
-    return uncontrolledExpandedRowKeys.value;
+    return keys.map((key) => String(key));
   });
 
   // --- 方法 ---
@@ -81,11 +85,13 @@ export function useTreeExpand({
    * @param {Array<string|number>} keys - 新的展开行标识集合
    */
   function doUpdateExpandedRowKeys(keys) {
+    const normalized = keys.map((key) => String(key));
+
     if (!props.expandRowKeys) {
-      uncontrolledExpandedRowKeys.value = keys;
+      uncontrolledExpandedRowKeys.value = normalized;
     }
 
-    emit('update:expandedRowKeys', keys);
+    emit('update:expandedRowKeys', normalized);
   }
 
   /**
@@ -282,7 +288,7 @@ export function useTreeExpand({
 
       doUpdateExpandedRowKeys([...keys, id]);
     } else {
-      doUpdateExpandedRowKeys(keys.filter((k) => k !== id));
+      doUpdateExpandedRowKeys(keys.filter((k) => String(k) !== id));
     }
 
     emitExpandChange(id, row);
@@ -339,6 +345,17 @@ export function useTreeExpand({
       if (prev) doUpdateExpandedRowKeys([]);
     },
     { immediate: true },
+  );
+
+  watch(
+    () => dataSource.data,
+    () => {
+      if (!props.defaultExpandAll || props.expandRowKeys) return;
+
+      doUpdateExpandedRowKeys(
+        collectTreeKeys(dataSource.data, props.rowKey, childrenKey.value),
+      );
+    },
   );
 
   return {

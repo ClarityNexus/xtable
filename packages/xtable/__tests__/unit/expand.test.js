@@ -115,4 +115,26 @@ describe('展开行行为', () => {
       wrapper.unmount();
     }
   });
+
+  it('数字 expandRowKeys 与字符串行 id 对齐后可展开', async () => {
+    const wrapper = mountTable({
+      plugins: [],
+      data: [
+        { id: 1, name: 'A' },
+        { id: 2, name: 'B' },
+      ],
+      rowKey: 'id',
+      columns: [
+        { type: 'expand', render: ({ row }) => row.name },
+        { prop: 'name' },
+      ],
+      expandRowKeys: [1],
+    });
+    try {
+      await flush();
+      expect(wrapper.find('.clarity-xtable--row-expand').text()).toBe('A');
+    } finally {
+      wrapper.unmount();
+    }
+  });
 });
