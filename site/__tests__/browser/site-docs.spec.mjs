@@ -3,12 +3,12 @@ import { test, expect } from '@playwright/test';
 test('UI library guides expand by keyboard without adding a Mdesign3 demo', async ({
   page,
 }) => {
-  await page.goto('/#/docs/overview');
+  await page.goto('/docs/overview');
   await page
     .locator('.docs-article')
     .getByRole('link', { name: '接入说明' })
     .click();
-  await expect(page).toHaveURL(/#\/docs\/shared#(?:组件库接入|%)/);
+  await expect(page).toHaveURL(/\/docs\/shared#(?:组件库接入|%)/);
 
   const guides = page.locator('.docs-integration');
   await expect(guides.locator('summary')).toHaveText([
@@ -30,13 +30,13 @@ test('UI library guides expand by keyboard without adding a Mdesign3 demo', asyn
   await expect(mdesign.getByRole('link')).toHaveCount(0);
   await element.locator('summary').press('Space');
   await element.getByRole('link', { name: '查看基础示例' }).click();
-  await expect(page).toHaveURL(/#\/examples\/data$/);
+  await expect(page).toHaveURL(/\/examples\/data$/);
 });
 
 test('documentation code panel keeps dark chrome geometry', async ({
   page,
 }) => {
-  await page.goto('/#/docs/table');
+  await page.goto('/docs/table');
   const docs = page.locator('.docs-code').filter({
     has: page.locator('code').filter({ hasText: 'tableRef' }),
   });
@@ -52,7 +52,7 @@ test('homepage start panel keeps dark code chrome and step switching', async ({
   page,
 }) => {
   await page.goto('/');
-  await expect(page.locator('#site-guide-title')).toHaveText('开始使用');
+  await expect(page.locator('#site-guide-title')).toHaveText('装进你的页面');
   const screen = page.locator('.site-start-screen');
   await expect(screen).toBeAttached();
   await expect(screen).toHaveClass(/site-code-block/);
@@ -79,7 +79,7 @@ test('directory selection and hover preserve their markers without shifting text
   await page.route('https://fonts.googleapis.com/**', (route) =>
     route.fulfill({ contentType: 'text/css', body: '' }),
   );
-  await page.goto('/#/docs/table#功能');
+  await page.goto('/docs/table#功能');
   const selectedPage = page.locator('.docs-group a[aria-current="page"]');
   await expect(selectedPage).toHaveCSS(
     'background-color',
@@ -109,7 +109,7 @@ test('directory selection and hover preserve their markers without shifting text
     });
     expect(marker).toEqual({ width: '2px', left: '0px', opacity: '1' });
   }
-  const hoverLink = page.locator('.docs-group a[href="#/docs/shared"]');
+  const hoverLink = page.locator('.docs-group a[href="/docs/shared"]');
   await hoverLink.scrollIntoViewIfNeeded();
   const geometry = (element) => ({
     left: element.offsetLeft,
@@ -141,7 +141,7 @@ test('directory selection and hover preserve their markers without shifting text
 test('documentation tables keep readable columns and scroll within the article', async ({
   page,
 }, testInfo) => {
-  await page.goto('/#/docs/table');
+  await page.goto('/docs/table');
   const table = page.locator('.docs-table').filter({
     has: page.getByRole('cell', {
       name: 'paginationBehaviorOnFilter',
@@ -210,30 +210,30 @@ test('documentation tables keep readable columns and scroll within the article',
 test('documentation keyboard navigation and empty chapters remain usable', async ({
   page,
 }) => {
-  await page.goto('/#/docs/overview');
+  await page.goto('/docs/overview');
   const search = page.getByRole('searchbox', { name: '搜索文档' });
   await search.fill('无匹配文档xyz');
   await search.press('Enter');
-  await expect(page).toHaveURL(/#\/docs\/overview$/);
+  await expect(page).toHaveURL(/\/docs\/overview$/);
   await search.press('Escape');
   await expect(search).toHaveValue('');
   await search.fill('核心表格与 API');
   await expect(page.locator('.docs-sidebar nav a').first()).toHaveAttribute(
     'href',
-    '#/docs/table',
+    '/docs/table',
   );
   await search.press('Enter');
-  await expect(page).toHaveURL(/#\/docs\/table$/);
+  await expect(page).toHaveURL(/\/docs\/table$/);
   await page.emulateMedia({ reducedMotion: 'reduce' });
   await expect(page.locator('.docs-context button')).toHaveCSS(
     'transition-duration',
     '0s',
   );
-  await page.goto('/#/docs/manufacturing');
+  await page.goto('/docs/manufacturing');
   await expect(page.locator('.docs-article h1')).toBeVisible();
   await expect(page.locator('.docs-toc')).toHaveCount(0);
   await expect(page.locator('.docs-layout')).toHaveClass(/without-toc/);
-  await page.goto('/#/docs/table');
+  await page.goto('/docs/table');
   await expect(page.locator('.docs-code pre').first()).toHaveAttribute(
     'tabindex',
     '0',
@@ -264,7 +264,7 @@ test('home, documentation and examples share header and content widths', async (
   );
   const headers = [];
   for (const route of ['', 'docs/overview', 'examples/data']) {
-    await page.goto(`/#/${route}`);
+    await page.goto(route ? `/${route}` : '/');
     await expect(
       page.getByRole('navigation', { name: '网站导航' }),
     ).toBeVisible();
@@ -305,7 +305,7 @@ test('home, documentation and examples share header and content widths', async (
         ? '.docs-layout'
         : route.startsWith('examples')
           ? '.site-demo'
-          : '.site-hero',
+          : '.site-hero-inner',
     );
     await expect(content).toBeVisible();
     const geometry = await content.evaluate((element) => {
@@ -317,7 +317,7 @@ test('home, documentation and examples share header and content widths', async (
     expect(geometry.x + geometry.width / 2).toBe(header.x + header.width / 2);
     expect(geometry.width).toBeLessThanOrEqual(header.width);
     if (page.viewportSize().width >= 1280) {
-      expect(header.width).toBe(1280);
+      expect(header.width).toBe(1200);
       expect(geometry.width).toBe(header.width);
     }
     expect(geometry.padding).toBe(
@@ -333,29 +333,29 @@ test('home, documentation and examples share header and content widths', async (
 test('skip navigation preserves routes and example changes survive refresh', async ({
   page,
 }) => {
-  await page.goto('/#/docs/overview');
+  await page.goto('/docs/overview');
   await expect(page.locator('.docs-article h1')).toBeVisible();
   await page.locator('.site-skip').focus();
   await page.keyboard.press('Enter');
   await expect(page.locator('#main')).toBeFocused();
-  await expect(page).toHaveURL(/#\/docs\/overview$/);
-  await page.goto('/#/examples/data');
+  await expect(page).toHaveURL(/\/docs\/overview$/);
+  await page.goto('/examples/data');
   await page.getByRole('tab', { name: '列配置', exact: true }).click();
-  await expect(page).toHaveURL(/#\/examples\/columns$/);
+  await expect(page).toHaveURL(/\/examples\/columns$/);
   await page.reload();
   await expect(
     page.getByRole('tab', { name: '列配置', exact: true }),
   ).toHaveAttribute('aria-selected', 'true');
   await page.getByRole('radio', { name: '制造业场景', exact: true }).check();
-  await expect(page).toHaveURL(/#\/examples\/exception-board$/);
+  await expect(page).toHaveURL(/\/examples\/exception-board$/);
   await page.getByRole('radio', { name: '功能示例', exact: true }).check();
-  await expect(page).toHaveURL(/#\/examples\/columns$/);
+  await expect(page).toHaveURL(/\/examples\/columns$/);
 });
 
 test('invalid identifiers fall back without crashing', async ({ page }) => {
-  await page.goto('/#/docs/unknown');
+  await page.goto('/docs/unknown');
   await expect(page.locator('.docs-article h1')).toHaveText('XTable 文档');
-  await page.goto('/#/examples/unknown');
+  await page.goto('/examples/unknown');
   await expect(
     page.getByRole('tab', { name: '基础', exact: true }),
   ).toHaveAttribute('aria-selected', 'true');
@@ -364,7 +364,7 @@ test('invalid identifiers fall back without crashing', async ({ page }) => {
 test('search focus stays inside the sidebar without a clipped outer ring', async ({
   page,
 }) => {
-  await page.goto('/#/docs/overview');
+  await page.goto('/docs/overview');
   const search = page.getByRole('searchbox', { name: '搜索文档' });
   await search.focus();
   await expect(search).toHaveCSS('outline-style', 'none');
@@ -382,21 +382,25 @@ test('search focus stays inside the sidebar without a clipped outer ring', async
 test('all documentation pages render with working local chapter links', async ({
   page,
 }, testInfo) => {
-  await page.goto('/#/docs/overview');
+  await page.goto('/docs/overview');
   const links = await page
     .locator('.docs-sidebar nav a')
     .evaluateAll((items) => items.map((item) => item.getAttribute('href')));
   for (const link of links) {
-    await page.goto(`/${link}`);
+    await page.goto(link);
     await expect(page.locator('.docs-article h1')).toBeVisible();
     const missing = await page.locator('.docs-article').evaluate((article) =>
       [...article.querySelectorAll('a[href]')]
-        .filter((item) =>
-          item
-            .getAttribute('href')
-            .startsWith(location.hash.split('#').slice(0, 2).join('#') + '#'),
-        )
-        .map((item) => decodeURIComponent(item.hash.split('#')[2] || ''))
+        .filter((item) => {
+          const href = item.getAttribute('href') || '';
+          try {
+            const url = new URL(href, location.href);
+            return url.pathname === location.pathname && url.hash.length > 1;
+          } catch {
+            return false;
+          }
+        })
+        .map((item) => decodeURIComponent(item.hash.replace(/^#/, '') || ''))
         .filter(
           (id) =>
             id &&
@@ -413,7 +417,7 @@ test('all documentation pages render with working local chapter links', async ({
       link,
     ).toBe(false);
   }
-  await page.goto('/#/docs/overview');
+  await page.goto('/docs/overview');
   await page.screenshot({ path: testInfo.outputPath('docs-overview.png') });
 });
 
@@ -422,7 +426,7 @@ test('docs support deep links, search, chapter navigation and example handoff', 
 }) => {
   const errors = [];
   page.on('pageerror', (error) => errors.push(error.message));
-  await page.goto('/#/docs/overview');
+  await page.goto('/docs/overview');
   await expect(page.locator('.docs-article h1')).toHaveText('XTable 文档');
   await page.getByRole('searchbox', { name: '搜索文档' }).fill('无匹配文档xyz');
   const viewExample = page.locator('.docs-context').getByRole('button', {
@@ -453,7 +457,7 @@ test('docs support deep links, search, chapter navigation and example handoff', 
   );
   expect(overflow).toBe(false);
   await viewExample.click();
-  await expect(page).toHaveURL(/#\/examples\/data$/);
+  await expect(page).toHaveURL(/\/examples\/data$/);
   await expect(page.locator('.site-demo-view')).toBeVisible();
   await page.goBack();
   await expect(page.locator('.docs-article h1')).toHaveText('@clarity/xtable');

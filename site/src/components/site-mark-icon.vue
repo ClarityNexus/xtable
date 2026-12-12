@@ -1,7 +1,7 @@
 <script setup>
-import { useId } from 'vue'
+import { useId } from 'vue';
 
-const maskId = `site-mark-grid-${useId()}`
+const maskId = `site-mark-grid-${useId()}`;
 </script>
 
 <template>
@@ -13,7 +13,10 @@ const maskId = `site-mark-grid-${useId()}`
   >
     <defs>
       <!-- 与截图同构：圆角外框 + 表头缝 + 正文 2×3 -->
-      <mask :id="maskId" maskUnits="userSpaceOnUse">
+      <mask
+        :id="maskId"
+        maskUnits="userSpaceOnUse"
+      >
         <rect
           x="1.9"
           y="4.9"

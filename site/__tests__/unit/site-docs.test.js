@@ -5,22 +5,22 @@ import { docPages, resolveDocLink } from '../../src/docs';
 
 describe('documentation', () => {
   it('prioritizes title matches for keyboard navigation and preserves no-result routes', async () => {
-    window.location.hash = '/docs/overview';
+    window.history.pushState(null, '', '/docs/overview');
     const wrapper = mount(SiteDocs);
     const search = wrapper.find('input');
     await search.setValue('无匹配文档xyz');
     await search.trigger('keydown', { key: 'Enter' });
-    expect(window.location.hash).toBe('#/docs/overview');
+    expect(window.location.pathname).toBe('/docs/overview');
     await search.trigger('keydown', { key: 'Escape' });
     expect(search.element.value).toBe('');
     await search.setValue('核心表格与 API');
     expect(wrapper.find('.docs-sidebar nav a').attributes('href')).toBe(
-      '#/docs/table',
+      '/docs/table',
     );
     await search.trigger('keydown', { key: 'Enter' });
-    expect(window.location.hash).toBe('#/docs/table');
+    expect(window.location.pathname).toBe('/docs/table');
     wrapper.unmount();
-    window.location.hash = '';
+    window.history.pushState(null, '', '/');
   });
 
   it('uses package sources, resolves internal links and rejects unsafe protocols', () => {
@@ -32,7 +32,7 @@ describe('documentation', () => {
           'packages/xtable/README.md',
         ),
       ),
-    ).toBe('#/docs/shared#主要-api');
+    ).toBe('/docs/shared#主要-api');
     expect(
       decodeURI(
         resolveDocLink('../../README.md#发行状态', 'packages/xtable/README.md'),
@@ -50,7 +50,7 @@ describe('documentation', () => {
     expect(wrapper.find('.docs-article h1').text()).toBe('XTable 文档');
     expect(wrapper.find('.docs-code').exists()).toBe(false);
     expect(decodeURI(wrapper.find('.docs-article a').attributes('href'))).toBe(
-      '#/docs/table#快速开始',
+      '/docs/table#快速开始',
     );
     expect(wrapper.find('[aria-label="本页章节"]').text()).toContain(
       '接入路线',

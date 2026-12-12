@@ -16,12 +16,12 @@
 
 | 需求 | 阅读入口 | 示例 |
 | --- | --- | --- |
-| 数据、列、编辑、选择、树形、虚拟滚动 | [核心表格](../../../packages/xtable/README.md) | [基础示例](#/examples/data) |
-| UI 控件协议、共享主题、国际化 | [共享能力](../../../packages/shared/README.md) | [样式示例](#/examples/style) |
-| 聚合、图表、下钻、远程分析 | [透视插件](../../../packages/plugin-pivot/README.md) | [透视示例](#/examples/pivot) |
-| CSV、XLSX、打印 | [导出插件](../../../packages/plugin-export/README.md) | [导出示例](#/examples/export) |
-| 多单元格复制、粘贴、填充 | [区域插件](../../../packages/plugin-range/README.md) | [框选示例](#/examples/range) |
-| 单据、BOM、受控配置 | [制造场景](../../../packages/manufacturing-scenes/README.md) | [单据示例](#/examples/doc-line) |
+| 数据、列、编辑、选择、树形、虚拟滚动 | [核心表格](../../../packages/xtable/README.md) | [基础示例](/examples/data) |
+| UI 控件协议、共享主题、国际化 | [共享能力](../../../packages/shared/README.md) | [样式示例](/examples/style) |
+| 聚合、图表、下钻、远程分析 | [透视插件](../../../packages/plugin-pivot/README.md) | [透视示例](/examples/pivot) |
+| CSV、XLSX、打印 | [导出插件](../../../packages/plugin-export/README.md) | [导出示例](/examples/export) |
+| 多单元格复制、粘贴、填充 | [区域插件](../../../packages/plugin-range/README.md) | [框选示例](/examples/range) |
+| 单据、BOM、受控配置 | [制造场景](../../../packages/manufacturing-scenes/README.md) | [单据示例](/examples/doc-line) |
 
 ## 常见接入问题
 

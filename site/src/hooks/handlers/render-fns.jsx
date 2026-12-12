@@ -67,11 +67,7 @@ function renderExpandIcon({ expanded }) {
  */
 function renderFilterIcon({ active }) {
   return (
-    <span
-      class={
-        active ? 'site-filter-badge is-on' : 'site-filter-badge'
-      }
-    >
+    <span class={active ? 'site-filter-badge is-on' : 'site-filter-badge'}>
       {active ? '已筛' : '筛选'}
     </span>
   );
