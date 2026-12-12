@@ -7,13 +7,24 @@ import {
   setGroupAggregates,
 } from '@clarity/shared';
 import { useValidate } from '../../src/hooks/use-validate';
-import { flush } from './helpers/async';
+import { ERROR_KEY_SEP } from '../../src/utils/row';
+import { flush, drainTimers } from './helpers/async';
 import {
   makeRows,
   baseColumns,
   mountTable,
   autoCleanupDom,
 } from './helpers/mount-table';
+
+/**
+ * 组装校验错误映射键
+ * @param {string} rowId - 行标识
+ * @param {string} prop - 字段名
+ * @returns {string} 错误键
+ */
+function errKey(rowId, prop) {
+  return `${rowId}${ERROR_KEY_SEP}${prop}`;
+}
 
 /**
  * 可捕获 update / blur 的最小编辑器，供 trim、trigger、校验场景复用
@@ -290,11 +301,7 @@ describe('编辑与校验场景', () => {
     it('删除行清理其校验错误但保留其他行错误与定位', async () => {
       const raf = vi
         .spyOn(globalThis, 'requestAnimationFrame')
-        .mockImplementation((cb) => {
-          cb(0);
-
-          return 0;
-        });
+        .mockImplementation((cb) => setTimeout(() => cb(0), 0));
 
       const rows = shallowRef([
         { id: 'a', name: '' },
@@ -320,9 +327,11 @@ describe('编辑与校验场景', () => {
       rows.value = [rows.value[1]];
       await flush();
       expect(validation.validateErrorMap.value).toEqual({
-        'b-name': 'name is required',
+        [errKey('b', 'name')]: 'name is required',
       });
       validation.locateNextError();
+      await drainTimers();
+      await flush();
       expect(scrolled.at(-1)).toEqual(['b', 'name']);
       raf.mockRestore();
       wrapper.unmount();
@@ -363,7 +372,7 @@ describe('编辑与校验场景', () => {
       pending[2](new Error('current'));
       await third;
       expect(validation.validateErrorMap.value).toEqual({
-        'a-name': 'current',
+        [errKey('a', 'name')]: 'current',
       });
       wrapper.unmount();
     });
@@ -403,7 +412,7 @@ describe('编辑与校验场景', () => {
 
         pending.other(new Error('other error'));
         await otherTask;
-        expect(validation.validateErrorMap.value['a-other']).toBe(
+        expect(validation.validateErrorMap.value[errKey('a', 'other')]).toBe(
           'other error',
         );
         if (operation === 'clear') validation.clearValidate();
@@ -413,7 +422,7 @@ describe('编辑与校验场景', () => {
 
         pending.name(new Error('stale'));
         await nameTask;
-        expect(validation.validateErrorMap.value['a-name']).toBeUndefined();
+        expect(validation.validateErrorMap.value[errKey('a', 'name')]).toBeUndefined();
         wrapper.unmount();
       },
     );
@@ -447,7 +456,7 @@ describe('编辑与校验场景', () => {
       pending[1]?.();
       await expect(tableTask).resolves.toBeDefined();
       await cellTask;
-      expect(validation.validateErrorMap.value['a-name']).toBeUndefined();
+      expect(validation.validateErrorMap.value[errKey('a', 'name')]).toBeUndefined();
       wrapper.unmount();
     });
 
@@ -532,9 +541,8 @@ describe('编辑与校验场景', () => {
       const raf = vi
         .spyOn(globalThis, 'requestAnimationFrame')
         .mockImplementation((cb) => {
-          cb(0);
-
-          return 0;
+          // 异步调度，避免 sync rAF 在滚动结束检测中递归爆栈
+          return setTimeout(() => cb(0), 0);
         });
 
       const child = { id: 'c', name: '' };
@@ -571,7 +579,7 @@ describe('编辑与校验场景', () => {
       await expect(
         validation.validate(child, undefined, true),
       ).rejects.toThrow();
-      expect(validation.validateErrorMap.value['c-name']).toBeTruthy();
+      expect(validation.validateErrorMap.value[errKey('c', 'name')]).toBeTruthy();
       expect(scrolled).toEqual([]);
       raf.mockRestore();
       wrapper.unmount();
@@ -621,9 +629,9 @@ describe('编辑与校验场景', () => {
         validation.validate(undefined, undefined, false),
       ).rejects.toThrow();
       expect(validation.validateErrorMap.value).toEqual({
-        'c-name': 'name is required',
+        [errKey('c', 'name')]: 'name is required',
       });
-      expect(validation.validateErrorMap.value['r-name']).toBeUndefined();
+      expect(validation.validateErrorMap.value[errKey('r', 'name')]).toBeUndefined();
       wrapper.unmount();
     });
 
@@ -659,7 +667,7 @@ describe('编辑与校验场景', () => {
       await expect(
         validation.validate(child, undefined, false),
       ).rejects.toThrow();
-      expect(validation.validateErrorMap.value['c-name']).toBeTruthy();
+      expect(validation.validateErrorMap.value[errKey('c', 'name')]).toBeTruthy();
 
       validation.clearValidate();
       await expect(
@@ -708,25 +716,21 @@ describe('编辑与校验场景', () => {
       await expect(
         validation.validate(undefined, undefined, false),
       ).rejects.toThrow();
-      expect(validation.validateErrorMap.value['a-name']).toBeTruthy();
-      expect(validation.validateErrorMap.value['b-name']).toBeTruthy();
+      expect(validation.validateErrorMap.value[errKey('a', 'name')]).toBeTruthy();
+      expect(validation.validateErrorMap.value[errKey('b', 'name')]).toBeTruthy();
 
       // 折叠 / 筛选后 b 离开视图；源序 flatRows 仍含 b，alive 必须以 viewRows 为准
       viewRows.value = [a];
       await flush();
-      expect(validation.validateErrorMap.value['a-name']).toBeTruthy();
-      expect(validation.validateErrorMap.value['b-name']).toBeUndefined();
+      expect(validation.validateErrorMap.value[errKey('a', 'name')]).toBeTruthy();
+      expect(validation.validateErrorMap.value[errKey('b', 'name')]).toBeUndefined();
       wrapper.unmount();
     });
 
     it('分页下 validate 先切页再按 rowKey/prop 定位', async () => {
       const raf = vi
         .spyOn(globalThis, 'requestAnimationFrame')
-        .mockImplementation((cb) => {
-          cb(0);
-
-          return 0;
-        });
+        .mockImplementation((cb) => setTimeout(() => cb(0), 0));
 
       const rows = shallowRef([
         { id: 'a', name: 'ok' },
@@ -762,6 +766,8 @@ describe('编辑与校验场景', () => {
 
       await flush();
       await expect(validation.validate()).rejects.toThrow();
+      await drainTimers();
+      await flush();
       expect(pages.at(-1)).toBe(2);
       expect(pagination.pageNo).toBe(2);
       expect(scrolled.at(-1)).toEqual(['c', 'name']);

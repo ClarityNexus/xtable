@@ -1,6 +1,6 @@
 import { shallowRef, computed, watch, onBeforeUnmount } from 'vue';
 import AsyncValidator from 'async-validator';
-import { getRowId, resolveErrorKey } from '../utils/row';
+import { getRowId, resolveErrorKey, readErrorKeyRowId } from '../utils/row';
 import { filterVisibleColumns } from '../utils/column-visible';
 import {
   readValidateViewRows,
@@ -289,16 +289,16 @@ export function useValidate({
     });
 
     /**
-     * 错误键形如 `${rowId}-${prop}`，用存活 id 前缀判定是否保留
+     * 错误键形如 `${rowId}${ERROR_KEY_SEP}${prop}`，用存活 id 前缀判定是否保留
      * @param {string} key - validateErrorMap / cellValidations 键
      * @returns {boolean} 行是否仍存活
      */
     function isAliveErrorKey(key) {
-      const sep = key.lastIndexOf('-');
+      const rowId = readErrorKeyRowId(key);
 
-      if (sep <= 0) return false;
+      if (rowId == null) return false;
 
-      return ids.has(key.slice(0, sep));
+      return ids.has(rowId);
     }
 
     const retained = errors.filter(([key]) => isAliveErrorKey(key));

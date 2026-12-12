@@ -118,6 +118,8 @@ export function useTableInteractionPipeline({
     filteredData,
     pagedData,
     leafColumns: allLeafColumns,
+    pagination,
+    setPageNo,
     isVirtualized,
     isVirtualScrollX,
     startX,
