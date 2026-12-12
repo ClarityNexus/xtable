@@ -40,7 +40,7 @@ test('100k controlled filter/sort action production baseline', async ({
               { prop: 'quantity', width: 160, sorter: true },
             ],
             height: 480,
-            buffer: 200,
+            buffer: 100,
             virtualScrollY: true,
             virtualScrollX: true,
           },

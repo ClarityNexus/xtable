@@ -53,7 +53,7 @@ for (const scenario of [
             rowKey: 'id',
             pager: false,
             height: 480,
-            buffer: 200,
+            buffer: 100,
             columnBuffer: 2,
             virtualScrollY: true,
             virtualScrollX: true,

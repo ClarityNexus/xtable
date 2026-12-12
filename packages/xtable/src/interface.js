@@ -684,9 +684,9 @@ const virtualScrollProps = {
   /** 是否启用纵向行虚拟滚动 */
   virtualScrollY: { type: Boolean, default: false },
   /** 纵向虚拟视窗上下的缓冲像素数 */
-  buffer: { type: Number, default: 200 },
+  buffer: { type: Number, default: 100 },
   /** 横向虚拟视窗两侧的缓冲列数 */
-  columnBuffer: { type: Number, default: 5 },
+  columnBuffer: { type: Number, default: 2 },
   /** 判定滚动停止的延迟，单位为毫秒 */
   throttle: { type: Number, default: 100 },
   /** 虚拟视窗更新的节流间隔，单位为毫秒 */

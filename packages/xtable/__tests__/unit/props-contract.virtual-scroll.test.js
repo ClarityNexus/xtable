@@ -22,14 +22,14 @@ describe('clarityTableProps 属性定义', () => {
       expect(clarityTableProps.virtualScrollY.default).toBe(false);
     });
 
-    it('buffer: { type: Number, default: 200 }', () => {
+    it('buffer: { type: Number, default: 100 }', () => {
       expect(clarityTableProps.buffer.type).toBe(Number);
-      expect(clarityTableProps.buffer.default).toBe(200);
+      expect(clarityTableProps.buffer.default).toBe(100);
     });
 
-    it('columnBuffer: { type: Number, default: 5 }', () => {
+    it('columnBuffer: { type: Number, default: 2 }', () => {
       expect(clarityTableProps.columnBuffer.type).toBe(Number);
-      expect(clarityTableProps.columnBuffer.default).toBe(5);
+      expect(clarityTableProps.columnBuffer.default).toBe(2);
     });
 
     it('updateInterval: { type: Number, default: 0 }', () => {
