@@ -1,11 +1,12 @@
 <script setup>
+import { siteHref } from '../hooks/site-route';
 import SiteMarkIcon from './site-mark-icon.vue';
 import SiteFootMark from './site-foot-mark.vue';
 
 const GH_URL = 'https://github.com/ClarityNexus/vtable';
 
 /**
- * 站内 #start 滚到接入区；避免破坏 hash 路由
+ * 站内 #start 滚到接入区；避免破坏 history 路由
  * @param {MouseEvent} event 点击事件
  */
 function onFootClick(event) {
@@ -43,39 +44,39 @@ const columns = [
   {
     title: '能力',
     links: [
-      { label: '虚拟滚动', href: '#/examples/virtual' },
-      { label: '树形数据', href: '#/examples/tree' },
-      { label: '分组', href: '#/examples/group' },
-      { label: '编辑与拖拽', href: '#/examples/edit' },
-      { label: '透视分析', href: '#/examples/pivot' },
-      { label: '数据导出', href: '#/examples/export' },
-      { label: '区域框选', href: '#/examples/range' },
+      { label: '虚拟滚动', href: siteHref('/examples/virtual') },
+      { label: '树形数据', href: siteHref('/examples/tree') },
+      { label: '分组', href: siteHref('/examples/group') },
+      { label: '编辑与拖拽', href: siteHref('/examples/edit') },
+      { label: '透视分析', href: siteHref('/examples/pivot') },
+      { label: '数据导出', href: siteHref('/examples/export') },
+      { label: '区域框选', href: siteHref('/examples/range') },
     ],
   },
   {
     title: '场景',
     links: [
-      { label: '单据行', href: '#/examples/doc-line' },
-      { label: '主从明细', href: '#/examples/master-detail' },
-      { label: '异常看板', href: '#/examples/exception-board' },
-      { label: '全部示例', href: '#/examples/data' },
+      { label: '单据行', href: siteHref('/examples/doc-line') },
+      { label: '主从明细', href: siteHref('/examples/master-detail') },
+      { label: '异常看板', href: siteHref('/examples/exception-board') },
+      { label: '全部示例', href: siteHref('/examples/data') },
     ],
   },
   {
     title: '开发者',
     links: [
-      { label: '文档', href: '#/docs/overview' },
-      { label: '核心表格', href: '#/docs/table' },
-      { label: '共享能力', href: '#/docs/shared' },
-      { label: '透视插件', href: '#/docs/pivot' },
-      { label: '导出插件', href: '#/docs/export' },
+      { label: '文档', href: siteHref('/docs/overview') },
+      { label: '核心表格', href: siteHref('/docs/table') },
+      { label: '共享能力', href: siteHref('/docs/shared') },
+      { label: '透视插件', href: siteHref('/docs/pivot') },
+      { label: '导出插件', href: siteHref('/docs/export') },
     ],
   },
   {
     title: '资源',
     links: [
       { label: '快速接入', href: '#start' },
-      { label: '制造场景', href: '#/docs/manufacturing' },
+      { label: '制造场景', href: siteHref('/docs/manufacturing') },
     ],
   },
 ];
@@ -91,7 +92,7 @@ const columns = [
         <div class="site-foot-brand">
           <a
             class="site-foot-logo"
-            href="#/"
+            :href="siteHref('/')"
             aria-label="XTable"
           >
             <span
@@ -161,8 +162,8 @@ const columns = [
     <div class="site-foot-page site-foot-bottom">
       <div class="site-foot-legal">
         <span>© {{ new Date().getFullYear() }} CLARITY. 保留所有权利。</span>
-        <a href="#/docs/overview">发行说明</a>
-        <a href="#/docs/overview">许可</a>
+        <a :href="siteHref('/docs/overview')">发行说明</a>
+        <a :href="siteHref('/docs/overview')">许可</a>
       </div>
       <div class="site-foot-tools">
         <span class="site-foot-lang">

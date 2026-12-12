@@ -608,9 +608,7 @@ function applyColumnOverrides(
          * 渲染可作为列拖动手柄的产品名称表头
          * @returns {import('vue').VNode} 拖动手柄节点
          */
-        renderHeader: () => (
-          <span class="site-drag-handle">产品名称</span>
-        ),
+        renderHeader: () => <span class="site-drag-handle">产品名称</span>,
       };
     });
   }

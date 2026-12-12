@@ -12,7 +12,7 @@ test('source drawer reserves its layout while the editor loads', async ({
     await editorGate;
     await route.continue();
   });
-  await page.goto('/#/examples/data');
+  await page.goto('/examples/data');
   const source = page.getByRole('dialog', { name: /示例源码/ });
   const workspace = source.locator('.site-source-workspace');
   let loadingBounds;
@@ -61,7 +61,7 @@ test('example source loads on demand, copies exact files and resets on navigatio
       },
     });
   });
-  await page.goto('/#/examples/data');
+  await page.goto('/examples/data');
   const source = page.getByRole('dialog', { name: /示例源码/ });
   const toggle = page.getByRole('button', { name: '查看源码' });
   await expect(toggle).toHaveAttribute('aria-expanded', 'false');
@@ -242,7 +242,7 @@ test('manufacturing examples expose their actual source and clipboard failure fe
       },
     });
   });
-  await page.goto('/#/examples/doc-line');
+  await page.goto('/examples/doc-line');
   const source = page.getByRole('dialog', { name: /示例源码/ });
   await page.getByRole('button', { name: '查看源码' }).click();
   await expect(source.locator('.site-source-filename')).toHaveText(

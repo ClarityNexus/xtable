@@ -68,13 +68,13 @@ Worker 与无 DOM 宿主通过 `@clarity/shared/services/row-feature-meta` 导�
 
 对照 [站点适配器](../../site/src/hooks/antdv-next-adapter.js)，将实际使用的控件映射到共享协议。例如，选择框将 `modelValue` 映射到 `value`，再将 `update:value` 转为 `update:modelValue`。挂载前注入适配器并单独注册 `loading` 指令。本站当前复用 Element Plus 的加载指令和确认服务，自有项目可提供自己的实现。
 
-[查看基础示例](#/examples/data)，在「组件库」中选择 Antdv Next。
+[查看基础示例](/examples/data)，在「组件库」中选择 Antdv Next。
 
 #### Element Plus
 
 按 [核心快速开始](../xtable/README.md#快速开始) 配置：导入 Element Plus 样式，将 `ElSelectV2` 等控件映射到适配器，通过 `app.provide(UI_ADAPTER_KEY, adapter)` 注入，并用 `app.directive('loading', ElLoadingDirective)` 注册加载指令。
 
-[查看基础示例](#/examples/data)，在「组件库」中选择 Element Plus。
+[查看基础示例](/examples/data)，在「组件库」中选择 Element Plus。
 
 #### Mdesign3
 

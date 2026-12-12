@@ -20,7 +20,7 @@ pnpm --filter @clarity/site preview
 
 ## 文档站
 
-顶栏「文档」打开 `/#/docs/overview`，支持搜索、章节导航、代码复制和示例跳转。
+顶栏「文档」打开 `/docs/overview`，支持搜索、章节导航、代码复制和示例跳转。
 
 指南与 API 直接读取各包 README，接入路线位于 `src/docs/overview.md`。新增页面在 `src/docs/index.js` 登记来源与对应示例。
 
@@ -31,7 +31,7 @@ pnpm --filter @clarity/site preview
 3. 工作流会检出独立插件与场景仓库。若其中有私有仓库，在 Actions Secrets 中配置仅对这些仓库有 `Contents: Read` 权限的 `SITE_WORKSPACE_READ_TOKEN`。
 4. 在 **Settings → Secrets and variables → Actions → Variables** 中设置 `SITE_PAGES_ENABLED=true`，然后在 **Actions → Deploy Site to GitHub Pages** 手动运行。之后推送到 `main` 会自动部署。
 
-工作流按 Pages 的基础路径构建，只上传 `site/dist`。Pages 不提供 Vite 开发服务器的 `/web` 代理。
+工作流按 Pages 的基础路径构建，复制 `index.html` 为 `404.html` 以支持 history 深链，只上传 `site/dist`。Pages 不提供 Vite 开发服务器的 `/web` 代理。
 
 ## UI 集成
 

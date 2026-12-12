@@ -31,6 +31,12 @@ import SiteHome from './components/site-home.vue';
 import SiteMarkIcon from './components/site-mark-icon.vue';
 import { scenes } from './scenes';
 import { useSite } from './hooks/use-site';
+import {
+  navigateSite,
+  onSiteLinkClick,
+  readSiteRoute,
+  siteHref,
+} from './hooks/site-route';
 import { integrations, useUiIntegration } from './hooks/use-ui-integration';
 
 const SiteDocs = defineAsyncComponent(
@@ -273,9 +279,9 @@ const mainScroll = ref(null);
 
 /** 同步可分享的文档与示例地址，并支持浏览器前进、后退 */
 function syncRoute() {
-  const [path, anchor = ''] = window.location.hash.slice(1).split('#');
+  const { path, anchor } = readSiteRoute();
 
-  const [, target, id] = path.split('/');
+  const [target, id] = path.split('/').filter(Boolean);
 
   if (!['docs', 'examples'].includes(target) || !id) {
     page.value = 'home';
@@ -308,9 +314,7 @@ function syncRoute() {
 function selectDemo(id) {
   if (!demos.some((demo) => demo.id === id)) return;
 
-  window.location.hash = `/examples/${id}`;
-
-  syncRoute();
+  navigateSite(`/examples/${id}`);
 }
 
 /**
@@ -503,7 +507,7 @@ function openExample(id) {
 
 /** 返回首页并同步浏览器地址 */
 function openHome() {
-  window.location.hash = '/';
+  navigateSite('/');
 }
 
 /** 聚焦主要内容，不修改页面路由 */
@@ -558,7 +562,7 @@ function onShellScroll() {
 }
 
 onMounted(() => {
-  window.addEventListener('hashchange', syncRoute);
+  window.addEventListener('popstate', syncRoute);
   barObserver = new ResizeObserver(() => syncDemoChrome());
 
   window.addEventListener('resize', syncDemoChrome);
@@ -569,7 +573,7 @@ onMounted(() => {
 });
 
 onBeforeUnmount(() => {
-  window.removeEventListener('hashchange', syncRoute);
+  window.removeEventListener('popstate', syncRoute);
   barObserver?.disconnect();
   window.removeEventListener('resize', syncDemoChrome);
 
@@ -612,6 +616,7 @@ watch(docPage, () => {
       'is-examples': page !== 'home',
       'is-docs': page === 'docs',
     }"
+    @click="onSiteLinkClick"
   >
     <a
       class="site-skip"
@@ -640,13 +645,13 @@ watch(docPage, () => {
           aria-label="网站导航"
         >
           <a
-            href="#/docs/overview"
+            :href="siteHref('/docs/overview')"
             :aria-current="page === 'docs' ? 'page' : undefined"
           >
             文档
           </a>
           <a
-            :href="`#/examples/${currentDemo}`"
+            :href="siteHref(`/examples/${currentDemo}`)"
             :aria-current="page === 'examples' ? 'page' : undefined"
           >
             示例

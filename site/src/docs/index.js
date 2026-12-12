@@ -119,5 +119,9 @@ export function resolveDocLink(href, source) {
       url.origin === 'https://github.com',
   );
 
-  return page ? `#/docs/${page.id}${url.hash}` : url.href;
+  if (!page) return url.href;
+
+  const hash = url.hash.replace(/^#/, '');
+
+  return hash ? `/docs/${page.id}#${hash}` : `/docs/${page.id}`;
 }

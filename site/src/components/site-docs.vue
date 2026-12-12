@@ -9,6 +9,7 @@ import {
 } from 'vue';
 import MarkdownIt from 'markdown-it';
 import { docPages, resolveDocLink } from '../docs';
+import { navigateSite, parseSiteHref, siteHref } from '../hooks/site-route';
 
 const props = defineProps({
   pageId: { type: String, default: 'overview' },
@@ -70,7 +71,7 @@ const groups = computed(() => {
 function openSearchResult() {
   const result = groups.value[0]?.pages[0];
 
-  if (result) window.location.hash = `/docs/${result.id}`;
+  if (result) navigateSite(`/docs/${result.id}`);
 }
 
 /**
@@ -83,22 +84,57 @@ function resolveLinks(token) {
     .forEach((child) => {
       const href = child.attrGet('href');
 
-      if (href.startsWith('#/')) return;
+      if (href.startsWith('#/')) {
+        const parsed = parseSiteHref(href);
+
+        if (parsed) {
+          child.attrSet('href', siteHref(parsed.path, parsed.hash));
+        }
+
+        return;
+      }
 
       if (href.startsWith('#')) {
-        child.attrSet('href', `#/docs/${current.value.id}${href}`);
+        child.attrSet(
+          'href',
+          siteHref(`/docs/${current.value.id}`, href.slice(1)),
+        );
+
+        return;
+      }
+
+      if (href.startsWith('/docs/') || href.startsWith('/examples/')) {
+        const parsed = parseSiteHref(href);
+
+        if (parsed) {
+          child.attrSet('href', siteHref(parsed.path, parsed.hash));
+        }
 
         return;
       }
 
       const resolved = resolveDocLink(href, current.value.source);
 
-      child.attrSet('href', resolved || '#');
+      if (!resolved) {
+        child.attrSet('href', '#');
 
-      if (resolved && !resolved.startsWith('#/')) {
-        child.attrSet('target', '_blank');
-        child.attrSet('rel', 'noopener noreferrer');
+        return;
       }
+
+      if (resolved.startsWith('/')) {
+        const parsed = parseSiteHref(resolved);
+
+        child.attrSet(
+          'href',
+          parsed ? siteHref(parsed.path, parsed.hash) : resolved,
+        );
+
+        return;
+      }
+
+      child.attrSet('href', resolved);
+      child.attrSet('target', '_blank');
+      child.attrSet('rel', 'noopener noreferrer');
     });
 }
 
@@ -405,7 +441,7 @@ onBeforeUnmount(() => {
           <a
             v-for="item in group.pages"
             :key="item.id"
-            :href="`#/docs/${item.id}`"
+            :href="siteHref(`/docs/${item.id}`)"
             :aria-current="current.id === item.id ? 'page' : undefined"
           >
             {{ item.title }}
@@ -455,7 +491,7 @@ onBeforeUnmount(() => {
           <a
             v-for="heading in document.headings"
             :key="heading.id"
-            :href="`#/docs/${current.id}#${heading.id}`"
+            :href="siteHref(`/docs/${current.id}`, heading.id)"
             :class="{ 'is-subheading': heading.level === 'h3' }"
             :aria-current="props.anchor === heading.id ? 'location' : undefined"
           >

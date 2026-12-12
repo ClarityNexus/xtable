@@ -363,7 +363,7 @@
 }
 
 .site-code-pre {
-  padding: 48px 20px 20px;
+  padding: 48px 20px 18px;
   margin: 0;
   overflow-x: auto;
   font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
@@ -371,11 +371,36 @@
   line-height: 1.75;
   color: var(--site-on-deep);
   text-align: left;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  scrollbar-width: thin;
+  scrollbar-color: color-mix(in srgb, var(--site-on-deep) 28%, transparent)
+    transparent;
+}
+
+.site-code-pre::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+
+.site-code-pre::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+.site-code-pre::-webkit-scrollbar-thumb {
+  background: color-mix(in srgb, var(--site-on-deep) 28%, transparent);
+  border-radius: 999px;
+}
+
+.site-code-pre::-webkit-scrollbar-thumb:hover {
+  background: color-mix(in srgb, var(--site-on-deep) 42%, transparent);
 }
 
 .site-code-block .site-code-pre code {
   font-family: inherit;
   font-size: inherit;
+  white-space: inherit;
+  overflow-wrap: inherit;
 }
 
 .site-code-copy {
