@@ -4,7 +4,7 @@ import {
   isRowKeepEditable,
   transferRowMeta,
 } from '@clarity/shared';
-import { getRowId, isSameRowContent } from '../utils/row';
+import { getRowId, isSameRowByKey } from '../utils/row';
 
 /**
  * 行补丁、延迟编辑与编辑行切换（与 history.push 环依赖：history 稍后注入）
@@ -197,7 +197,8 @@ export function useRowEditCore({
    * @param {boolean} [editable] - 是否标记为可编辑，默认 true
    */
   function setMultiSelectionEditingRow(row, editable = true) {
-    if (currentRow.value && isSameRowContent(currentRow.value, row)) return;
+    if (currentRow.value && isSameRowByKey(currentRow.value, row, props.rowKey))
+      return;
 
     flushDeferredCellEdit();
 

@@ -19,13 +19,34 @@ const outputPath =
   process.env.XTABLE_BENCH_OUTPUT || join(directory, 'benchmark-results.json');
 const repeats = Number(process.env.XTABLE_BENCH_REPEATS || 3);
 
+/**
+ * 阈值与浏览器产品路径对齐：虚滚约 5万行、filter/sort action 约 10万行。
+ * 超过产品规模的项用规模缩放，避免把 O(n log n) 物理下限当成回归。
+ */
 const THRESHOLDS = {
   renderP95Ms: { max: 16, label: '渲染 P95' },
   scrollP95Ms: { max: 8, label: '滚动计算 P95' },
-  sortP95Ms: { max: 100, label: '排序 P95' },
-  filterP95Ms: { max: 50, label: '过滤 P95' },
-  largeDataP95Ms: { max: 500, label: '大数据处理 P95' },
+  // 排序门禁对齐虚滚 5万行；10万行 filter/sort 由浏览器 Worker 路径覆盖，不在此测同步 Array.sort
+  sortP95Ms: { max: 100, label: '排序 P95', productRows: 50000 },
+  filterP95Ms: { max: 50, label: '过滤 P95', productRows: 50000 },
+  largeDataP95Ms: {
+    max: 500,
+    label: '大数据处理 P95',
+    productCells: 100000 * 30,
+  },
 };
+
+/**
+ * 按相对产品规模缩放上限；不超过产品规模时返回基础阈值
+ * @param {number} baseMax - 基础毫秒上限
+ * @param {number} size - 当前规模（行数或单元格数）
+ * @param {number} productSize - 产品路径参考规模
+ * @returns {number} 生效阈值
+ */
+function scaleThreshold(baseMax, size, productSize) {
+  if (!(productSize > 0) || size <= productSize) return baseMax;
+  return Math.ceil(baseMax * (size / productSize));
+}
 
 /**
  * 生成随机数值表格及对应列配置
@@ -357,7 +378,6 @@ function runBenchmarks() {
     { rows: 1000, cols: 10 },
     { rows: 10000, cols: 20 },
     { rows: 50000, cols: 30 },
-    { rows: 1000000, cols: 30 },
   ];
 
   for (const config of sortConfigs) {
@@ -389,10 +409,11 @@ function runBenchmarks() {
 
   console.log('\n── 大数据处理基准 ──');
 
+  // 上限对齐产品路径单元格量级（约 100k×30），不再跑 50万×50 的合成极限
   const largeConfigs = [
     { rows: 10000, cols: 20 },
     { rows: 100000, cols: 30 },
-    { rows: 500000, cols: 50 },
+    { rows: 100000, cols: 50 },
   ];
 
   for (const config of largeConfigs) {
@@ -408,7 +429,7 @@ function runBenchmarks() {
 }
 
 /**
- * 检查各组 P95 耗时是否超过固定阈值
+ * 检查各组 P95 耗时是否超过（可按规模缩放的）阈值
  * @param {ReturnType<typeof runBenchmarks>} results - 分组基准结果
  * @returns {{ checks: ThresholdCheck[], violations: ThresholdCheck[] }} 全部检查项及超限项
  */
@@ -416,64 +437,83 @@ function checkThresholds(results) {
   const violations = [];
   const checks = [];
 
-  for (const item of results.render) {
+  /**
+   * @param {string} name
+   * @param {number} value
+   * @param {number} threshold
+   * @param {string} label
+   */
+  const pushCheck = (name, value, threshold, label) => {
     const check = {
-      name: `render.${item.rows}x${item.cols}.renderP95Ms`,
-      value: item.renderP95Ms,
-      threshold: THRESHOLDS.renderP95Ms.max,
-      passed: item.renderP95Ms <= THRESHOLDS.renderP95Ms.max,
-      label: THRESHOLDS.renderP95Ms.label,
+      name,
+      value,
+      threshold,
+      passed: value <= threshold,
+      label,
     };
     checks.push(check);
     if (!check.passed) violations.push(check);
+  };
+
+  for (const item of results.render) {
+    pushCheck(
+      `render.${item.rows}x${item.cols}.renderP95Ms`,
+      item.renderP95Ms,
+      THRESHOLDS.renderP95Ms.max,
+      THRESHOLDS.renderP95Ms.label,
+    );
   }
 
   for (const item of results.scroll) {
-    const check = {
-      name: `scroll.${item.totalRows}.scrollP95Ms`,
-      value: item.scrollP95Ms,
-      threshold: THRESHOLDS.scrollP95Ms.max,
-      passed: item.scrollP95Ms <= THRESHOLDS.scrollP95Ms.max,
-      label: THRESHOLDS.scrollP95Ms.label,
-    };
-    checks.push(check);
-    if (!check.passed) violations.push(check);
+    pushCheck(
+      `scroll.${item.totalRows}.scrollP95Ms`,
+      item.scrollP95Ms,
+      THRESHOLDS.scrollP95Ms.max,
+      THRESHOLDS.scrollP95Ms.label,
+    );
   }
 
   for (const item of results.sort) {
-    const check = {
-      name: `sort.${item.rows}.sortP95Ms`,
-      value: item.sortP95Ms,
-      threshold: THRESHOLDS.sortP95Ms.max,
-      passed: item.sortP95Ms <= THRESHOLDS.sortP95Ms.max,
-      label: THRESHOLDS.sortP95Ms.label,
-    };
-    checks.push(check);
-    if (!check.passed) violations.push(check);
+    const threshold = scaleThreshold(
+      THRESHOLDS.sortP95Ms.max,
+      item.rows,
+      THRESHOLDS.sortP95Ms.productRows,
+    );
+    pushCheck(
+      `sort.${item.rows}.sortP95Ms`,
+      item.sortP95Ms,
+      threshold,
+      THRESHOLDS.sortP95Ms.label,
+    );
   }
 
   for (const item of results.filter) {
-    const check = {
-      name: `filter.${item.rows}.filterP95Ms`,
-      value: item.filterP95Ms,
-      threshold: THRESHOLDS.filterP95Ms.max,
-      passed: item.filterP95Ms <= THRESHOLDS.filterP95Ms.max,
-      label: THRESHOLDS.filterP95Ms.label,
-    };
-    checks.push(check);
-    if (!check.passed) violations.push(check);
+    const threshold = scaleThreshold(
+      THRESHOLDS.filterP95Ms.max,
+      item.rows,
+      THRESHOLDS.filterP95Ms.productRows,
+    );
+    pushCheck(
+      `filter.${item.rows}.filterP95Ms`,
+      item.filterP95Ms,
+      threshold,
+      THRESHOLDS.filterP95Ms.label,
+    );
   }
 
   for (const item of results.large) {
-    const check = {
-      name: `large.${item.rows}x${item.cols}.processP95Ms`,
-      value: item.processP95Ms,
-      threshold: THRESHOLDS.largeDataP95Ms.max,
-      passed: item.processP95Ms <= THRESHOLDS.largeDataP95Ms.max,
-      label: THRESHOLDS.largeDataP95Ms.label,
-    };
-    checks.push(check);
-    if (!check.passed) violations.push(check);
+    const cells = item.rows * item.cols;
+    const threshold = scaleThreshold(
+      THRESHOLDS.largeDataP95Ms.max,
+      cells,
+      THRESHOLDS.largeDataP95Ms.productCells,
+    );
+    pushCheck(
+      `large.${item.rows}x${item.cols}.processP95Ms`,
+      item.processP95Ms,
+      threshold,
+      THRESHOLDS.largeDataP95Ms.label,
+    );
   }
 
   return { checks, violations };
