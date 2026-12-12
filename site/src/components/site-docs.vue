@@ -75,67 +75,68 @@ function openSearchResult() {
 }
 
 /**
+ * 将站内解析结果写回 Markdown 链接节点
+ * @param {object} child Markdown link_open 节点
+ * @param {string} href 原始或解析后的链接
+ */
+function applyParsedSiteHref(child, href) {
+  const parsed = parseSiteHref(href);
+
+  if (parsed) child.attrSet('href', siteHref(parsed.path, parsed.hash));
+}
+
+/**
+ * 将单个 Markdown 链接转换为文档路由或安全的外部地址
+ * @param {object} child Markdown link_open 节点
+ */
+function resolveLinkChild(child) {
+  const href = child.attrGet('href');
+
+  if (href.startsWith('#/')) {
+    applyParsedSiteHref(child, href);
+
+    return;
+  }
+
+  if (href.startsWith('#')) {
+    child.attrSet('href', siteHref(`/docs/${current.value.id}`, href.slice(1)));
+
+    return;
+  }
+
+  if (href.startsWith('/docs/') || href.startsWith('/examples/')) {
+    applyParsedSiteHref(child, href);
+
+    return;
+  }
+
+  const resolved = resolveDocLink(href, current.value.source);
+
+  if (!resolved) {
+    child.attrSet('href', '#');
+
+    return;
+  }
+
+  if (resolved.startsWith('/')) {
+    applyParsedSiteHref(child, resolved);
+
+    return;
+  }
+
+  child.attrSet('href', resolved);
+  child.attrSet('target', '_blank');
+  child.attrSet('rel', 'noopener noreferrer');
+}
+
+/**
  * 将 Markdown 链接转换为文档路由或安全的外部地址
  * @param {object} token Markdown 行内节点
  */
 function resolveLinks(token) {
   (token.children || [])
     .filter((child) => child.type === 'link_open')
-    .forEach((child) => {
-      const href = child.attrGet('href');
-
-      if (href.startsWith('#/')) {
-        const parsed = parseSiteHref(href);
-
-        if (parsed) {
-          child.attrSet('href', siteHref(parsed.path, parsed.hash));
-        }
-
-        return;
-      }
-
-      if (href.startsWith('#')) {
-        child.attrSet(
-          'href',
-          siteHref(`/docs/${current.value.id}`, href.slice(1)),
-        );
-
-        return;
-      }
-
-      if (href.startsWith('/docs/') || href.startsWith('/examples/')) {
-        const parsed = parseSiteHref(href);
-
-        if (parsed) {
-          child.attrSet('href', siteHref(parsed.path, parsed.hash));
-        }
-
-        return;
-      }
-
-      const resolved = resolveDocLink(href, current.value.source);
-
-      if (!resolved) {
-        child.attrSet('href', '#');
-
-        return;
-      }
-
-      if (resolved.startsWith('/')) {
-        const parsed = parseSiteHref(resolved);
-
-        child.attrSet(
-          'href',
-          parsed ? siteHref(parsed.path, parsed.hash) : resolved,
-        );
-
-        return;
-      }
-
-      child.attrSet('href', resolved);
-      child.attrSet('target', '_blank');
-      child.attrSet('rel', 'noopener noreferrer');
-    });
+    .forEach(resolveLinkChild);
 }
 
 /**

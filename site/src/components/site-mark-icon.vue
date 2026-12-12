@@ -12,7 +12,7 @@ const maskId = `site-mark-grid-${useId()}`;
     aria-hidden="true"
   >
     <defs>
-      <!-- 与截图同构：圆角外框 + 表头缝 + 正文 2×3 -->
+      <!-- 统一外轮廓，内部细缝分格；避免独立色块散架 -->
       <mask
         :id="maskId"
         maskUnits="userSpaceOnUse"
@@ -25,39 +25,40 @@ const maskId = `site-mark-grid-${useId()}`;
           rx="2.5"
           fill="#fff"
         />
-        <!-- 表头底缝：略细，22px 下仍连成一体 -->
+        <!-- 表头底缝 -->
         <rect
           x="1.9"
-          y="9.2"
+          y="9.05"
           width="14.8"
-          height="0.55"
+          height="0.5"
           fill="#000"
         />
         <!-- 正文横缝 -->
         <rect
           x="1.9"
-          y="14.9"
+          y="14.95"
           width="14.8"
-          height="0.55"
+          height="0.5"
           fill="#000"
         />
         <!-- 正文竖缝 ×2 -->
         <rect
-          x="6.68"
-          y="9.75"
-          width="0.55"
-          height="11.15"
+          x="6.7"
+          y="9.55"
+          width="0.5"
+          height="11.35"
           fill="#000"
         />
         <rect
-          x="11.38"
-          y="9.75"
-          width="0.55"
-          height="11.15"
+          x="11.5"
+          y="9.55"
+          width="0.5"
+          height="11.35"
           fill="#000"
         />
       </mask>
     </defs>
+
     <!-- 叠片：原位置与纵深 -->
     <rect
       class="site-mark-back"
@@ -67,7 +68,8 @@ const maskId = `site-mark-grid-${useId()}`;
       height="14.6"
       rx="2.5"
     />
-    <!-- 实心填充表格 -->
+
+    <!-- 实心填色表格 -->
     <rect
       x="1.9"
       y="4.9"
@@ -76,14 +78,26 @@ const maskId = `site-mark-grid-${useId()}`;
       rx="2.5"
       :mask="`url(#${maskId})`"
     />
-    <!-- 表头强调条：对齐截图蓝短线 -->
+
+    <!-- 表头强调短条 -->
     <rect
       data-mark-accent
-      x="6.55"
-      y="6.35"
-      width="5.5"
-      height="1.35"
-      rx="0.65"
+      x="6.05"
+      y="6.05"
+      width="6.5"
+      height="1.65"
+      rx="0.75"
+    />
+
+    <!-- 右下选中格：叠在网格上，略内收 -->
+    <rect
+      data-mark-accent
+      data-mark-cell
+      x="12.2"
+      y="15.55"
+      width="4.05"
+      height="4.85"
+      rx="0.55"
     />
   </svg>
 </template>
