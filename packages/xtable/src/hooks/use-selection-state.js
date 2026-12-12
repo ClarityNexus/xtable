@@ -125,7 +125,10 @@ export function useSelectionState({
     const indeterminateSet = mergedIndeterminateKeySet.value;
 
     if (!checkStrictly.value && indeterminateSet.size > 0) {
-      return checked !== total || indeterminateSet.size > 0;
+      // 当前可选行已全部勾选时表头应为全选，而非半选
+      if (total > 0 && checked === total) return false;
+
+      return checked > 0 || indeterminateSet.size > 0;
     }
 
     return checked > 0 && checked < total;

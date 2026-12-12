@@ -314,7 +314,6 @@ export function useColumnAutoWidths({
         props.tableLayout,
         tableElRef.value,
         pagedData.value?.length,
-        rowEpoch?.value,
         dataRevision?.value,
         resourceRevision.value,
         layoutRevision?.value,
@@ -327,8 +326,15 @@ export function useColumnAutoWidths({
         fingerprint,
       ];
 
+      // 仅内容自适应列才订阅 rowEpoch / 视口，避免就地编辑拖动整表测宽
       if (columns.some(isContentAutoColumn)) {
-        return [...base, listStartY?.value, startX?.value, endX?.value];
+        return [
+          ...base,
+          rowEpoch?.value,
+          listStartY?.value,
+          startX?.value,
+          endX?.value,
+        ];
       }
 
       if (columns.some(specialNeedsViewportY))

@@ -71,6 +71,9 @@ export function useTableVirtualScroll({
   const stickyGroupRow = computed(() => {
     if (!virtual.isVirtualized.value) return null;
 
+    // 未启用分组时禁止每帧向上线性扫描
+    if (!props.groupBy) return null;
+
     const rows = pagedData.value;
 
     if (!rows?.length) return null;
