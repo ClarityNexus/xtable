@@ -72,7 +72,6 @@ export function createRootSurface({
         () => props.reverseHorizontalScrollbar,
       ),
       summaryData: surfaceLazy(() => data.filteredData.value),
-      // 非滚动热路径：展开/加载/冻结经 inject，避免 main 每帧解包透传
       expandedKeysSet: surfaceLazy(() => data.expandedKeysSet?.value ?? null),
       isLoadingMore: surfaceLazy(() => !!layout.isLoadingMore?.value),
       frozenRows: surfaceLazy(() => render.frozenRows?.value ?? []),

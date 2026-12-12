@@ -149,7 +149,7 @@ export function buildExpandedBeforePrefix(rows, expandedKeys, getKey) {
 }
 
 /**
- * 统计展示列表中 dataIndex 之前已展开的行数（单次查询；热路径请用前缀表）
+ * 统计展示列表中 dataIndex 之前已展开的行数（频繁查询请用前缀表）
  * @param {Array<object>} rows - 当前页展示行
  * @param {Set<string|number>|null|undefined} expandedKeys - 已展开行标识
  * @param {number} dataIndex - 当前行零基索引

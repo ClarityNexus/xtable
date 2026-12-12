@@ -96,7 +96,7 @@ export function useTableInteractionPipeline({
   updateItemsSize,
   replaceRowValue,
 }) {
-  // setup 一次解析，供表体溢出提示 Popper；勿在事件热路径再取实例
+  // setup 阶段解析，供表体溢出提示 Popper 复用
   const appContext = getCurrentInstance()?.appContext;
 
   // --- 状态 ---

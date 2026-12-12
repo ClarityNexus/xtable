@@ -55,7 +55,7 @@ export function useResolvedColumnLengths({
 
   // --- 方法 ---
   /**
-   * 浅比较两份 key → field → 像素宽度映射，避免 stringify 热路径分配
+   * 浅比较两份 key → field → 像素宽度映射
    * @param {Record<string, Record<string, number>>} next - 新解析结果
    * @param {Record<string, Record<string, number>>} previous - 当前状态
    * @returns {boolean} 是否等价
