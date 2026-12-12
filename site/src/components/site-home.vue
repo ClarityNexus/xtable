@@ -926,7 +926,6 @@ function watchScrollRise() {
     if (pendingFeatures <= 0) settleFeatures();
   };
 
-  // eslint-disable-next-line compat/compat -- gated by typeof check
   scrollRiseObserver = new IntersectionObserver(
     (entries) => entries.forEach(onRiseEntry),
     {

@@ -55,13 +55,12 @@ function selectStep(id) {
 }
 
 /**
- *
+ * 将当前步骤示例代码写入剪贴板并短暂显示已复制状态
  */
 async function copyCode() {
   const { code } = active.value;
 
   try {
-    // eslint-disable-next-line compat/compat
     await navigator.clipboard.writeText(code);
   } catch {
     return;

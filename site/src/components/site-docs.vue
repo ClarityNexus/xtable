@@ -369,7 +369,6 @@ async function handleArticleClick(event) {
       throw new Error('Clipboard unavailable');
 
     // 已检测 API；不支持剪贴板的浏览器显示手动复制提示
-    // eslint-disable-next-line compat/compat
     await navigator.clipboard.writeText(
       button.parentElement.querySelector('code').textContent,
     );
