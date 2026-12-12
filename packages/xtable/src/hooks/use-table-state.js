@@ -300,12 +300,16 @@ export function useTableState({ props, emit, tableColumns, extension = null }) {
 
     initializedRowArrays.add(rows);
 
-    return rows.map((row, index) => {
+    const needTreeIndex = !!treeIndex;
+
+    for (let index = 0; index < rows.length; index += 1) {
+      const row = rows[index];
+
       getRowId(row, rowKey);
 
       setRowLevel(row, level);
 
-      if (treeIndex) {
+      if (needTreeIndex) {
         setRowTreeIndex(
           row,
           parentIndex ? `${parentIndex}.${index + 1}` : `${index + 1}`,
@@ -314,12 +318,16 @@ export function useTableState({ props, emit, tableColumns, extension = null }) {
 
       const children = row[cKey];
 
-      if (Array.isArray(children)) {
-        row[cKey] = initRowData(children, getRowTreeIndex(row), level + 1);
+      if (Array.isArray(children) && children.length > 0) {
+        row[cKey] = initRowData(
+          children,
+          needTreeIndex ? getRowTreeIndex(row) : parentIndex,
+          level + 1,
+        );
       }
+    }
 
-      return row;
-    });
+    return rows.slice();
   }
 
   // --- 数据源管理 ---

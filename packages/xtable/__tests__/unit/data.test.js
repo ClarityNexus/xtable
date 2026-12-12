@@ -324,6 +324,20 @@ describe('initRowData 行数据初始化', () => {
     scope.stop();
   });
 
+  it('initRowData 平铺根行复用行对象并换新数组引用', () => {
+    const { scope, state } = setup({ columns: [] });
+    const rows = [{ id: 'a' }, { id: 'b' }];
+
+    state.setDataSource({ data: rows });
+
+    expect(state.dataSource.data).not.toBe(rows);
+    expect(state.dataSource.data[0]).toBe(rows[0]);
+    expect(state.dataSource.data[1]).toBe(rows[1]);
+    expect(state.dataSource.data).toHaveLength(2);
+
+    scope.stop();
+  });
+
   it('treeIndex switching defers index injection until data is reinitialized', async () => {
     const { props, scope, state } = setup({ columns: [] });
 
