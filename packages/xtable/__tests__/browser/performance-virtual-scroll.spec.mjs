@@ -104,7 +104,7 @@ for (const engine of engines) {
                   data,
                   columns,
                   height: 480,
-                  buffer: 200,
+                  buffer: 100,
                   columnBuffer: 2,
                   virtualScrollY: true,
                   virtualScrollX: true,
