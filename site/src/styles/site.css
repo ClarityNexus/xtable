@@ -116,7 +116,7 @@
 }
 
 .site-mark-back {
-  opacity: 0.26;
+  opacity: 0.22;
   transition: opacity 0.2s ease;
 }
 
@@ -124,7 +124,7 @@
 .site-brand:focus-visible .site-mark-back,
 .site-foot-logo:hover .site-mark-back,
 .site-foot-logo:focus-visible .site-mark-back {
-  opacity: 0.4;
+  opacity: 0.36;
 }
 
 .site-brand-mark [data-mark-accent],
@@ -133,24 +133,24 @@
   transition: fill 0.2s ease, opacity 0.2s ease;
 }
 
-/* 右下选中格略淡于表头短条，避免双蓝抢戏 */
+/* 选中格略淡，表头短条保持主强调 */
 .site-brand-mark [data-mark-cell],
 .site-foot-logo-mark [data-mark-cell] {
-  opacity: 0.82;
+  opacity: 0.88;
 }
 
 .site-brand:hover [data-mark-accent],
 .site-brand:focus-visible [data-mark-accent],
 .site-foot-logo:hover [data-mark-accent],
 .site-foot-logo:focus-visible [data-mark-accent] {
-  fill: color-mix(in srgb, var(--mark-accent, var(--site-accent)) 82%, rgb(255 255 255));
+  fill: color-mix(in srgb, var(--mark-accent, var(--site-accent)) 78%, rgb(255 255 255));
 }
 
 .site-brand:hover [data-mark-cell],
 .site-brand:focus-visible [data-mark-cell],
 .site-foot-logo:hover [data-mark-cell],
 .site-foot-logo:focus-visible [data-mark-cell] {
-  opacity: 0.92;
+  opacity: 1;
 }
 
 .site-brand-name {
