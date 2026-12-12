@@ -21,7 +21,7 @@ Vue 3 高性能表格组件库，提供社区核心、共享基础设施与七�
 | 路径 | 说明 |
 | --- | --- |
 | [`devkit/`](devkit/README.md)（`@clarity/devkit`） | 构建、测试、类型与交付校验工具，与 `packages/` 同级 |
-| [`playground/`](playground/README.md) | 本地示例与浏览器验证宿主 |
+| [`site/`](site/README.md) | 产品站点（文档、示例与浏览器验证宿主） |
 
 ## 安装
 
@@ -35,7 +35,7 @@ pnpm add @clarity/plugin-pivot @clarity/plugin-export
 
 ## 快速开始
 
-本地启动 `pnpm dev` 后，可通过顶栏「文档」或 `https://localhost:3100/#/docs/overview` 浏览接入指南、包 API 与插件文档，支持搜索、代码复制和示例跳转。文档内容直接复用各包 README，维护方式见 [Playground 文档站](playground/README.md#文档站)。
+本地启动 `pnpm dev` 后，可通过顶栏「文档」或 `https://localhost:3100/#/docs/overview` 浏览接入指南、包 API 与插件文档，支持搜索、代码复制和示例跳转。文档内容直接复用各包 README，维护方式见 [站点文档](site/README.md#文档站)。
 
 先按[核心快速开始](packages/xtable/README.md#快速开始)配置 UI 适配器、`loading` 指令与样式。即使关闭分页也需要 UI 适配器。以下注册片段接续该入口，在 `app.mount` 前执行：
 
@@ -125,7 +125,7 @@ pnpm benchmark:pivot   # 各包另有 benchmark / benchmark:save / benchmark:che
 
 `pnpm verify:consumer` 验证实际打包内容、插件独立安装、ESM/CJS 加载、样式及 Worker 执行，不包含 TypeScript 类型检查。
 
-工作区工具集中在私有包 `@clarity/devkit`（目录 [`devkit/`](devkit/README.md)）：产品包通过 `@clarity/devkit/build`、`@clarity/devkit/config`、`@clarity/devkit/vitest/config` 等子路径接入；根脚本以 `node devkit/...` 调用校验工具。本地示例见 [`playground/`](playground/README.md)。
+工作区工具集中在私有包 `@clarity/devkit`（目录 [`devkit/`](devkit/README.md)）：产品包通过 `@clarity/devkit/build`、`@clarity/devkit/config`、`@clarity/devkit/vitest/config` 等子路径接入；根脚本以 `node devkit/...` 调用校验工具。本地示例见 [`site/`](site/README.md)。
 
 `verify:delivery` 包含包构建、单元测试、打包消费者、示例构建、浏览器测试和交付审计；工程验证通过不等于发布审批完成。
 

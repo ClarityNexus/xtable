@@ -18,7 +18,7 @@ pnpm exec vite build --config devkit/playwright/performance.config.mjs
 CLARITY_PERFORMANCE_ENTRY=production pnpm exec playwright test --config devkit/playwright/config.mjs --project=chrome-desktop-performance --workers=1
 ```
 
-The fixture imports the built ESM entries and CSS of xtable and shared, bundles Vue and dependencies in production mode, and serves static artifacts through Playwright routes on the existing test origin. It does not use playground source aliases or Vite development module transforms. Source/module requests during initial loading are rejected by an assertion. Artifacts live in ignored `playground/dist/performance/`; rebuild them after runtime changes. Reports mark the selected entry explicitly. The source entry remains the default for debugging.
+The fixture imports the built ESM entries and CSS of xtable and shared, bundles Vue and dependencies in production mode, and serves static artifacts through Playwright routes on the existing test origin. It does not use site source aliases or Vite development module transforms. Source/module requests during initial loading are rejected by an assertion. Artifacts live in ignored `site/dist/performance/`; rebuild them after runtime changes. Reports mark the selected entry explicitly. The source entry remains the default for debugging.
 
 ## Three-Engine Fixtures
 
@@ -91,7 +91,7 @@ All scenarios passed last-row and last-column convergence. RAF p95 stayed approx
 
 ### Root Selection ABBA Check
 
-To test the lazy-set result without reverting runtime or user changes, the fixture builder supports `CLARITY_PERFORMANCE_SELECTION=eager`. It restores eager Set allocation and per-row insertion only in a separate consumer build at `playground/dist/performance-eager/`. The transform uses checked anchors in built ESM and fails when they no longer match; update these anchors after package output changes. It is a timing control, not a historical revision or a byte-identical pre-change build. It has no sourcemaps and is rejected by the CPU profile suite. The normal fixture remains unchanged.
+To test the lazy-set result without reverting runtime or user changes, the fixture builder supports `CLARITY_PERFORMANCE_SELECTION=eager`. It restores eager Set allocation and per-row insertion only in a separate consumer build at `site/dist/performance-eager/`. The transform uses checked anchors in built ESM and fails when they no longer match; update these anchors after package output changes. It is a timing control, not a historical revision or a byte-identical pre-change build. It has no sourcemaps and is rejected by the CPU profile suite. The normal fixture remains unchanged.
 
 Build the normal fixture and control before measuring, then run the baseline four times sequentially in eager/lazy/lazy/eager order. Use `CLARITY_PERFORMANCE_ENTRY=production CLARITY_PERFORMANCE_COMPARE=1`, a single worker, `--grep 'baseline: xtable:tall'` and a distinct `--output` per block. Set `CLARITY_PERFORMANCE_SELECTION=eager` only for eager blocks and the control build:
 

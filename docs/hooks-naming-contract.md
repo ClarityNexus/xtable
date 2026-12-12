@@ -77,7 +77,7 @@
 ### 3.3 提交 / PR 隔离（硬规则）
 
 1. **行为契约变更**（实例 API、emits、ActionHost、`filter-change` 别名）不得与**纯内部** rename / 拆文件 / 注释 写在同一提交。
-2. ActionHost 或运行时语义变更：单独提交 + 指向 `rfc-table-action-plan.md`；宿主场景（manufacturing / playground）同步或显式声明兼容窗口。
+2. ActionHost 或运行时语义变更：单独提交 + 指向 `rfc-table-action-plan.md`；宿主场景（manufacturing / site）同步或显式声明兼容窗口。
 3. 仅内部搬家：commit 信息用 `refactor(xtable):`，正文写清「公开契约无变更」。
 4. 合并前至少跑与表面相关的 unit：`expose-align`、`emits-contract`；涉及 ActionHost 时加 shared / 场景侧回归。
 
@@ -101,7 +101,7 @@
 | CSS / 主题类前缀 | `clarity-xtable` / `clarity-xtable--*` | 含 BEM 修饰；主题属性 `data-clarity-theme` |
 | 组件 inject 键 | `TABLE_COMPONENT_KEY` 等 `constants/inject` | 插件与内部子树共用；新增键须进同一文件 |
 
-检索时：用户文档与 playground → `XTable`；改 props 契约 → `clarityTableProps`；改样式 → `clarity-xtable`；改 provide/inject → `constants/inject`。
+检索时：用户文档与 site → `XTable`；改 props 契约 → `clarityTableProps`；改样式 → `clarity-xtable`；改 provide/inject → `constants/inject`。
 
 ## 6. `flush: 'sync'` 允许名单（xtable）
 

@@ -205,10 +205,10 @@ interface ManufacturingScenePack {
 
 | 里程碑 | 内容 | 主要改动面 |
 | --- | --- | --- |
-| M1 | `doc-line` 模板 + playground 场景页 | playground、文档、校验预设 |
+| M1 | `doc-line` 模板 + site 场景页 | site、文档、校验预设 |
 | M2 | `exception-board` 规则包（欠料/超期/超计划） | format 模板、一键筛选 API |
 | M3 | `master-tree` / `pivot-ask` 模板 | tree 策略文档、pivot 预设 |
-| M4 | 场景包加载器 `createScene(packId)` | 新模块 `@clarity/scene-packs`（可先放 playground 再抽包） |
+| M4 | 场景包加载器 `createScene(packId)` | 新模块 `@clarity/scene-packs`（可先放 site 再抽包） |
 
 **退出标准：** 4 场景均可独立演示；文档含字段/事件/权限约定。
 
@@ -256,7 +256,7 @@ interface ManufacturingScenePack {
 1. 成立小组：产品 1 + 前端核心 2 + 插件 1 + 设计伙伴业务 1
 2. 冻结 `TableActionPlan` RFC，合并类型到仓库
 3. 实现无 AI 的 Action 执行器 + 单测
-4. 落地 `exception-board` 规则模板（欠料/超期）并在 playground 可切换
+4. 落地 `exception-board` 规则模板（欠料/超期）并在 site 可切换
 5. 选定标杆客户字段表（真实列名与状态枚举）
 
 ### 第 31–60 天
@@ -285,7 +285,7 @@ interface ManufacturingScenePack {
 | --- | --- | --- |
 | Action Schema | 动作类型与校验 | `packages/shared` 或 `packages/action-runtime` |
 | Action Runtime | apply/preview/rollback | 新包，依赖 xtable 实例 API |
-| Scene Packs | 制造业模板 | 先 `playground/scenes`，稳定后抽包 |
+| Scene Packs | 制造业模板 | 先 `site/scenes`，稳定后抽包 |
 | AI Gateway | intent → plan | 宿主服务或 `packages/ai-bridge`（无强绑模型） |
 | Audit Adapter | 事件上报 | 接口在 shared，实现在宿主 |
 
@@ -303,7 +303,7 @@ interface ManufacturingScenePack {
 ### 7.3 质量与安全
 
 - Action 回放测试：给定 plan → 表状态快照断言
-- 性能门禁：10 万行筛排/透不失帧基线（playground 基准页）
+- 性能门禁：10 万行筛排/透不失帧基线（site 基准页）
 - 权限：AI 不得提升宿主未授予的编辑范围
 - 提示注入：意图白名单 + 结构化输出 schema 校验
 
@@ -389,7 +389,7 @@ interface ManufacturingScenePack {
 | --- | --- | --- |
 | 1 | 首发标杆场景 | **例外看板**（规则包快、AI 解释易演示） |
 | 2 | AI 部署形态 | **双模**（可插拔 Provider；无模型可降级） |
-| 3 | 场景包落点 | **先 playground**（`playground/src/scenes`），稳定再抽包 |
+| 3 | 场景包落点 | **先 site**（`site/src/scenes`），稳定再抽包 |
 | 4 | 审计是否一期必付 | 引擎可选；**旗舰必含**；Phase 0 只留 planId 钩子 |
 | 5 | 首个连接器 | **延后到 Phase 3** 再选型 |
 
@@ -401,8 +401,8 @@ interface ManufacturingScenePack {
 | --- | --- | --- |
 | Action Schema + RFC | 首批实现，待评审 | `docs/rfc-table-action-plan.md`、shared 类型；当前支持筛选、排序、条件格式、透视配置四类动作 |
 | 配置执行器 + 单测 | 首批完成 | `validate` / `preview` / `apply` / `rollback`，确认、权限、过期状态及失败恢复测试 |
-| Playground 场景入口 | 四场景首批完成 | 功能示例 / 制造业场景独立目录，目录内键盘导航与上次访问恢复；均为合成数据演示，不是生产验收 |
-| 场景包加载器 | 私有配置包已抽取 | `@clarity/manufacturing-scenes` 提供纯配置与业务辅助函数；`playground/src/scenes/index.js` 保留页面懒加载，私有占位版本未获批发布 |
+| 站点场景入口 | 四场景首批完成 | 功能示例 / 制造业场景独立目录，目录内键盘导航与上次访问恢复；均为合成数据演示，不是生产验收 |
+| 场景包加载器 | 私有配置包已抽取 | `@clarity/manufacturing-scenes` 提供纯配置与业务辅助函数；`site/src/scenes/index.js` 保留页面懒加载，私有占位版本未获批发布 |
 | 场景版本与权限契约 | 配置包 v1 首批完成 | `packages/manufacturing-scenes/src/index.js`，schema 1 / scene 1.0.0、严格 JSON 与字段引用校验、登记权限描述；见 `docs/manufacturing-scene-contract.md`，不代替宿主授权或业务提交门禁 |
 | 场景类型与宿主能力门禁 | 私有包消费通过 | ESM/CJS/声明根入口、类型消费用例、`createSceneRequirements` / `assertSceneHost` 及启动检查；`verify:scene-package` 验证 tarball 无运行时依赖、封闭子路径及独立构建 |
 | 既有包依赖与真实消费门禁 | 当前九包通过 | shared peer 统一为精确 `0.0.1`，`verify:peers` 前置门禁；九包 tarball 隔离 ESM/CJS、插件、CSS、体积、嵌套构建及 Worker 校验通过，覆盖动作运行时与 XTable 受控筛选应用/回滚；不改包版本、不发布 |
@@ -413,7 +413,7 @@ interface ManufacturingScenePack {
 | XTable 配置宿主适配器 | 首批完成 | `createXTableActionHost(tableRef, { state, getContext, authorize, audit })`，显式受控配置引用及可选身份 / 资源 / 源版本快照；过期上下文拒绝应用或回滚 |
 | 审计持久化接入 | 本地演示完成，服务端未接入 | 例外 / 单据 / 问数配置动作 IndexedDB 事务确认、资源隔离及刷新恢复；单据编辑 / 撤销 / 重做递增本地源版本并失效旧预览与回执；问数审计失败恢复配置且清除旧下钻，配置审计不代表计算完成；合成身份及可改可清存储不是可信审计，宿主仍须实现认证、原子版本校验、幂等与事务 |
 | Diff 预览 UI | 业务展示首批完成 | 三个动作场景共用当前 / 应用后对照：筛选、排序、格式规则、透视维度 / 指标 / 口径 / 合计 / 输出上限；无变化提示及折叠完整 JSON，不计算影响行数或查询结果；配置审计为浏览器本地演示 |
-| 复杂透视筛选 Diff | 集合 / 区间 / 文本解释完成 | 按实际 Pivot DSL 展示 values 集合、value / value2 含端点区间、默认 eq 与文本匹配；空集合明确不匹配，成员或仅上界变更可见；未解释运算符保留原始条件，不猜测相对日期，不扩展问法或授权；Playground 289 项单测与三场景桌面 / 窄屏 6 项回归通过 |
+| 复杂透视筛选 Diff | 集合 / 区间 / 文本解释完成 | 按实际 Pivot DSL 展示 values 集合、value / value2 含端点区间、默认 eq 与文本匹配；空集合明确不匹配，成员或仅上界变更可见；未解释运算符保留原始条件，不猜测相对日期，不扩展问法或授权；Site 289 项单测与三场景桌面 / 窄屏 6 项回归通过 |
 | 本地审计详情 | 只读核对首批完成 | 三个配置动作场景倒序展示操作 / 意图 / 时间 / 来源 / 身份 / 资源 / 版本及折叠前后配置；查看不执行或恢复旧回执，不包含业务源数据或计算结果，不提供防篡改与可信来源保证 |
 | 本地审计读取重试 | 三场景完成 | 读取失败可不刷新重试；重读锁定本地配置动作，失败保留已有记录与当前工作，成功按资源替换列表避免重复；单据编辑 / 提交与问数 pending 同受门禁，不恢复历史配置或可信审计 |
 | 配置动作失败反馈 | 三场景完成 | 独立警示与折叠错误详情，取消 / 重做预览及审计重读不覆盖；恢复失败展示动作与恢复两项原因，明确当前配置可能已改变；仅会话反馈，不持久化失败审计 |
@@ -425,19 +425,19 @@ interface ManufacturingScenePack {
 
 ---
 
-2026-11-10 后续正确性门禁：新增同轮多行写入合并与源修改旧成功 / 失败响应隔离单测，当前 PivotPlugin / Shared / Playground 为 111 文件 / 1676 项通过；独立生产十万行 200 行批量修改 / 延后 prepare 前代次替换 / 完整恢复回归纳入 `benchmark:actions`，重建后五项通过，新增用例另行重复三次通过。未改生产算法，不是批量性能或真实 Worker 在途响应注入验收；此前滚动与问数结果未在本阶段重跑。详见性能报告。
+2026-11-10 后续正确性门禁：新增同轮多行写入合并与源修改旧成功 / 失败响应隔离单测，当前 PivotPlugin / Shared / Site 为 111 文件 / 1676 项通过；独立生产十万行 200 行批量修改 / 延后 prepare 前代次替换 / 完整恢复回归纳入 `benchmark:actions`，重建后五项通过，新增用例另行重复三次通过。未改生产算法，不是批量性能或真实 Worker 在途响应注入验收；此前滚动与问数结果未在本阶段重跑。详见性能报告。
 
-2026-11-10 源引用恢复最小优化：hydrate 的响应式源数组长度只读一次，保留完整索引校验先于源记录读取、独立结果数组及有序原引用；新增两项回归，最新 PivotPlugin / Shared / Playground 为 111 文件 / 1678 项通过，正常源码 / 限定 fixture lint 无错误。重建后五项生产测试、三项 Vite 源码滚动及问数桌面 / 窄屏两项回归通过；最新单条程序化编辑结果就绪中位数 253.2 ms，LongTask 数 1 / 2 / 1，未呈现一致端到端提速，不是受控 A/B 或无回退保证。完整索引校验 / 引用映射仍为 O(n)，让帧分片及跨片源变化仍未实施，历史性能样本保留，详见性能报告。
+2026-11-10 源引用恢复最小优化：hydrate 的响应式源数组长度只读一次，保留完整索引校验先于源记录读取、独立结果数组及有序原引用；新增两项回归，最新 PivotPlugin / Shared / Site 为 111 文件 / 1678 项通过，正常源码 / 限定 fixture lint 无错误。重建后五项生产测试、三项 Vite 源码滚动及问数桌面 / 窄屏两项回归通过；最新单条程序化编辑结果就绪中位数 253.2 ms，LongTask 数 1 / 2 / 1，未呈现一致端到端提速，不是受控 A/B 或无回退保证。完整索引校验 / 引用映射仍为 O(n)，让帧分片及跨片源变化仍未实施，历史性能样本保留，详见性能报告。
 
-2026-11-10 idle 准备生命周期门禁：新增 requestIdleCallback 捕获回调测试，覆盖源修改取消旧准备、隐藏期间暂停与前台最新字段恢复、卸载后迟到回调无任务 / 无事件；Worker 集成 38 项、PivotPlugin / Shared / Playground 111 文件 / 1681 项通过。仅增加测试，不改生产调度；限定 fixture lint 无错误且保留既有 JSDoc 警告，本轮未重跑浏览器或新增性能样本，不代表让帧分片验收。
+2026-11-10 idle 准备生命周期门禁：新增 requestIdleCallback 捕获回调测试，覆盖源修改取消旧准备、隐藏期间暂停与前台最新字段恢复、卸载后迟到回调无任务 / 无事件；Worker 集成 38 项、PivotPlugin / Shared / Site 111 文件 / 1681 项通过。仅增加测试，不改生产调度；限定 fixture lint 无错误且保留既有 JSDoc 警告，本轮未重跑浏览器或新增性能样本，不代表让帧分片验收。
 
-2026-11-16 idle 取消入口隔离修复：先复现旧回调抹掉新代次取消函数的问题，再将 disposed / generation 检查提前；卸载仍可取消最新句柄，迟到回调无任务 / 无状态。Worker 集成 39 项、PivotPlugin / Shared / Playground 111 文件 / 1682 项与重建后五项生产测试通过；正常源码 lint 干净，fixture 保留既有 JSDoc 警告。不推断真实浏览器必然有取消竞态或性能提升，本轮未重跑滚动 / 问数，也未实施让帧分片。
+2026-11-16 idle 取消入口隔离修复：先复现旧回调抹掉新代次取消函数的问题，再将 disposed / generation 检查提前；卸载仍可取消最新句柄，迟到回调无任务 / 无状态。Worker 集成 39 项、PivotPlugin / Shared / Site 111 文件 / 1682 项与重建后五项生产测试通过；正常源码 lint 干净，fixture 保留既有 JSDoc 警告。不推断真实浏览器必然有取消竞态或性能提升，本轮未重跑滚动 / 问数，也未实施让帧分片。
 
 2026-11-16 完整打包消费复验：peer 九包契约、frozen lockfile 检查、全部包重建及完整 `node devkit/verify/package.mjs` 通过，非 size-only。九包 tarball 独立 ESM / CJS、Shared / 插件隔离、CSS / 组合顺序、体积、默认 / no-inline 嵌套构建与 Worker 执行通过；私有场景包的根入口、公开类型、封闭子路径及无运行时依赖消费构建同时通过。最终报告 `cjsFailures: []`，两种构建 sorting / pivot 均为 true；日志与临时产物路径见性能报告。本轮只复验与补文档，未改源码 / 测试、版本、许可证或发布，场景包仍 private / UNLICENSED / 0.0.0；构建提示保留，不新增性能样本，不代表发布审批或客户验收。
 
-## 13. 附录：与现有 playground 能力映射
+## 13. 附录：与现有 site 能力映射
 
-| Playground Tab               | 场景包落点        |
+| 站点 Tab               | 场景包落点        |
 | ---------------------------- | ----------------- |
 | 基础 / 编辑与拖拽 / 排序筛选 | `doc-line`        |
 | 样式 + 条件格式              | `exception-board` |

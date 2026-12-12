@@ -18,7 +18,7 @@ export default defineConfig({
   testIgnore: ['**/.recovery-bak/**'],
   testMatch: [
     'packages/*/__tests__/browser/*.spec.mjs',
-    'playground/__tests__/browser/*.spec.mjs',
+    'site/__tests__/browser/*.spec.mjs',
   ],
   fullyParallel: true,
   workers: process.env.CI ? 2 : undefined,
@@ -30,7 +30,7 @@ export default defineConfig({
     ? undefined
     : {
         command:
-          'pnpm --filter @clarity/playground dev --host localhost --strictPort',
+          'pnpm --filter @clarity/site dev --host localhost --strictPort',
         env: { CLARITY_BROWSER_TEST: '1' },
         cwd: fileURLToPath(new URL('../..', import.meta.url)),
         url: 'https://localhost:3100/',
@@ -59,7 +59,7 @@ export default defineConfig({
       testIgnore: ['**/.recovery-bak/**'],
       testMatch: [
         'packages/*/__tests__/browser/memory-*.spec.mjs',
-        'playground/__tests__/browser/memory-*.spec.mjs',
+        'site/__tests__/browser/memory-*.spec.mjs',
       ],
       fullyParallel: false,
       workers: 1,

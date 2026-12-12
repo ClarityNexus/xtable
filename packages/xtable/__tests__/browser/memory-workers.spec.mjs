@@ -10,7 +10,7 @@ import {
   choose,
   readProbe,
   waitProbe,
-} from '../../../../playground/__tests__/browser/memory-helpers.mjs';
+} from '../../../../site/__tests__/browser/memory-helpers.mjs';
 
 /**
  * 在虚拟滚动示例把共享数据量调到可触发 Worker 的规模

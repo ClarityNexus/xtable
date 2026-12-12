@@ -1,6 +1,6 @@
 # @clarity/devkit
 
-私有 workspace 工具包，与 `packages/`、`playground/` 同级。汇总构建、测试与交付校验脚本，**不发布到 npm**。
+私有 workspace 工具包，与 `packages/`、`site/` 同级。汇总构建、测试与交付校验脚本，**不发布到 npm**。
 
 ## 目录
 
@@ -15,7 +15,7 @@
 
 ## 接入
 
-产品包与 playground 通过子路径导入（需 `devDependencies`：`@clarity/devkit: workspace:*`）：
+产品包与 site 通过子路径导入（需 `devDependencies`：`@clarity/devkit: workspace:*`）：
 
 ```js
 import { build } from '@clarity/devkit/build';

@@ -66,7 +66,7 @@ Worker 与无 DOM 宿主通过 `@clarity/shared/services/row-feature-meta` 导�
 
 #### Antdv Next
 
-对照 [Playground 适配器](../../playground/src/hooks/antdv-next-adapter.js)，将实际使用的控件映射到共享协议。例如，选择框将 `modelValue` 映射到 `value`，再将 `update:value` 转为 `update:modelValue`。挂载前注入适配器并单独注册 `loading` 指令。Playground 当前复用 Element Plus 的加载指令和确认服务，自有项目可提供自己的实现。
+对照 [站点适配器](../../site/src/hooks/antdv-next-adapter.js)，将实际使用的控件映射到共享协议。例如，选择框将 `modelValue` 映射到 `value`，再将 `update:value` 转为 `update:modelValue`。挂载前注入适配器并单独注册 `loading` 指令。本站当前复用 Element Plus 的加载指令和确认服务，自有项目可提供自己的实现。
 
 [查看基础示例](#/examples/data)，在「组件库」中选择 Antdv Next。
 

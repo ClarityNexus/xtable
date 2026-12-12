@@ -29,7 +29,7 @@ window.nativeHost = {
 
   async enableActionAudit() {
     const { accessSceneAudit } = await import(
-      '../../../playground/src/scenes/audit-store.js'
+      '../../../site/src/scenes/audit-store.js'
     );
 
     window.nativeHost.accessSceneAudit = accessSceneAudit;

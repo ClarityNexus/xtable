@@ -4,8 +4,8 @@ import { expect } from '@playwright/test';
 
 const output = new URL(
   process.env.CLARITY_PERFORMANCE_SELECTION === 'eager'
-    ? '../../../playground/dist/performance-eager/'
-    : '../../../playground/dist/performance/',
+    ? '../../../site/dist/performance-eager/'
+    : '../../../site/dist/performance/',
   import.meta.url,
 );
 

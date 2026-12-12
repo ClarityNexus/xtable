@@ -11,7 +11,7 @@ import {
   chooseSelectOption,
   readProbe,
   waitProbe,
-} from '../../../../playground/__tests__/browser/memory-helpers.mjs';
+} from '../../../../site/__tests__/browser/memory-helpers.mjs';
 
 /**
  * 在编辑面板选择编辑触发模式（单击 / 始终 等）

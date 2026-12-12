@@ -50,11 +50,11 @@ const restored = validateSceneConfig(JSON.parse(JSON.stringify(scene)));
 
 ## 宿主与提取边界
 
-包根入口声明产物 `dist/index.d.ts` 提供公开类型：四场景按 `id` 缩窄，工厂按标识推断业务行与专属配置；外部输入使用 `unknown` 校验后返回配置联合。JSON 列描述不接受函数，不冒充完整 XTable 列类型。运行 `pnpm --filter @clarity/playground verify:scene-types` 检查正向消费与编译期拒绝用例。类型只约束编译期形状，不能证明有限数字、唯一标识或业务权限。
+包根入口声明产物 `dist/index.d.ts` 提供公开类型：四场景按 `id` 缩窄，工厂按标识推断业务行与专属配置；外部输入使用 `unknown` 校验后返回配置联合。JSON 列描述不接受函数，不冒充完整 XTable 列类型。运行 `pnpm --filter @clarity/site verify:scene-types` 检查正向消费与编译期拒绝用例。类型只约束编译期形状，不能证明有限数字、唯一标识或业务权限。
 
 根入口同时提供例外派生/视图计划、单据只读/校验/本地快照、已加载 BOM 选择和登记透视问题辅助函数。`LoadedMasterTreeRow` 描述运行中已加载节点，不放宽初始配置禁止 `children` 的格式边界；`SceneTemplatePlan` 仅生成配置动作，不直接执行表格操作。页面、编辑器、模型和连接器不在包内。
 
-`createSceneRequirements(id)` 返回独立的 `packages` / `plugins` / `actions` / `capabilities` 要求。`assertSceneHost(id, host)` 检查四类显式字符串列表，缺少任何要求时抛错，允许宿主装配额外能力。不自动注册插件、降级缺失能力或执行授权。Playground 在实际插件注册后、挂载前检查四场景；宿主声明仍需集成测试核实，不是对运行 API 的自动探测。
+`createSceneRequirements(id)` 返回独立的 `packages` / `plugins` / `actions` / `capabilities` 要求。`assertSceneHost(id, host)` 检查四类显式字符串列表，缺少任何要求时抛错，允许宿主装配额外能力。不自动注册插件、降级缺失能力或执行授权。Site 在实际插件注册后、挂载前检查四场景；宿主声明仍需集成测试核实，不是对运行 API 的自动探测。
 
 ```js
 const requirements = createSceneRequirements('master-tree');

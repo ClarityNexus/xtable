@@ -22,7 +22,7 @@ Getter 用于模拟同步重入取消，不代表普通浏览器事件能在同�
 ## 验证
 
 - Transport / Worker 集成：2 文件 / 94 项通过，日志 `/tmp/xtable-chunk-cancel-targeted-20261125.log`。
-- 当前 PivotPlugin / Shared / Playground：112 文件 / 1690 项通过，日志 `/tmp/xtable-chunk-cancel-full-20261125.log`。
+- 当前 PivotPlugin / Shared / Site：112 文件 / 1690 项通过，日志 `/tmp/xtable-chunk-cancel-full-20261125.log`。
 - 生产源码 ESLint 无错误 / 警告，日志 `/tmp/xtable-chunk-cancel-source-lint-20261125.log`。
 - Transport fixture 使用 `--no-ignore`、声明 `vi` 及限定 CLI 例外后 ESLint 无错误 / 警告，日志 `/tmp/xtable-chunk-cancel-test-lint-scoped-20261125.log`；默认忽略输出不作为通过证据。
 
@@ -38,7 +38,7 @@ Getter 用于模拟同步重入取消，不代表普通浏览器事件能在同�
 
 新增七项回归：fake timer 验证仅清空 microtask 不会执行下一片；四种跨片源变化（已投影字段、后续字段、追加、删除）失效旧代次后拒绝部分结果，最新准备通过真实共享 Worker handler 核对聚合及有序原引用；另行验证配置 / 列在让出前独立复制、共享日期副本，以及调度失败原样拒绝而不返回部分快照。自定义测试调度不代表浏览器让帧验收。
 
-定向 **2 文件 / 101 项通过**，日志 `/tmp/xtable-task-yield-targeted-20261125.log`；Pivot / Shared / Playground 单 Worker 串行 **112 文件 / 1697 项通过**，日志 `/tmp/xtable-task-yield-full-20261125.log`。正常源码与既有限定 fixture lint、显式 Prettier 检查通过，日志 `/tmp/xtable-task-yield-source-lint-final-20261125.log`、`/tmp/xtable-task-yield-fixture-lint-final-20261125.log`。原有四项取消回归保留。
+定向 **2 文件 / 101 项通过**，日志 `/tmp/xtable-task-yield-targeted-20261125.log`；Pivot / Shared / Site 单 Worker 串行 **112 文件 / 1697 项通过**，日志 `/tmp/xtable-task-yield-full-20261125.log`。正常源码与既有限定 fixture lint、显式 Prettier 检查通过，日志 `/tmp/xtable-task-yield-source-lint-final-20261125.log`、`/tmp/xtable-task-yield-fixture-lint-final-20261125.log`。原有四项取消回归保留。
 
 本轮仍未重建或运行浏览器性能 / 打包消费，没有新增公开 Pivot 选项或修改普通源 Worker 投影路径。默认等待 timer 不会被谓词立即移除，只在后续执行前拒绝；自定义 `yieldControl` 必须最终结算，永不结算的调度会留下未完成 Promise。下一步接入宿主时须单独解决可取消等待句柄和隐藏 / 卸载的结算，不能直接用本辅助函数替换所有源准备。
 
@@ -48,7 +48,7 @@ Getter 用于模拟同步重入取消，不代表普通浏览器事件能在同�
 
 自定义 `yieldControl` 即使永不结算，signal 取消也能结束本辅助函数的等待；这不取消第三方 scheduler 自有任务，它的外部资源仍由调用方清理。仅改变 `shouldAbort` 谓词不能主动唤醒等待，宿主须同时调用 controller.abort。调度拒绝原因原样保留，包括 undefined / null / false，不将其误判为成功。
 
-本轮新增九项回归：默认 timer 立即清除且不读取后续行、重复取消、永不结算调度的主动取消及迟到成功 / 失败、预取消无投影 / 调度、正常成功 / 失败清理 listener，以及三种空拒绝原因。Pivot / Shared / Playground 单 Worker 串行 **112 文件 / 1706 项通过**，日志 `/tmp/xtable-abort-wait-full-20261125.log`；正常源码与既有限定 fixture lint 干净，日志 `/tmp/xtable-abort-wait-source-lint-final-20261125.log`、`/tmp/xtable-abort-wait-fixture-lint-final-20261125.log`。
+本轮新增九项回归：默认 timer 立即清除且不读取后续行、重复取消、永不结算调度的主动取消及迟到成功 / 失败、预取消无投影 / 调度、正常成功 / 失败清理 listener，以及三种空拒绝原因。Pivot / Shared / Site 单 Worker 串行 **112 文件 / 1706 项通过**，日志 `/tmp/xtable-abort-wait-full-20261125.log`；正常源码与既有限定 fixture lint 干净，日志 `/tmp/xtable-abort-wait-source-lint-final-20261125.log`、`/tmp/xtable-abort-wait-fixture-lint-final-20261125.log`。
 
 本轮完成的是可取消等待能力，不是已接入隐藏 / 卸载的宿主生命周期验收。`usePivotAsync` 仍未调用该分片辅助函数；下一步接入时须绑定每代 controller、clearPrepare / hidden / unmount 取消及启动前代次检查，并测试真实宿主跨片源变化。未重建、运行浏览器或重新测量性能。
 
@@ -58,7 +58,7 @@ Getter 用于模拟同步重入取消，不代表普通浏览器事件能在同�
 
 新增三项 hook 集成回归，以 2501 行跨越两片，覆盖已投影首行修改、隐藏后修改并恢复、等待中卸载。fake timer 验证等待句柄被清除、旧任务不启动及不降级；恢复只启动最新载荷，核对两个分组值 1259 / 1250 和全部 2501 条有序原源引用。精确状态分别为 pending / pending / ready、pending / idle / pending / ready，卸载后保持原 pending 无迟到事件。
 
-串行 Pivot / Shared / Playground **112 文件 / 1709 项通过**，日志 `/tmp/xtable-host-chunks-full-20261125.log`；最终增加完整聚合 / 引用断言及调整 Promise 链后，Worker 集成定向再次通过，日志 `/tmp/xtable-host-chunks-targeted-final-20261125.log`。源码正常 lint 干净，日志 `/tmp/xtable-host-chunks-lint-final-20261125.log`；fixture 使用显式 CLI 例外核对，不代表全局无例外 lint。未新增公开配置、修改同步编辑语义或宿主授权。
+串行 Pivot / Shared / Site **112 文件 / 1709 项通过**，日志 `/tmp/xtable-host-chunks-full-20261125.log`；最终增加完整聚合 / 引用断言及调整 Promise 链后，Worker 集成定向再次通过，日志 `/tmp/xtable-host-chunks-targeted-final-20261125.log`。源码正常 lint 干净，日志 `/tmp/xtable-host-chunks-lint-final-20261125.log`；fixture 使用显式 CLI 例外核对，不代表全局无例外 lint。未新增公开配置、修改同步编辑语义或宿主授权。
 
 当前为确定性 hook 调度验证，未重新构建或运行真实浏览器 / 性能基准。响应式依赖读取和返回引用恢复仍同步，timer 调度会增加等待成本；不宣称端到端提速或无 LongTask。下一步必须重建并跑真实 Worker 编辑 / 批量替换 / 审计动作基准，补充浏览器跨片生命周期证据，再决定调度参数是否适合保留。
 
@@ -89,7 +89,7 @@ Getter 用于模拟同步重入取消，不代表普通浏览器事件能在同�
 
 分片等待现在在显式 yieldControl 之后优先使用经能力检测的原生 scheduler.yield，不支持时保留 timer task。通过 Reflect.get 读取可选全局能力，不修改全局兼容目标。取消会立即结算本地等待并移除 listener；原生 yield 本身没有取消句柄，其迟到完成 / 拒绝被 settled 门禁忽略，下一片仍统一检查 AbortError。不增加公开配置或改变 generation / source 协议。
 
-新增四项 transport 回归，覆盖原生方法 receiver、等待期间不投影后片、成功 / 失败 / abort 清理与迟到拒绝，以及显式自定义调度优先级。定向 2 文件 / 117 项通过；最终 Pivot / Shared / Playground 串行 **112 文件 / 1713 项通过**，日志 `/tmp/xtable-native-yield-full-20261125.log`。源码正常 lint 干净；transport fixture 增加仅 CLI 的 max-lines 例外，浏览器 fixture 保留四项动态报告路径 warning。初次 lint 失败日志保留，没有修改全局规则。
+新增四项 transport 回归，覆盖原生方法 receiver、等待期间不投影后片、成功 / 失败 / abort 清理与迟到拒绝，以及显式自定义调度优先级。定向 2 文件 / 117 项通过；最终 Pivot / Shared / Site 串行 **112 文件 / 1713 项通过**，日志 `/tmp/xtable-native-yield-full-20261125.log`。源码正常 lint 干净；transport fixture 增加仅 CLI 的 max-lines 例外，浏览器 fixture 保留四项动态报告路径 warning。初次 lint 失败日志保留，没有修改全局规则。
 
 旧 timer 生产构建归档 `/tmp/xtable-timer-chunks-build-20261125.tar.gz` 后重新构建，**7 项生产用例通过**，日志 `/tmp/xtable-native-yield-actions-20261125.log`。其中十万行编辑结果就绪为 219.2 / 211.2 / 210.1 ms，中位数 211.2 ms，LongTask 各一项，最大值 71 / 61 / 63 ms。
 
@@ -108,7 +108,7 @@ Getter 用于模拟同步重入取消，不代表普通浏览器事件能在同�
 
 2026-11-25 将原有三项宿主跨片生命周期回归扩展为 timer / native-resolve / native-reject 三种调度，共九项。原生调度使用可控未结算 Promise，覆盖源修改、隐藏后修改且仍不调度、恢复只提交最新源，以及卸载后迟到成功 / 拒绝无 Worker 或状态 / 错误事件。旧等待在新代已经进入等待后才结算，核对无过期启动、最新聚合 1259 / 1250 与全部 2501 条有序原引用。新增六项用例，不改变生产源码。
 
-定向 Worker fixture 49 项通过，日志 `/tmp/xtable-native-lifecycle-targeted-20261125.log`；Pivot / Shared / Playground 串行 **112 文件 / 1719 项通过**，日志 `/tmp/xtable-native-lifecycle-full-20261125.log`。显式 fixture lint 无错误，保留原有四项 JSDoc / 多组件 warning，日志 `/tmp/xtable-native-lifecycle-lint-20261125.log`。这些是 hook 与可控原生等待分支测试，不是实际浏览器隐藏或后台调度验收。
+定向 Worker fixture 49 项通过，日志 `/tmp/xtable-native-lifecycle-targeted-20261125.log`；Pivot / Shared / Site 串行 **112 文件 / 1719 项通过**，日志 `/tmp/xtable-native-lifecycle-full-20261125.log`。显式 fixture lint 无错误，保留原有四项 JSDoc / 多组件 warning，日志 `/tmp/xtable-native-lifecycle-lint-20261125.log`。这些是 hook 与可控原生等待分支测试，不是实际浏览器隐藏或后台调度验收。
 
 单测结束后，在上一轮匹配的生产产物上采集三份主线程 CDP profile，实际编辑聚合 / DOM / 引用 / 恢复门禁通过，日志 `/tmp/xtable-native-lifecycle-profile-20261125.log`。没有重建后再套用旧 map；链式映射摘要 `/tmp/xtable-native-lifecycle-profile-summary-20261125.json`，原始 profile 在 `/tmp/xtable-native-lifecycle-profile-20261125/`。
 
@@ -130,7 +130,7 @@ Getter 用于模拟同步重入取消，不代表普通浏览器事件能在同�
 
 新增两项 hook-only 回归，分别使用深层与浅层响应式数组，覆盖索引替换、删除形成空洞、补洞、length 截断、splice 与同 tick 字段修改合并。替换或移除的行后续修改不再触发准备；补回的响应式行恢复字段追踪，无关字段不触发准备。刻意执行全部已捕获的过期 idle callback 后仍只提交一份最新载荷，最后仅由最新 Worker 回复进入 ready。浅层数组包含普通行，但不把普通行静默原位修改描述为响应式通知。空洞仅用于验证 watch 失效，不声称最终稀疏载荷已获完整聚合验收。
 
-Worker fixture **51 项通过**，日志 `/tmp/xtable-tracking-boundaries-20261125.log`；Pivot / Shared / Playground 单 Worker 串行 **112 文件 / 1721 项通过**，日志 `/tmp/xtable-tracking-boundaries-full-20261125.log`。显式 fixture lint 无错误、五项 warning，日志 `/tmp/xtable-tracking-boundaries-lint-20261125.log`；新增一个 hook 组件使既有多组件 warning 增加一项，没有调整全局规则。Prettier 通过，原有 Sass / Vue stub 提示保留。
+Worker fixture **51 项通过**，日志 `/tmp/xtable-tracking-boundaries-20261125.log`；Pivot / Shared / Site 单 Worker 串行 **112 文件 / 1721 项通过**，日志 `/tmp/xtable-tracking-boundaries-full-20261125.log`。显式 fixture lint 无错误、五项 warning，日志 `/tmp/xtable-tracking-boundaries-lint-20261125.log`；新增一个 hook 组件使既有多组件 warning 增加一项，没有调整全局规则。Prettier 通过，原有 Sass / Vue stub 提示保留。
 
 本轮仅补充追踪策略评估与结构回归，未重建、运行浏览器性能或打包消费；当前生产产物及匹配 profile 的 sourcemap 保持不变。下一次若引入行级依赖缓存或拆分 watcher，应先证明结构失效、访问器传递依赖与取消隔离等价，再用独立未 profile 浏览器样本评估其成本，不能用减少循环次数代替端到端证据。
 
@@ -142,7 +142,7 @@ Worker fixture **51 项通过**，日志 `/tmp/xtable-tracking-boundaries-202611
 
 随后找到确定性不等价边界：行 A 的 amount getter 根据非响应式标志选择 this.primary / this.alternate；标志切换后，行 B 的所需字段修改触发重算。direct 会重新读取 A，输出 15 并订阅 alternate；cached 跳过未标脏 A，仍观察到 10，后续 alternate 修改不触发 watcher。即使 deferred projection 当时能读到 15，也不能补回 active watcher 缺失的依赖，下一次编辑会失效。复现输出 `/tmp/xtable-row-tracking-experiment-boundary-20261125.json` 中 direct alternateInvalidated 为 true、cached 为 false。该复现同时运行单测，其计时受并行负载影响，不用作新的性能比较。
 
-因此不接入无条件行级缓存。新增正式 hook 回归锁定上述跨行重算后条件 getter 的依赖切换、旧分支 no-op 与最新投影值。Worker fixture **52 项通过**，日志 `/tmp/xtable-row-cache-boundary-targeted-20261125.log`；Pivot / Shared / Playground 串行 **112 文件 / 1722 项通过**，日志 `/tmp/xtable-row-cache-boundary-full-20261125.log`。显式 fixture lint 无错误，保留六项 warning，新增 hook 组件比前轮增加一项多组件 warning，日志 `/tmp/xtable-row-cache-boundary-lint-20261125.log`。
+因此不接入无条件行级缓存。新增正式 hook 回归锁定上述跨行重算后条件 getter 的依赖切换、旧分支 no-op 与最新投影值。Worker fixture **52 项通过**，日志 `/tmp/xtable-row-cache-boundary-targeted-20261125.log`；Pivot / Shared / Site 串行 **112 文件 / 1722 项通过**，日志 `/tmp/xtable-row-cache-boundary-full-20261125.log`。显式 fixture lint 无错误，保留六项 warning，新增 hook 组件比前轮增加一项多组件 warning，日志 `/tmp/xtable-row-cache-boundary-lint-20261125.log`。
 
 未重建、提交或重新运行生产浏览器性能。下一候选若仅缓存自有标量数据属性行，必须先处理访问器、继承属性、ref 自动解包与字段集合 / 描述符变化的安全边界；不能无依据限制既有 getter 契约。保留现有直接追踪直到候选通过这些边界及真实浏览器门禁。
 
