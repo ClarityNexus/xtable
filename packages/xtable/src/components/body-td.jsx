@@ -84,25 +84,52 @@ function renderCellContent({
     return renderIndexCell({ ctx, row, column, rowIndex, dataIndex });
   }
 
+  const prefix = ctx.shell.host?.runFirst?.('cell.prefix', {
+    row,
+    column,
+    rowIndex,
+    dataIndex,
+    columnIndex,
+    columnKey,
+  });
+
+  const content = renderDataCell({
+    ctx,
+    row,
+    column,
+    rowIndex,
+    columnIndex,
+    columnKey,
+    dataIndex,
+  });
+
+  const plain = typeof content === 'string' || typeof content === 'number';
+
+  const ellipsisProps =
+    ctx.layout.bodyEllipsisPropsCache?.value?.get(columnKey);
+
+  const ellipsisOn = !!ellipsisProps?.ellipsis;
+
+  if (plain && (prefix == null || prefix === false || prefix === '')) {
+    if (!ellipsisOn) {
+      return <div class="clarity-xtable--cell-content">{content}</div>;
+    }
+
+    return (
+      <div class="clarity-xtable--cell-content clarity-xtable--cell-text">
+        {content}
+      </div>
+    );
+  }
+
   return (
     <div class="clarity-xtable--cell-content">
-      {ctx.shell.host?.runFirst?.('cell.prefix', {
-        row,
-        column,
-        rowIndex,
-        dataIndex,
-        columnIndex,
-        columnKey,
-      })}
-      {renderDataCell({
-        ctx,
-        row,
-        column,
-        rowIndex,
-        columnIndex,
-        columnKey,
-        dataIndex,
-      })}
+      {prefix}
+      {plain && ellipsisOn ? (
+        <span class="clarity-xtable--cell-text">{content}</span>
+      ) : (
+        content
+      )}
     </div>
   );
 }

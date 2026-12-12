@@ -94,8 +94,7 @@ describe('功能：renderProps', () => {
     };
 
     const plain = renderDataCell(options);
-    expect(plain.type).toBe('span');
-    expect(plain.children).toEqual(['plain']);
+    expect(plain).toBe('plain');
 
     const custom = h('button', 'custom');
     const customNode = renderDataCell({
@@ -312,8 +311,13 @@ describe('渲染效果（组件级）', () => {
     const body = wrapper.find('.clarity-xtable--body-wrapper');
 
     expect(body.find('.clarity-typography').exists()).toBe(false);
-    expect(body.findAll('.clarity-xtable--cell-text')).toHaveLength(1);
-    expect(body.find('.clarity-xtable--cell-text').text()).toBe('甲');
+    const text = body.find('.clarity-xtable--cell-text');
+
+    expect(text.exists()).toBe(true);
+    expect(text.classes()).toContain('clarity-xtable--cell-content');
+    expect(text.element.tagName).toBe('DIV');
+    expect(text.find('.clarity-xtable--cell-text').exists()).toBe(false);
+    expect(text.text()).toBe('甲');
 
     wrapper.unmount();
   });

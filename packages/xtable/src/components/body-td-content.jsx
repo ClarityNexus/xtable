@@ -81,22 +81,12 @@ function canRenderPlainText(column, tableProps, ellipsisPropsObj, host) {
 /**
  * 渲染字符串或数字内容，需要省略样式时使用文本容器
  * @param {*} text - 待显示内容
- * @param {{
- *   ellipsis: false|object,
- *   stopPropagation: false,
- *   disabled?: boolean,
- *   tooltipFormatter?: Function
- * }|null|undefined} ellipsisPropsObj - 省略与提示配置，空值直接返回原文本
- * @returns {string|number|import('vue').VNode|null} 文本或节点，不支持的内容类型返回 null
+ * @returns {string|number|null} 文本或数字，不支持的内容类型返回 null
  */
-function renderPlainText(text, ellipsisPropsObj) {
+function renderPlainText(text) {
   if (text == null) return '';
 
-  if (typeof text === 'string' || typeof text === 'number') {
-    if (!ellipsisPropsObj) return text;
-
-    return <span class="clarity-xtable--cell-text">{text}</span>;
-  }
+  if (typeof text === 'string' || typeof text === 'number') return text;
 
   return null;
 }
@@ -216,7 +206,6 @@ function renderDisplayContent({
   ) {
     const plain = renderPlainText(
       withDefault(value, column.cellEmptyText ?? ctx.shell.props.cellEmptyText),
-      ellipsisPropsObj,
     );
 
     if (plain != null) return plain;
@@ -248,9 +237,7 @@ function renderDisplayContent({
   if (content !== undefined && content !== textContent) return content;
 
   if (!needsMeasureTypography(ellipsisPropsObj)) {
-    if (!ellipsisPropsObj) return textContent ?? '';
-
-    return <span class="clarity-xtable--cell-text">{textContent ?? ''}</span>;
+    return textContent ?? '';
   }
 
   return renderMeasuredText({
