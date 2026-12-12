@@ -38,6 +38,9 @@ function bindReferenceEvents(ctx) {
 
   if (!el || disabled) return;
 
+  // VirtualElement 仅有 getBoundingClientRect，不能绑 DOM 事件
+  if (typeof el.addEventListener !== 'function') return;
+
   /**
    * 绑定参考元素事件并记录监听信息以便后续移除
    * @param {string} type - DOM 事件名称

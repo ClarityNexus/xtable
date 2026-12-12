@@ -1,5 +1,6 @@
 import { ref, watch, onMounted, onBeforeUnmount, nextTick } from 'vue';
 import { useSharedResizeObserver } from '../hooks/use-resize-observer';
+import { rAF, cAF } from '../utils/raf';
 import A11yTag from './a11y-tag';
 
 /**
@@ -83,6 +84,7 @@ function setupScrollbar(props) {
     dragType: null,
     dragStartMouse: 0,
     dragStartThumbPos: 0,
+    thumbsRaf: 0,
   };
 
   /**
@@ -202,9 +204,15 @@ function setupScrollbar(props) {
     }
   }
 
-  /** 容器滚动时重新同步滑块位置 */
+  /** 容器滚动时按帧合并同步滑块位置 */
   function onContainerScroll() {
-    updateThumbs();
+    if (interaction.thumbsRaf) return;
+
+    interaction.thumbsRaf = rAF(() => {
+      interaction.thumbsRaf = 0;
+
+      if (!interaction.isDestroyed) updateThumbs();
+    });
   }
 
   /** 订阅容器与配置选择器匹配内容的尺寸变化 */
@@ -440,6 +448,12 @@ function setupScrollbar(props) {
 
     onBeforeUnmount(() => {
       interaction.isDestroyed = true;
+
+      if (interaction.thumbsRaf) {
+        cAF(interaction.thumbsRaf);
+        interaction.thumbsRaf = 0;
+      }
+
       unbindScroll();
       onDragMouseUp();
     });
