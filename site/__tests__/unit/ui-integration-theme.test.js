@@ -3,6 +3,11 @@ import { mount } from '@vue/test-utils';
 import { THEME_SCOPE_KEY } from '@clarity/shared';
 import { createUiAdapterComponent } from '../../src/hooks/use-ui-integration';
 
+// use-ui-integration 模块初始化会同步构建 antdv 适配器；本套件只测 Element Plus 主题透传
+vi.mock('../../src/hooks/antdv-next-adapter', () => ({
+  createAntdvNextAdapter: () => ({}),
+}));
+
 vi.mock('element-plus', () => ({
   ElLoadingDirective: {},
   ElMessageBox: {},
