@@ -7,7 +7,7 @@ import {
   resolveSpanDataIndex,
 } from '../utils/cell';
 
-/** 键盘关闭时的稳定 attrs（避免热路径每格新建对象） */
+/** 键盘关闭时的稳定 attrs */
 const ATTRS_DISABLED = Object.freeze({ focused: false });
 
 /** 非活动可聚焦格 */
@@ -83,7 +83,6 @@ export function createKeyboardNavFocus({ props, allLeafColumns, pagedData }) {
     return cols.length ? getColumnKey(cols[0], 0) : '';
   });
 
-  // 缓存活动列索引，避免 attrs 热路径反复 findIndex
   const activeColIndex = computed(() => columnIndexOf(activeColumnKey.value));
 
   // 依赖派生的公开方法

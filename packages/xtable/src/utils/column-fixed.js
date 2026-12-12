@@ -54,7 +54,6 @@ export function calcFixedOffsets(leafCols, getLayoutWidth) {
 
   let rightAcc = 0;
 
-  // 倒序遍历，避免 [...leafCols].reverse() 产生额外数组分配
   for (let i = leafCols.length - 1; i >= 0; i -= 1) {
     const col = leafCols[i];
 
