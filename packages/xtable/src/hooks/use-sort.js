@@ -246,7 +246,12 @@ export function useSort({
   function commitSortChange({ column, prop, order }) {
     const handled = updateMultiSortState({ column, prop, order });
 
-    if (!handled) commitSingleSort(prop, order);
+    if (!handled) {
+      // 普通列单击 / 单列 API：清掉多列状态，避免箭头与实际顺序脱节
+      if (multiSortState.value.length > 0) multiSortState.value = [];
+
+      commitSingleSort(prop, order);
+    }
 
     runFilterSortPipeline(false);
   }
@@ -274,6 +279,8 @@ export function useSort({
    */
   function applySort(prop, order, columns) {
     const column = columns?.find(({ prop: p }) => p === prop);
+
+    if (multiSortState.value.length > 0) multiSortState.value = [];
 
     commitSingleSort(prop, order);
 

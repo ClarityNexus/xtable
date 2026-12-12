@@ -1,7 +1,8 @@
 import { defaultCompare } from './sort';
+import { getNestedValue } from './row';
 
 /**
- * 将指定字段投影为列数组，非对象行直接作为每列值
+ * 将指定字段投影为列数组，非对象行直接作为每列值；字段支持点分嵌套路径
  * @param {Array<*>} data - 原始行数据，允许开放业务行或原始值
  * @param {Array<string>} fields - 所需字段
  * @returns {Record<string, Array<*>>} 字段到列值数组的映射，列值保留业务字段的任意值
@@ -25,7 +26,7 @@ export function projectColumns(data, fields) {
     for (let f = 0; f < width; f += 1) {
       const field = fields[f];
 
-      columns[field][i] = source ? source[field] : row;
+      columns[field][i] = source ? getNestedValue(source, field) : row;
     }
   }
 

@@ -58,6 +58,34 @@ describe('列式筛选排序与主线程结果一致', () => {
     expect(indices).toEqual([0, 2]);
   });
 
+  it('点分路径投影与主线程嵌套排序一致', () => {
+    const nested = [
+      { id: 1, meta: { rank: 3 } },
+      { id: 2, meta: { rank: 1 } },
+      { id: 3, meta: { rank: 2 } },
+    ];
+
+    const sorts = [
+      { prop: 'id', order: 'ascending', importance: 0, sortBy: 'meta.rank' },
+    ];
+
+    const columns = projectColumns(nested, ['meta.rank']);
+
+    expect(columns['meta.rank']).toEqual([3, 1, 2]);
+
+    const indices = filterSortIndices({
+      length: nested.length,
+      columns,
+      controlledEntries: [],
+      sorts,
+      filterModeMap: {},
+    });
+
+    const expected = sortByMultipleFields(nested, sorts);
+
+    expect(indices.map((index) => nested[index])).toEqual(expected);
+  });
+
   it('projects primitive and null rows without mutating or retaining unrelated fields', () => {
     const source = [{ qty: 2 }, 3, null, undefined, false];
     expect(projectColumns(source, ['qty', 'absent'])).toEqual({

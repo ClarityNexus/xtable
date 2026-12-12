@@ -92,6 +92,8 @@ describe('useSort Worker 降级与 canUseWorker 收紧（②）', () => {
       prop: 'qty',
       order: 'ascending',
     });
+    // Worker payload 在微任务中准备，需让出后再断言已派发
+    await drain();
     expect(mockExecWorkerFilter).toHaveBeenCalledTimes(1);
     expect(api.clearAllSort()).toBeUndefined();
     const restored = api.filteredData.value;
@@ -246,7 +248,29 @@ describe('useSort Worker 降级与 canUseWorker 收紧（②）', () => {
     expect(workerFallback).toHaveBeenCalledWith(
       expect.objectContaining({
         reasons: expect.arrayContaining([
-          '函数式排序配置（compare/sortMethod/sortBy）',
+          '函数式或数组排序配置（compare/sortMethod/sortBy）',
+        ]),
+      }),
+    );
+
+    scope.stop();
+  });
+
+  it('单列数组 sortBy 阻断 Worker，降级并通知 workerFallback', async () => {
+    const { api, execFilter, workerFallback, scope } = setup({
+      columns: [{ prop: 'qty', sortable: true, sortBy: ['qty', 'id'] }],
+    });
+
+    api.singleSortState.value = { prop: 'qty', order: 'ascending' };
+    api.runFilterSortPipeline();
+    await drain();
+
+    expect(mockExecWorkerFilter).not.toHaveBeenCalled();
+    expect(execFilter).toHaveBeenCalled();
+    expect(workerFallback).toHaveBeenCalledWith(
+      expect.objectContaining({
+        reasons: expect.arrayContaining([
+          '函数式或数组排序配置（compare/sortMethod/sortBy）',
         ]),
       }),
     );
@@ -324,7 +348,7 @@ describe('useSort Worker 降级与 canUseWorker 收紧（②）', () => {
     expect(workerFallback).toHaveBeenCalledWith(
       expect.objectContaining({
         reasons: expect.arrayContaining([
-          '函数式排序配置（compare/sortMethod/sortBy）',
+          '函数式或数组排序配置（compare/sortMethod/sortBy）',
         ]),
       }),
     );

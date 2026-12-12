@@ -6,8 +6,13 @@ import { cloneDeep } from 'lodash-es';
  * @returns {*} 与原始数据独立的副本
  */
 export function deepClone(val) {
-  const cloneFn =
-    typeof structuredClone === 'function' ? structuredClone : cloneDeep;
+  if (typeof structuredClone === 'function') {
+    try {
+      return structuredClone(val);
+    } catch {
+      return cloneDeep(val);
+    }
+  }
 
-  return cloneFn(val);
+  return cloneDeep(val);
 }

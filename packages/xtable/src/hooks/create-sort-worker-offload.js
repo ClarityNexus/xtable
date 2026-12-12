@@ -1,6 +1,6 @@
 import { toRaw } from 'vue';
-import { projectColumns } from '../utils/columnar-store';
 import { toFilterChangePayload } from '../utils/filter';
+import { getNestedValue } from '../utils/row';
 import { sortByMultipleFields } from '../utils/sort';
 import {
   resolveWorkerFilterModeMap,
@@ -24,21 +24,12 @@ function clearMultiSort(multiSortState) {
 }
 
 /**
- * 去除行代理并仅投影筛选和排序需要的字段，减少 Worker 传输量
- * @param {Array} data - 原始行数据
+ * 收集 Worker 投影所需字段
  * @param {Array<[string, Array<*>]>} controlledEntries - 字段筛选二元组
- * @param {Array<{
- *   prop: string,
- *   order: string|null,
- *   importance: number,
- *   sortBy: string|undefined
- * }>} sorts - Worker 排序配置
- * @returns {{
- *   length: number,
- *   columns: Record<string, Array<*>>
- * }} 行数与字段列数组映射，列值保留业务字段的任意值
+ * @param {Array<{ prop: string, sortBy?: string }>} sorts - Worker 排序配置
+ * @returns {Array<string>} 去重后的字段列表
  */
-function buildColumnarPayload(data, controlledEntries, sorts) {
+function collectWorkerFields(controlledEntries, sorts) {
   const fields = [];
 
   const seen = new Set();
@@ -66,16 +57,69 @@ function buildColumnarPayload(data, controlledEntries, sorts) {
     );
   }
 
-  const rows = new Array(data.length);
+  return fields;
+}
 
-  for (let i = 0; i < data.length; i += 1) {
-    rows[i] = toRaw(data[i]);
+/**
+ * 去除行代理并仅投影筛选和排序需要的字段，减少 Worker 传输量
+ * @param {Array} data - 原始行数据
+ * @param {Array<[string, Array<*>]>} controlledEntries - 字段筛选二元组
+ * @param {Array<{
+ *   prop: string,
+ *   order: string|null,
+ *   importance: number,
+ *   sortBy: string|undefined
+ * }>} sorts - Worker 排序配置
+ * @returns {{
+ *   length: number,
+ *   columns: Record<string, Array<*>>
+ * }} 行数与字段列数组映射，列值保留业务字段的任意值
+ */
+function buildColumnarPayload(data, controlledEntries, sorts) {
+  const fields = collectWorkerFields(controlledEntries, sorts);
+
+  const height = data.length;
+
+  const width = fields.length;
+
+  const columns = {};
+
+  for (let f = 0; f < width; f += 1) {
+    columns[fields[f]] = new Array(height);
   }
 
-  return {
-    length: data.length,
-    columns: projectColumns(rows, fields),
-  };
+  for (let i = 0; i < height; i += 1) {
+    const row = toRaw(data[i]);
+
+    const source = row != null && typeof row === 'object' ? row : null;
+
+    for (let f = 0; f < width; f += 1) {
+      const field = fields[f];
+
+      columns[field][i] = source ? getNestedValue(source, field) : row;
+    }
+  }
+
+  return { length: height, columns };
+}
+
+/**
+ * 校验 Worker 回包索引并映射为行列表
+ * @param {Array<number>} indices - Worker 返回的行下标
+ * @param {Array<object>} data - 原始行数据
+ * @returns {Array<object>} 映射后的行
+ */
+function mapWorkerIndices(indices, data) {
+  if (
+    !Array.isArray(indices) ||
+    indices.some(
+      (index) => !Number.isInteger(index) || index < 0 || index >= data.length,
+    )
+  ) {
+    throw new Error('Invalid Worker row indices');
+  }
+
+  return indices.map((i) => data[i]);
 }
 
 /**
@@ -122,8 +166,15 @@ async function runWorkerFilterOffload({
     getColumnByField,
   );
 
+  // 先返回 pending，再微任务准备 payload，避免同步整表投影卡死调用方
+  await Promise.resolve();
+
+  if (currentGeneration !== getFilterGeneration()) return;
+
   try {
     const columnar = buildColumnarPayload(data, controlledEntries, sorts);
+
+    if (currentGeneration !== getFilterGeneration()) return;
 
     const indices = await execWorkerFilter({
       length: columnar.length,
@@ -138,17 +189,7 @@ async function runWorkerFilterOffload({
 
     if (currentGeneration !== getFilterGeneration()) return;
 
-    if (
-      !Array.isArray(indices) ||
-      indices.some(
-        (index) =>
-          !Number.isInteger(index) || index < 0 || index >= data.length,
-      )
-    ) {
-      throw new Error('Invalid Worker row indices');
-    }
-
-    const result = indices.map((i) => data[i]);
+    const result = mapWorkerIndices(indices, data);
 
     filteredData.value = result;
 
