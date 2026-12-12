@@ -10,6 +10,19 @@ import { createValidateResolvers } from './create-validate-resolvers';
 import { createValidateNavigation } from './create-validate-navigation';
 
 /**
+ * 从规则中移除 `trigger`，仅保留 async-validator 可识别字段
+ * @param {import('async-validator').RuleItem} rule - 原始规则
+ * @returns {import('async-validator').RuleItem} 供 Schema 使用的规则
+ */
+function toSchemaRule(rule) {
+  if (!rule || typeof rule !== 'object' || Array.isArray(rule)) return rule;
+
+  const { trigger: _trigger, ...schemaRule } = rule;
+
+  return schemaRule;
+}
+
+/**
  * 组合列规则校验与错误状态管理；定位单元格依赖注入的 scrollToCell
  * @param {object} options - 校验依赖
  * @param {object} options.props - 表格属性
@@ -63,9 +76,9 @@ export function useValidate({
         const columnRules = [];
 
         if (Array.isArray(rules)) {
-          columnRules.push(...rules);
+          columnRules.push(...rules.map(toSchemaRule));
         } else if (rules) {
-          columnRules.push(rules);
+          columnRules.push(toSchemaRule(rules));
         }
 
         if (required) columnRules.unshift({ required });

@@ -52,7 +52,7 @@ export const creditOptions = [
 ];
 
 /**
- * 产品名称长度与销量范围的失焦校验规则
+ * 产品名称与销量校验规则
  * @type {object}
  */
 export const validationRules = {
@@ -66,7 +66,12 @@ export const validationRules = {
     },
   ],
   [COL_KEYS.SALES_QTY]: [
-    { required: true, message: '销量不能为空', trigger: 'blur' },
+    {
+      type: 'number',
+      required: true,
+      message: '销量不能为空',
+      trigger: 'blur',
+    },
     {
       type: 'number',
       min: 0,

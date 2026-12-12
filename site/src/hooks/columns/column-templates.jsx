@@ -280,14 +280,14 @@ export function makeEditableColumn(c) {
     return {
       ...c,
       /**
-       * 渲染销量数值编辑框；scope.error 供集成端按需透传控件状态
+       * 渲染销量数值编辑框；须用 InputNumber 提交 number，勿用 Input type=number（字符串）
        * @param {{ error?: string }} scope - 单元格编辑作用域
        * @returns {import('vue').VNode} 数值输入节点
        */
       component: ({ error } = {}) => (
-        <ui-input
+        <ui-input-number
           class="site-editable-input"
-          type="number"
+          controls={false}
           aria-invalid={error ? 'true' : undefined}
         />
       ),
@@ -317,13 +317,13 @@ export function makeEditableColumn(c) {
     return {
       ...c,
       /**
-       * 渲染计划量数值编辑框
+       * 渲染计划量数值编辑框；与销量一致提交 number
        * @returns {import('vue').VNode} 数值输入节点
        */
       component: () => (
-        <ui-input
+        <ui-input-number
           class="site-editable-input"
-          type="number"
+          controls={false}
         />
       ),
     };

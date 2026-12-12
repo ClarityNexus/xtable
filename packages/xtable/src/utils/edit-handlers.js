@@ -29,6 +29,36 @@ export function isCellInEditMode({ props, row, column, dataIndex }) {
 }
 
 /**
+ * 解析单元格校验触发时机：优先列级 `trigger`，否则收集 `rules[].trigger`；皆无则即时校验
+ * @param {{
+ *   trigger?: string|Array<string>,
+ *   rules?: import('async-validator').RuleItem|Array<import('async-validator').RuleItem>
+ * }} column - 列配置
+ * @returns {string[]} 归一化后的事件名列表（如 blur、change）
+ */
+export function resolveColumnTriggers(column) {
+  if (column?.trigger !== undefined) {
+    return [column.trigger].flat().filter(Boolean);
+  }
+
+  let rules = [];
+
+  if (Array.isArray(column?.rules)) {
+    rules = column.rules;
+  } else if (column?.rules) {
+    rules = [column.rules];
+  }
+
+  return [
+    ...new Set(
+      rules.flatMap((rule) =>
+        rule?.trigger != null ? [rule.trigger].flat().filter(Boolean) : [],
+      ),
+    ),
+  ];
+}
+
+/**
  * 组装草稿写入、失焦提交与 trigger 校验回调
  * @param {{
  *   ctx: {
@@ -53,6 +83,7 @@ export function isCellInEditMode({ props, row, column, dataIndex }) {
  *   row: object,
  *   column: {
  *     trigger?: string|Array<string>,
+ *     rules?: import('async-validator').RuleItem|Array<import('async-validator').RuleItem>,
  *     trim?: boolean|string|Function
  *   },
  *   prop: string,
@@ -63,7 +94,7 @@ export function isCellInEditMode({ props, row, column, dataIndex }) {
  *   handleDraft: (value: *) => void,
  *   handleCommit: (value: *) => void,
  *   handlers: Record<string, Function>
- * }} 编辑回调；handlers 键为列 trigger 对应的 Vue 事件名（如 onBlur）
+ * }} 编辑回调；handlers 键为 trigger 对应的 Vue 事件名（如 onBlur）
  */
 export function createEditHandlers({
   ctx,
@@ -74,6 +105,8 @@ export function createEditHandlers({
   isReadonly,
 }) {
   const edit = pickEdit(ctx);
+
+  const triggers = resolveColumnTriggers(column);
 
   /**
    * 在 pagedData 中解析当前行身份，避免重复 blur 仍拿 flush 前闭包行去校验
@@ -111,7 +144,7 @@ export function createEditHandlers({
       $index: effectiveRowIndex,
     });
 
-    if (column.trigger === undefined) edit.validateCell?.(next, prop);
+    if (triggers.length === 0) edit.validateCell?.(next, prop);
   }
 
   /**
@@ -152,7 +185,7 @@ export function createEditHandlers({
 
   const handlers = {};
 
-  for (const trigger of [column.trigger].flat().filter(Boolean)) {
+  for (const trigger of triggers) {
     const event = trigger.startsWith('on')
       ? trigger
       : `on${trigger[0].toUpperCase()}${trigger.slice(1)}`;

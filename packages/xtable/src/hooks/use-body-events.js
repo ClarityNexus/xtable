@@ -9,7 +9,10 @@ import {
   resolveRowKey,
 } from '../utils/cell';
 import { buildColumnKeyMap } from '../utils/column-tree';
-import { isCellInEditMode } from '../utils/edit-handlers';
+import {
+  isCellInEditMode,
+  resolveColumnTriggers,
+} from '../utils/edit-handlers';
 import { getTrimStringValue } from '../utils/get';
 import { createBodyCellTooltip } from './create-body-cell-tooltip';
 
@@ -387,7 +390,8 @@ export function useBodyEvents({
       $index: dataIndex,
     });
 
-    if (column.trigger === undefined) validateCell?.(next, column.prop);
+    if (resolveColumnTriggers(column).length === 0)
+      validateCell?.(next, column.prop);
   }
 
   // --- 生命周期 ---

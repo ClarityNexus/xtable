@@ -213,6 +213,78 @@ describe('编辑与校验场景', () => {
       wrapper.unmount();
     });
 
+    it('rules.trigger=blur 时与列级 trigger 等价，仅失焦校验', async () => {
+      const editor = createEditor();
+
+      const wrapper = mountTable({
+        data: [{ id: 'a', name: 'ok' }],
+        editable: 'ALL',
+        columns: [
+          {
+            prop: 'name',
+            component: () => editor,
+            rules: [
+              { required: true, message: 'name required', trigger: 'blur' },
+            ],
+          },
+        ],
+      });
+
+      await flush();
+      await wrapper.find('input').setValue('');
+      await flush();
+      expect(wrapper.find('.clarity-xtable--cell-editor-error').exists()).toBe(
+        false,
+      );
+      await wrapper.find('input').trigger('blur');
+      await flush();
+      expect(wrapper.find('.clarity-xtable--cell-editor-error').exists()).toBe(
+        true,
+      );
+      expect(wrapper.find('.clarity-xtable--cell-editor-msg').text()).toBe(
+        'name required',
+      );
+      wrapper.unmount();
+    });
+
+    it('rules 含 trigger 时 number 必填仍能通过有效数字', async () => {
+      const rows = shallowRef([{ id: 'a', qty: 9311 }]);
+
+      const { wrapper, validation } = mountValidate({
+        props: { rowKey: 'id' },
+        tableColumns: ref([
+          {
+            prop: 'qty',
+            rules: [
+              {
+                type: 'number',
+                required: true,
+                message: 'qty required',
+                trigger: 'blur',
+              },
+            ],
+          },
+        ]),
+        filteredData: rows,
+        rowIndex: { index: computed(() => ({ flatRows: rows.value })) },
+      });
+
+      await flush();
+      await expect(
+        validation.validate(undefined, undefined, false),
+      ).resolves.toEqual(rows.value);
+
+      rows.value = [{ id: 'a', qty: null }];
+      await flush();
+      await expect(
+        validation.validate(undefined, undefined, false),
+      ).rejects.toThrow();
+      expect(validation.validateErrorMap.value).toEqual({
+        [errKey('a', 'qty')]: 'qty required',
+      });
+      wrapper.unmount();
+    });
+
     it('trigger 存在时 tbody focusout 只 trim 不顺带校验', async () => {
       const editor = createEditor();
 
