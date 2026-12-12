@@ -125,6 +125,8 @@
   &--cell-content#{&}--cell-text {
     display: block;
     flex: none;
+    height: var(--clarity-xtable-editor-height);
+    line-height: var(--clarity-xtable-editor-height);
   }
 
   // 单元格对齐（header-cell 的 align / titleAlign 通过 flex justify-content 实现）
