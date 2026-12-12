@@ -148,7 +148,8 @@ export function useInfiniteTail({
       rowVirtual.updateActualHeight();
     }
 
-    if (newLen > oldLen) isLoadingMore.value = false;
+    // 行数有反馈（含空页/失败后等长或缩短）即释放加载锁，避免永久卡住
+    if (isLoadingMore.value) isLoadingMore.value = false;
 
     nextTick(() => {
       if (getIsDestroyed()) return;
@@ -161,6 +162,45 @@ export function useInfiniteTail({
         refreshVisibleWindow();
       }
     });
+  }
+
+  /**
+   * 判断新数组是否仅在旧前缀后追加（先首尾快检再扫中间）
+   * @param {Array<object>|undefined} prevRows - 变更前行
+   * @param {Array<object>} rows - 变更后行
+   * @param {number} oldLen - 变更前长度
+   * @param {number} newLen - 变更后长度
+   * @returns {boolean} 是否为尾部追加
+   */
+  function isVerifiedTailAppend(prevRows, rows, oldLen, newLen) {
+    if (newLen <= oldLen || !unref(infiniteScroll) || !prevRows) return false;
+
+    if (oldLen === 0) return true;
+
+    const last = oldLen - 1;
+
+    if (prevRows[0] !== rows[0] || prevRows[last] !== rows[last]) return false;
+
+    for (let i = 1; i < last; i += 1) {
+      if (prevRows[i] !== rows[i]) return false;
+    }
+
+    return true;
+  }
+
+  /**
+   * 处理等长换引用：按结构协议选择全量或内容刷新，并释放加载锁
+   * @param {number} struct - 当前结构代数
+   * @param {number} prevStruct - 上一结构代数
+   */
+  function handleSameLengthReplace(struct, prevStruct) {
+    if (structureEpoch == null || struct !== prevStruct) {
+      refreshSameLengthRows();
+    } else {
+      refreshContentOnly();
+    }
+
+    if (isLoadingMore.value) isLoadingMore.value = false;
   }
 
   watch(
@@ -195,23 +235,16 @@ export function useInfiniteTail({
       }
 
       if (prevRows && newLen === oldLen) {
-        // 有结构协议时跳过内容替换重建；无协议时保守复用行键重建。
-        if (structureEpoch == null || struct !== prevStruct) {
-          refreshSameLengthRows();
-        } else {
-          refreshContentOnly();
-        }
+        handleSameLengthReplace(struct, prevStruct);
 
         return;
       }
 
-      // 换引用没有明确追加信号，校验旧前缀身份后才能保留索引。
-      const isTailAppend =
-        newLen > oldLen &&
-        unref(infiniteScroll) &&
-        prevRows?.every((row, index) => row === rows[index]);
-
-      applyRowCountChange(newLen, oldLen, !isTailAppend);
+      applyRowCountChange(
+        newLen,
+        oldLen,
+        !isVerifiedTailAppend(prevRows, rows, oldLen, newLen),
+      );
     },
   );
 

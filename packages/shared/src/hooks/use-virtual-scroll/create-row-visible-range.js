@@ -5,7 +5,6 @@ import { unref } from 'vue';
  * @param {object} options - 尺寸索引与缓冲读取
  * @param {() => number} options.getRowCount - 当前行数
  * @param {() => { n: number, query: Function, find: Function }} options.getRowFT - Fenwick 索引
- * @param {() => Array<number>} options.getRowHeights - 行高数组
  * @param {() => number} options.getBufferPx - 像素缓冲
  * @param {() => number} options.resolveBufferRows - 行数缓冲（等高快路径）
  * @param {() => string} options.getEstimateStrategy - 估算策略
@@ -20,7 +19,6 @@ import { unref } from 'vue';
 export function createRowVisibleRange({
   getRowCount,
   getRowFT,
-  getRowHeights,
   getBufferPx,
   resolveBufferRows,
   getEstimateStrategy,
@@ -45,18 +43,16 @@ export function createRowVisibleRange({
 
     const rowFT = getRowFT();
 
-    const rowHeights = getRowHeights();
-
     if (
       start !== lastVisibleRange.start &&
       Math.abs(start - lastVisibleRange.start) === 1 &&
       lastVisibleRange.start >= 0 &&
       lastVisibleRange.start < n
     ) {
+      // rowFT.query(i) 已是前 i 行高度和，即第 i 行（0-based）顶部偏移
       const b =
         start > lastVisibleRange.start
-          ? rowFT.query(lastVisibleRange.start + 1) +
-            rowHeights[lastVisibleRange.start]
+          ? rowFT.query(lastVisibleRange.start + 1)
           : rowFT.query(lastVisibleRange.start);
 
       if (Math.abs(b - clampedScrollTop) <= 8) start = lastVisibleRange.start;
@@ -70,8 +66,7 @@ export function createRowVisibleRange({
     ) {
       const b =
         end > lastVisibleRange.end
-          ? rowFT.query(lastVisibleRange.end + 1) +
-            rowHeights[lastVisibleRange.end]
+          ? rowFT.query(lastVisibleRange.end + 1)
           : rowFT.query(lastVisibleRange.end);
 
       if (Math.abs(b - viewBottom) <= 8) end = lastVisibleRange.end;

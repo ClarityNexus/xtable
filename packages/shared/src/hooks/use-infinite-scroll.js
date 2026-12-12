@@ -6,7 +6,7 @@ import { ref, unref, watch } from 'vue';
  * @param {boolean|import('vue').Ref<boolean>} options.infiniteScroll - 是否启用，可为响应式引用
  * @param {number|import('vue').Ref<number>} options.infiniteDistance - 触发距离，可为响应式引用
  * @param {boolean|import('vue').Ref<boolean>} options.infiniteDisabled - 是否禁用，可为响应式引用
- * @param {() => unknown} [options.onLoadMore] - 触底加载回调，返回值不参与加载锁管理
+ * @param {() => unknown} [options.onLoadMore] - 触底加载回调；若返回 Promise，settled 后释放加载锁
  * @returns {{
  *   isLoadingMore: import('vue').Ref<boolean>,
  *   handleInfiniteScroll: (scrollTop: number, scrollHeight: number, clientHeight: number, skipInfiniteScroll: boolean) => void
@@ -42,7 +42,20 @@ export function useInfiniteScroll({
 
       if (!isLoadingMore.value && distanceToBottom <= unref(infiniteDistance)) {
         isLoadingMore.value = true;
-        onLoadMore?.();
+
+        try {
+          const result = onLoadMore?.();
+
+          if (result != null && typeof result.then === 'function') {
+            Promise.resolve(result)
+              .finally(() => {
+                isLoadingMore.value = false;
+              })
+              .catch(() => {});
+          }
+        } catch {
+          isLoadingMore.value = false;
+        }
       }
     }
   }

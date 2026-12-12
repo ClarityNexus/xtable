@@ -245,6 +245,7 @@ export function useVirtualScroll({
         return rows;
       }
 
+      // 仅换列表外壳身份以通知下游；行对象已就地/retarget，避免深拷贝
       if (plainEpoch !== epoch) {
         plainEpoch = epoch;
         plainList = rows.slice();

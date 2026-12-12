@@ -197,4 +197,15 @@ describe('useInfiniteTail epoch 协议', () => {
     expect(isLoadingMore.value).toBe(false);
     scope.stop();
   });
+
+  it('releases the load lock when a same-length replacement arrives', async () => {
+    const { data, isLoadingMore, scope } = setupTail({ infiniteScroll: true });
+
+    isLoadingMore.value = true;
+    data.value = [{ id: 10 }, { id: 11 }, { id: 12 }];
+    await nextTick();
+
+    expect(isLoadingMore.value).toBe(false);
+    scope.stop();
+  });
 });
