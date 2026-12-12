@@ -165,7 +165,6 @@ export function useRowVirtual({
   const { calcVisibleRowRange, clearVisibleRange } = createRowVisibleRange({
     getRowCount: () => data.value.length,
     getRowFT: () => rowFT,
-    getRowHeights: () => rowHeights,
     getBufferPx: bindBufferPx(buffer),
     resolveBufferRows,
     getEstimateStrategy: bindEstimateStrategy(estimateStrategy),
