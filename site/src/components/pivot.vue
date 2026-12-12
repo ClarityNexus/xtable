@@ -2365,6 +2365,7 @@ defineExpose({
               :options="showAsOptions"
               size="small"
               class="w-full"
+              :aria-label="`指标 ${index + 1} 显示方式`"
               :disabled="busy"
               placeholder="聚合值"
               @update:model-value="resetMetricDisplay(value, true)"
