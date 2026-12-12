@@ -23,12 +23,19 @@
 | 多单元格复制、粘贴、填充 | [区域插件](../../../packages/plugin-range/README.md) | [框选示例](/examples/range) |
 | 单据、BOM、受控配置 | [制造场景](../../../packages/manufacturing-scenes/README.md) | [单据示例](/examples/doc-line) |
 
+## 性能与测量
+
+开启双向虚拟滚动后，表格只挂载视窗内的行与列，滚动时按缓冲回收与补齐 DOM；数据规模不应再线性放大整表节点数。行高测量、列宽解析、合并单元格与插件会叠加额外成本，这些路径由对应示例与单元 / 浏览器测试覆盖。
+
+[虚拟滚动示例](/examples/virtual)按可调行列规模展示上述行为，用来核对目标数量级下的滚动与交互。仓库用 Playwright 生产夹具对 tall / wide 等固定场景做挂载、滚动、卸载的版本回归；需要与其他虚拟化实现对照时，同一文档给出夹具边界与复现命令。方法、场景与样本见 [Virtual Scroll Baseline](../../../packages/xtable/__tests__/browser/PERFORMANCE.md)。
+
 ## 常见接入问题
 
 - `useUI` 报错、加载指令警告或样式缺失：[应用入口配置](../../../packages/xtable/README.md#快速开始)
 - 语言文案缺失：[国际化](../../../packages/shared/README.md#国际化)
 - 虚拟滚动未生效或需要接入远程分页：[分页、排序与虚拟滚动](../../../packages/xtable/README.md#分页排序与虚拟滚动)
 - 修改列后未更新：[列配置](../../../packages/xtable/README.md#列配置)
+- 性能数字或对比方法：[性能与测量](#性能与测量)
 
 远程分页时，不要把当前页数据当作完整业务数据提交。
 
