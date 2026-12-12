@@ -37,7 +37,13 @@ module.exports = {
     'security/detect-object-injection': 'off',
   },
   settings: {
-    polyfills: ['DecompressionStream', 'AbortController'],
+    polyfills: [
+      'DecompressionStream',
+      'AbortController',
+      'IntersectionObserver',
+      'ResizeObserver',
+      'navigator.clipboard',
+    ],
   },
   overrides: [
     {

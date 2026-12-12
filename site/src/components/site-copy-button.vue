@@ -27,13 +27,15 @@ async function copy() {
   const { text } = props;
 
   await nextTick();
+
   try {
-    // eslint-disable-next-line compat/compat
     await navigator.clipboard.writeText(text);
+
     if (id === request) feedback.value = '已复制';
   } catch {
     if (id === request) feedback.value = '复制失败，请选中代码复制';
   }
+
   if (id === request)
     timer = window.setTimeout(() => {
       feedback.value = '';

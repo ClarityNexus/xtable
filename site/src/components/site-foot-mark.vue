@@ -203,7 +203,7 @@ function stepParticles(items, tip, dt) {
 }
 
 /**
- *
+ * 清空画布并绘制当前粒子
  */
 function paint() {
   const canvas = canvasEl.value;
@@ -224,7 +224,7 @@ function paint() {
 }
 
 /**
- *
+ * 取消动画帧并重置指针速度状态
  */
 function stopLoop() {
   cancelAnimationFrame(raf);
@@ -255,7 +255,7 @@ function tick(time) {
 }
 
 /**
- *
+ * 在可见且未降级动效时启动粒子动画循环
  */
 function startLoop() {
   if (
@@ -466,7 +466,7 @@ function paintWordmarkSurface(rect, dpr) {
 }
 
 /**
- *
+ * 按字标布局重采样粒子并刷新画布；尺寸未变时跳过
  */
 function rebuild() {
   const root = rootEl.value;
@@ -548,7 +548,7 @@ function onPointerMove(event) {
 }
 
 /**
- *
+ * 指针离开画布时清除跟踪并让粒子回落
  */
 function onPointerLeave() {
   pointer.active = false;
@@ -558,7 +558,7 @@ function onPointerLeave() {
 }
 
 /**
- *
+ * 偏好动效变化时停环；未降级则重建字标粒子
  */
 function onMotionChange() {
   stopLoop();
@@ -622,7 +622,6 @@ onMounted(() => {
   resizeObserver.observe(root);
 
   if (typeof IntersectionObserver === 'function') {
-    // eslint-disable-next-line compat/compat -- gated by typeof check
     visibilityObserver = new IntersectionObserver(([entry]) => {
       visible = Boolean(entry?.isIntersecting);
       if (visible) {
