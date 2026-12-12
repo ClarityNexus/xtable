@@ -90,21 +90,23 @@ export function hasFunctionMultiSort(multiSortState) {
     (s) =>
       typeof s.compare === 'function' ||
       typeof s.sortMethod === 'function' ||
-      typeof s.sortBy === 'function',
+      typeof s.sortBy === 'function' ||
+      Array.isArray(s.sortBy),
   );
 }
 
 /**
- * 检查单列排序配置是否包含不可序列化的函数
+ * 检查单列排序配置是否包含不可序列化的函数或数组 sortBy
  * @param {object} column - 列配置
- * @returns {boolean} 是否包含函数式排序能力
+ * @returns {boolean} 是否包含函数式 / 多键排序能力
  */
 export function hasFunctionSingleSort(column) {
   if (!column) return false;
 
   if (
     typeof column.sortMethod === 'function' ||
-    typeof column.sortBy === 'function'
+    typeof column.sortBy === 'function' ||
+    Array.isArray(column.sortBy)
   )
     return true;
 
@@ -261,7 +263,7 @@ export function collectDowngradeReasons({
   if (hasFnControlledFilter) reasons.push('受控列函数式 filter/filterMethod');
 
   if (hasFnMultiSort || hasFnSingleSort)
-    reasons.push('函数式排序配置（compare/sortMethod/sortBy）');
+    reasons.push('函数式或数组排序配置（compare/sortMethod/sortBy）');
 
   return reasons;
 }

@@ -1,3 +1,5 @@
+import { getNestedValue } from './row';
+
 /**
  * 将字段筛选记录序列化为可侦听签名，包含数组中的各项值
  * @param {Record<string, *>|null|undefined} record - 字段到单值或值列表的记录，值由业务选项决定
@@ -47,7 +49,14 @@ export function matchControlledField(item, field, values, ctx) {
   } else if (col && typeof col.filterMethod === 'function') {
     matchFn = (v) => col.filterMethod(v, item, col);
   } else {
-    matchFn = (v) => String(item[field]).indexOf(String(v)) !== -1;
+    matchFn = (v) => {
+      const cell =
+        item != null && typeof item === 'object'
+          ? getNestedValue(item, field)
+          : item;
+
+      return String(cell).indexOf(String(v)) !== -1;
+    };
   }
 
   return mode === 'and' ? values.every(matchFn) : values.some(matchFn);

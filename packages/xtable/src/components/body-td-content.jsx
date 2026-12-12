@@ -5,7 +5,7 @@ import {
   resolveTooltipFormatterContent,
 } from '../utils/cell';
 import { withDefault } from '../utils/get';
-import { effectiveDataIndex } from '../utils/row';
+import { effectiveDataIndex, getNestedValue } from '../utils/row';
 import { renderTreeDecoration } from './body-td-tree';
 import { renderEditableCell } from './body-td-edit';
 import { RenderCell } from './body-td-render-cell';
@@ -199,7 +199,7 @@ function renderDisplayContent({
   dataIndex,
   columnKey,
 }) {
-  const value = column.prop ? row[column.prop] : undefined;
+  const value = column.prop ? getNestedValue(row, column.prop) : undefined;
 
   const ellipsisPropsObj =
     ctx.layout.bodyEllipsisPropsCache.value.get(columnKey);
