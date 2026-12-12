@@ -68,33 +68,46 @@ export function useTableLifecycle({
 
       const position = readScrollPosition();
 
+      const restoredTop = Number(position?.top) || 0;
+
+      const restoredLeft = Number(position?.left) || 0;
+
+      // 有记忆偏移时虚滚窗口必须跟 DOM；无偏移且容器已就绪则依赖 initialize 首同步
+      const needsDomScrollSync = restoredTop !== 0 || restoredLeft !== 0;
+
       applyRememberedScroll(bodyWrapperRef.value, headerRef?.value, position);
 
-      /**
-       * 同步当前 DOM 滚动边界、虚拟视窗与行尺寸，不重复覆盖滚动位置
-       */
-      function syncLayout() {
-        const scrollEl = bodyWrapperRef.value;
+      const scrollEl = bodyWrapperRef.value;
 
-        if (scrollEl) {
-          updateScrollPosition({
-            scrollLeft: scrollEl.scrollLeft,
-            scrollWidth: scrollEl.scrollWidth,
-            clientWidth: scrollEl.clientWidth,
-          });
-        }
+      // 首 tick 可能仍无宽度（隐藏/微前端）；有宽度时先同步横向边界
+      const layoutReady = Boolean(scrollEl?.clientWidth);
 
-        syncScrollPositionFromDom();
-        updateItemsSize();
+      if (layoutReady) {
+        updateScrollPosition({
+          scrollLeft: scrollEl.scrollLeft,
+          scrollWidth: scrollEl.scrollWidth,
+          clientWidth: scrollEl.clientWidth,
+        });
       }
 
-      syncLayout();
-
-      // 首帧布局（字体、列宽、微前端容器 display 切换）可能尚未完成，下一帧无条件补测滚动边界
       layoutFrame = requestAnimationFrame(() => {
         layoutFrame = null;
 
-        if (!disposed) syncLayout();
+        if (disposed) return;
+
+        const el = bodyWrapperRef.value;
+
+        if (el && !layoutReady) {
+          updateScrollPosition({
+            scrollLeft: el.scrollLeft,
+            scrollWidth: el.scrollWidth,
+            clientWidth: el.clientWidth,
+          });
+        }
+
+        if (needsDomScrollSync || !layoutReady) syncScrollPositionFromDom();
+
+        updateItemsSize();
       });
 
       if (props.rowDrag) initRowDrag();

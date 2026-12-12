@@ -26,6 +26,27 @@ import {
   updateBoundaryShadows,
 } from '../utils/column-shadows';
 
+/** 同帧滚动几何缓存（列宽或容器尺寸变化时失效） */
+let scrollStateCacheEl = null;
+
+let scrollStateCache = null;
+
+/**
+ * 写入滚动几何缓存
+ * @param {HTMLElement} el - 表体容器
+ * @param {{ scrollLeft: number, scrollWidth: number, clientWidth: number }} state - 几何
+ */
+function rememberScrollState(el, state) {
+  scrollStateCacheEl = el;
+  scrollStateCache = state;
+}
+
+/** 丢弃滚动几何缓存 */
+function clearScrollStateCache() {
+  scrollStateCacheEl = null;
+  scrollStateCache = null;
+}
+
 /**
  * 读取有效表体的横向滚动几何，未完成布局时返回空值
  * @param {import('vue').Ref<HTMLElement|null>} bodyWrapperRef - 表体容器
@@ -34,17 +55,27 @@ import {
 function readDomScrollState(bodyWrapperRef) {
   const el = bodyWrapperRef?.value;
 
-  if (!el || !el.clientWidth) return null;
+  if (!el) return null;
 
-  return {
+  if (scrollStateCacheEl === el && scrollStateCache) return scrollStateCache;
+
+  const { clientWidth } = el;
+
+  if (!clientWidth) return null;
+
+  const state = {
     scrollLeft: el.scrollLeft,
     scrollWidth: el.scrollWidth,
-    clientWidth: el.clientWidth,
+    clientWidth,
   };
+
+  rememberScrollState(el, state);
+
+  return state;
 }
 
 /**
- * 叶子列 width/minWidth/maxWidth 指纹（无数组分配，避免 watch 源每次 map 产生 GC）
+ * 叶子列 width/minWidth/maxWidth 指纹
  * @param {Array<object>} cols - 叶子列
  * @returns {number} 整数指纹
  */
@@ -240,7 +271,7 @@ function createColumnOrderActions(tableColumns) {
 }
 
 /**
- * 监听表体尺寸与列宽变化，合并同帧后回读 DOM 滚动几何
+ * 监听表体尺寸与列宽变化并回读 DOM 滚动几何
  * @param {{
  *   bodyWrapperRef: import('vue').Ref<HTMLElement|null>,
  *   allLeafColumns: import('vue').ComputedRef<Array<object>>,
@@ -264,9 +295,15 @@ function attachColumnViewportObserve({
 
   let disposed = false;
 
-  /** 合并同帧布局变化，下一帧读取已应用的 DOM 几何 */
+  // 挂载完成后再接受 watch / RO 触发的测量
+  let ready = false;
+
+  /**
+   * 在下一帧回读 DOM 横向滚动几何并同步视窗；挂载完成前或已有待处理帧时跳过
+   */
   function measureScrollAfterResize() {
-    if (disposed || !bodyWrapperRef?.value || resizeFrame !== null) return;
+    if (disposed || !ready || !bodyWrapperRef?.value || resizeFrame !== null)
+      return;
 
     resizeFrame = requestAnimationFrame(() => {
       resizeFrame = null;
@@ -277,22 +314,36 @@ function attachColumnViewportObserve({
     });
   }
 
-  watch([allLeafColumns, fixedOffsets], measureScrollAfterResize);
+  /**
+   * 丢弃滚动几何缓存后重新测量（列宽、固定偏移或容器尺寸变化时）
+   */
+  function invalidateAndMeasure() {
+    clearScrollStateCache();
+    measureScrollAfterResize();
+  }
+
+  watch([allLeafColumns, fixedOffsets], invalidateAndMeasure);
 
   watch(
     () => [
       layoutWidths?.value,
       leafColumnWidthFingerprint(allLeafColumns.value),
     ],
-    measureScrollAfterResize,
+    invalidateAndMeasure,
   );
 
-  useResizeObserver(bodyWrapperRef, measureScrollAfterResize);
+  useResizeObserver(bodyWrapperRef, invalidateAndMeasure);
 
-  onMounted(measureScrollAfterResize);
+  onMounted(() => {
+    ready = true;
+    measureScrollAfterResize();
+  });
 
   onScopeDispose(() => {
     disposed = true;
+    ready = false;
+
+    if (scrollStateCacheEl === bodyWrapperRef?.value) clearScrollStateCache();
 
     if (resizeFrame === null) return;
 
@@ -431,27 +482,42 @@ export function useColumnViewport({
     scrollWidth,
     clientWidth,
   }) {
-    const domState =
-      clientWidth > 0 ? null : readDomScrollState(bodyWrapperRef);
+    const el = bodyWrapperRef?.value;
 
-    const left = domState ? domState.scrollLeft : nextLeft;
+    let left = nextLeft;
 
-    const totalWidth = domState ? domState.scrollWidth : scrollWidth;
+    let totalWidth = scrollWidth;
 
-    const viewWidth = domState ? domState.clientWidth : clientWidth;
+    let viewWidth = clientWidth;
+
+    if (viewWidth > 0) {
+      if (el) {
+        rememberScrollState(el, {
+          scrollLeft: left,
+          scrollWidth: totalWidth,
+          clientWidth: viewWidth,
+        });
+      }
+    } else {
+      const domState = readDomScrollState(bodyWrapperRef);
+
+      if (domState) {
+        left = domState.scrollLeft;
+        totalWidth = domState.scrollWidth;
+        viewWidth = domState.clientWidth;
+      }
+    }
 
     const nextRight = Math.max(0, totalWidth - left - viewWidth);
 
-    const leftActive = left > 0;
+    const leftChanged = left > 0 !== scrollLeft.value > 0;
 
-    const rightActive = nextRight > 0;
+    const rightChanged = nextRight > 0 !== scrollRight.value > 0;
 
-    const leftChanged = leftActive !== scrollLeft.value > 0;
-
-    const rightChanged = rightActive !== scrollRight.value > 0;
-
-    scrollLeft.value = left;
-    scrollRight.value = nextRight;
+    if (left !== scrollLeft.value || nextRight !== scrollRight.value) {
+      scrollLeft.value = left;
+      scrollRight.value = nextRight;
+    }
 
     syncShadowsAfterScroll({ leftChanged, rightChanged });
   }
