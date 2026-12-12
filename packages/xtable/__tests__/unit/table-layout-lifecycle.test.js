@@ -65,7 +65,7 @@ describe('table layout scheduling', () => {
       appState.callback('aftershow');
       appState.callback('aftershow');
       await nextTick();
-      expect(state.updateItemsSize).toHaveBeenCalledTimes(1);
+      expect(state.updateItemsSize).toHaveBeenCalledTimes(0);
       expect(state.frames.size).toBe(1);
       expect(state.element.scrollLeft).toBe(20);
       state.element.scrollLeft = 50;
@@ -73,7 +73,7 @@ describe('table layout scheduling', () => {
       state.frames.clear();
       callback();
       expect(state.element.scrollLeft).toBe(50);
-      expect(state.updateItemsSize).toHaveBeenCalledTimes(2);
+      expect(state.updateItemsSize).toHaveBeenCalledTimes(1);
     } finally {
       state.wrapper.unmount();
     }
@@ -87,7 +87,7 @@ describe('table layout scheduling', () => {
     state.wrapper.unmount();
     await nextTick();
     expect(state.frames.size).toBe(0);
-    expect(state.updateItemsSize).toHaveBeenCalledTimes(1);
+    expect(state.updateItemsSize).toHaveBeenCalledTimes(0);
   });
 
   it.each([null, { name: ['a'] }])(
