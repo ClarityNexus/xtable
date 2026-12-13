@@ -14,7 +14,7 @@ Vue 3 高性能表格组件库，提供社区核心、共享基础设施与七�
 | `@clarity/plugin-find` | 查找替换 | UNLICENSED |
 | `@clarity/plugin-format` | 条件格式（规则、数据条、色阶、图标集） | UNLICENSED |
 | `@clarity/plugin-sparkline` | 单元格迷你图 | UNLICENSED |
-| `@clarity/plugin-master-detail` | 主从表格（懒加载子表、实例内缓存） | MIT |
+| `@clarity/plugin-master-detail` | 主从表格（懒加载子表、实例内缓存） | UNLICENSED |
 
 仓库另含私有工作区包，不发布到 npm：
 
@@ -25,29 +25,21 @@ Vue 3 高性能表格组件库，提供社区核心、共享基础设施与七�
 
 ## 安装
 
-以下为消费端依赖配置；九个库包均配置 `publishConfig.access: 'public'`，但能否安装仍取决于所用包源与实际发行状态，不代表已在公共 npm 发布。试发布与正式审批的区别见下文。安装示例中的版本号与当前仓库锁定一致，精确 peer 范围以各包 `package.json` 为准。
+当前公共 npm 试发布范围仅限 MIT 核心包 `@clarity/shared` 与 `@clarity/xtable`（`trial` 标签，发布压缩包不含 sourcemap）。七个插件仍为工作区私有包，不能从公共 npm 安装。试发布与正式审批的区别见下文。安装示例中的版本号与当前仓库锁定一致，精确 peer 范围以各包 `package.json` 为准。
 
 ```bash
-pnpm add @clarity/xtable @clarity/shared vue@3.5.14 vue-i18n@11.4.13
-# 按需安装插件
-pnpm add @clarity/plugin-pivot @clarity/plugin-export
+pnpm add @clarity/xtable@trial @clarity/shared@trial vue@3.5.34 vue-i18n@11.4.13
 ```
 
 ## 快速开始
 
 本地启动 `pnpm dev` 后，可通过顶栏「文档」或 `https://localhost:3100/docs/overview` 浏览接入指南、包 API 与插件文档，支持搜索、代码复制和示例跳转。文档内容直接复用各包 README，维护方式见 [站点文档](site/README.md#文档站)。
 
-先按[核心快速开始](packages/xtable/README.md#快速开始)配置 UI 适配器、`loading` 指令与样式。即使关闭分页也需要 UI 适配器。以下注册片段接续该入口，在 `app.mount` 前执行：
+先按[核心快速开始](packages/xtable/README.md#快速开始)配置 UI 适配器、`loading` 指令与样式。即使关闭分页也需要 UI 适配器。在 `app.mount` 前导入核心样式：
 
 ```js
-import { registerTablePlugins } from '@clarity/xtable';
-import { PivotPlugin } from '@clarity/plugin-pivot';
-import { ExportPlugin } from '@clarity/plugin-export';
 import '@clarity/shared/theme/index.css';
 import '@clarity/xtable/theme/index.css';
-import '@clarity/plugin-pivot/theme/index.css';
-
-registerTablePlugins(app, [PivotPlugin, ExportPlugin]);
 ```
 
 ```vue
@@ -80,21 +72,19 @@ const columns = [
 import { createI18n } from 'vue-i18n';
 import sharedEn from '@clarity/shared/locales/en-us';
 import tableEn from '@clarity/xtable/locales/en-us';
-import pivotEn from '@clarity/plugin-pivot/locales/en-us';
-import exportEn from '@clarity/plugin-export/locales/en-us';
 
 const i18n = createI18n({
   legacy: false,
   locale: 'en-us',
   messages: { 'en-us': {} },
 });
-for (const msg of [sharedEn, tableEn, pivotEn, exportEn]) {
+for (const msg of [sharedEn, tableEn]) {
   i18n.global.mergeLocaleMessage('en-us', msg);
 }
 app.use(i18n);
 ```
 
-export、find、range、format 有独立语言资源，需按需导入；sparkline、master-detail 无自有语言资源。详见各包 README。
+工作区内若接入私有插件，再按需合并对应语言资源；sparkline、master-detail 无自有语言资源。详见各包 README。
 
 ## 开发
 
@@ -131,7 +121,7 @@ pnpm benchmark:pivot   # 各包另有 benchmark / benchmark:save / benchmark:che
 
 ## 发行状态
 
-九个库包已移除 `private`，仓库根包仍为私有 monorepo。`release:midea` / `release:npm` 配置为 `trial` 标签试发布，目标分别为 `https://npm.midea.com/repository/infra` 和 `https://registry.npmjs.org/`；脚本配置不证明已经发布或具备 registry 权限。
+仓库根包仍为私有 monorepo。当前仅 `@clarity/shared` 与 `@clarity/xtable` 可走 `release:midea` / `release:npm`（`trial` 标签试发布），目标分别为 `https://npm.midea.com/repository/infra` 和 `https://registry.npmjs.org/`；七个插件保持 `private`，不进入根发布脚本。脚本配置不证明已经发布或具备 registry 权限。发布压缩包通过 `files` 排除 `**/*.map`。
 
 正式审批状态仍为 `pending`，beta、alpha、rc 和 release dry-run 脚本走正式审批校验，当前会被阻止。试发布不授予商业使用许可；不要绕过 [`devkit/verify/release-approval.mjs`](devkit/verify/release-approval.mjs)，也不要把裸 `pnpm publish` / `npm publish` 当作已验证的发布流程。发行脚本使用 `pnpm publish` 以改写 `workspace:*`，并涉及版本、提交、标签和推送，执行前需另行确认授权。
 
@@ -139,5 +129,4 @@ pnpm benchmark:pivot   # 各包另有 benchmark / benchmark:save / benchmark:che
 
 - `@clarity/shared` — MIT，见 [packages/shared/LICENSE](packages/shared/LICENSE)
 - `@clarity/xtable` — MIT，见 [packages/xtable/LICENSE](packages/xtable/LICENSE)
-- `@clarity/plugin-master-detail` — MIT，见 [packages/plugin-master-detail/LICENSE](packages/plugin-master-detail/LICENSE)
-- 其余六个插件为 UNLICENSED，公开访问的发布配置不改变许可；许可与权属说明见各包的 `LICENSE` 和 `NOTICE.md`，例如 [export LICENSE](packages/plugin-export/LICENSE) 与 [NOTICE.md](packages/plugin-export/NOTICE.md)。
+- 七个插件均为 UNLICENSED；许可与权属说明见各包的 `LICENSE` 和 `NOTICE.md`，例如 [export LICENSE](packages/plugin-export/LICENSE) 与 [NOTICE.md](packages/plugin-export/NOTICE.md)。

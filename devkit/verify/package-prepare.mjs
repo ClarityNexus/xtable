@@ -151,28 +151,28 @@ export function prepare({ root, mode }) {
         externalLodash ||= /(?:from\s+|import\s*)["']lodash-es["']/.test(
           source,
         );
+        // 本地构建仍产出 sourcemap 供边界校验；发布压缩包不得包含 .map
+        const mapPath = resolve(root, 'packages', folder, `${file.path}.map`);
         assert.ok(
-          packed.files.some((entry) => entry.path === `${file.path}.map`),
-          `${folder}/${file.path} missing ESM sourcemap`,
+          existsSync(mapPath),
+          `${folder}/${file.path} missing local ESM sourcemap`,
+        );
+        const sourcemap = JSON.parse(readFileSync(mapPath, 'utf8'));
+        assert.ok(
+          !sourcemap.sources.some((source) =>
+            /node_modules[\\/]lodash-es[\\/]/.test(source),
+          ),
+          `${folder}/${file.path}.map ESM embeds lodash-es`,
         );
       }
       assert.ok(
         externalLodash,
         `${folder} ESM graph does not externalize lodash-es`,
       );
-      for (const file of packed.files.filter((entry) =>
-        /^es\/.*\.mjs\.map$/.test(entry.path),
-      )) {
-        const sourcemap = JSON.parse(
-          readFileSync(resolve(root, 'packages', folder, file.path), 'utf8'),
-        );
-        assert.ok(
-          !sourcemap.sources.some((source) =>
-            /node_modules[\\/]lodash-es[\\/]/.test(source),
-          ),
-          `${folder}/${file.path} ESM embeds lodash-es`,
-        );
-      }
+      assert.ok(
+        !packed.files.some((entry) => entry.path.endsWith('.map')),
+        `${folder} must not publish sourcemaps`,
+      );
       for (const file of cjsModules) {
         const source = readFileSync(
           resolve(root, 'packages', folder, file.path),

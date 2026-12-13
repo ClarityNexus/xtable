@@ -42,7 +42,8 @@
     "theme",
     "README.md",
     "LICENSE",
-    "NOTICE.md"
+    "NOTICE.md",
+    "!**/*.map"
   ],
   "scripts": {
     "build": "node build.mjs",

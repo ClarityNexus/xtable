@@ -35,9 +35,11 @@ const approvals = [
   'registryPermissions',
 ];
 
-const folders = [
-  'shared',
-  'xtable',
+/** 当前允许 trial 发布的 MIT 核心包 */
+const PUBLISHABLE_FOLDERS = ['shared', 'xtable'];
+
+/** 工作区保留、暂不公开发布的插件包 */
+const PRIVATE_PLUGIN_FOLDERS = [
   'plugin-pivot',
   'plugin-range',
   'plugin-find',
@@ -47,9 +49,11 @@ const folders = [
   'plugin-master-detail',
 ];
 
-const MIT_FOLDERS = new Set(['shared', 'xtable', 'plugin-master-detail']);
+const folders = [...PUBLISHABLE_FOLDERS, ...PRIVATE_PLUGIN_FOLDERS];
 const REGISTRY_KEYS = /** @type {const} */ (['midea', 'npm']);
 const VERIFY = 'node ../../devkit/verify/release-approval.mjs';
+/** 发布压缩包不得包含 sourcemap */
+const NO_SOURCEMAP = '!**/*.map';
 
 /**
  * @param {{ required?: boolean }} [options] - required 时缺省或非法 registry 直接断言失败
@@ -80,7 +84,7 @@ assert.ok(['pending', 'approved'].includes(policy.status));
 
 for (const key of approvals) assert.ok(Object.hasOwn(policy.approvals, key));
 
-const packageNames = new Set();
+const publishableNames = new Set();
 
 function assertPublishScript(script, mode, registryKey, tag) {
   assert.ok(typeof script === 'string' && script.length > 0);
@@ -103,25 +107,30 @@ function assertPublishScript(script, mode, registryKey, tag) {
   if (tag) assert.ok(script.includes(`--tag ${tag}`));
 }
 
-for (const folder of folders) {
+/**
+ * @param {string[]} files
+ */
+function assertNoSourcemapFiles(files) {
+  assert.ok(
+    files.includes(NO_SOURCEMAP),
+    `package files must exclude sourcemaps via ${NO_SOURCEMAP}`,
+  );
+}
+
+for (const folder of PUBLISHABLE_FOLDERS) {
   const metadata = JSON.parse(
     readFileSync(new URL(`${folder}/package.json`, root), 'utf8'),
   );
-  const expectedName =
-    folder === 'plugin-master-detail'
-      ? '@clarity/plugin-master-detail'
-      : `@clarity/${folder}`;
+  const expectedName = `@clarity/${folder}`;
 
   assert.equal(metadata.name, expectedName);
-  packageNames.add(metadata.name);
+  publishableNames.add(metadata.name);
   assert.equal(metadata.private, undefined);
-  assert.equal(
-    metadata.license,
-    MIT_FOLDERS.has(folder) ? 'MIT' : 'UNLICENSED',
-  );
+  assert.equal(metadata.license, 'MIT');
   assert.deepEqual(metadata.publishConfig, { access: 'public' });
   assert.ok(metadata.files.includes('LICENSE'));
   assert.ok(metadata.files.includes('NOTICE.md'));
+  assertNoSourcemapFiles(metadata.files);
 
   for (const file of ['LICENSE', 'NOTICE.md']) {
     assert.ok(readFileSync(new URL(`${folder}/${file}`, root), 'utf8').trim());
@@ -165,6 +174,33 @@ for (const folder of folders) {
   }
 }
 
+for (const folder of PRIVATE_PLUGIN_FOLDERS) {
+  const metadata = JSON.parse(
+    readFileSync(new URL(`${folder}/package.json`, root), 'utf8'),
+  );
+  const expectedName =
+    folder === 'plugin-master-detail'
+      ? '@clarity/plugin-master-detail'
+      : `@clarity/${folder}`;
+
+  assert.equal(metadata.name, expectedName);
+  assert.equal(metadata.private, true);
+  assert.equal(metadata.license, 'UNLICENSED');
+  assert.ok(metadata.files.includes('LICENSE'));
+  assert.ok(metadata.files.includes('NOTICE.md'));
+  assertNoSourcemapFiles(metadata.files);
+
+  for (const file of ['LICENSE', 'NOTICE.md']) {
+    assert.ok(readFileSync(new URL(`${folder}/${file}`, root), 'utf8').trim());
+  }
+}
+
+assert.deepEqual(
+  folders,
+  [...PUBLISHABLE_FOLDERS, ...PRIVATE_PLUGIN_FOLDERS],
+  'folder inventory drifted',
+);
+
 const isTrial =
   process.argv.includes('--trial') || process.argv.includes('--infra');
 const isRelease = process.argv.includes('--release');
@@ -184,11 +220,12 @@ if (isTrial || isRelease) {
 
       if (String(cwdPackage.name || '').startsWith('@clarity/')) {
         assert.ok(
-          packageNames.has(cwdPackage.name),
-          `Trial publish is limited to: ${[...packageNames].join(', ')}`,
+          publishableNames.has(cwdPackage.name),
+          `Trial publish is limited to: ${[...publishableNames].join(', ')}`,
         );
         assert.equal(cwdPackage.private, undefined);
         assert.deepEqual(cwdPackage.publishConfig, { access: 'public' });
+        assertNoSourcemapFiles(cwdPackage.files || []);
       }
     }
 
@@ -220,6 +257,6 @@ if (isTrial || isRelease) {
   }
 } else {
   console.log(
-    `[release-approval] Initialization verified; approval status: ${policy.status}; use release:midea | release:npm; policy: ${fileURLToPath(import.meta.url)}`,
+    `[release-approval] Initialization verified; publishable: ${[...publishableNames].join(', ')}; approval status: ${policy.status}; use release:midea | release:npm; policy: ${fileURLToPath(import.meta.url)}`,
   );
 }

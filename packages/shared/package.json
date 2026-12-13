@@ -47,7 +47,8 @@
     "theme",
     "README.md",
     "LICENSE",
-    "NOTICE.md"
+    "NOTICE.md",
+    "!**/*.map"
   ],
   "scripts": {
     "test": "vitest run",

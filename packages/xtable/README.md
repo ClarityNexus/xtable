@@ -26,7 +26,7 @@ Clarity XTable 的 Vue 3 社区核心表格，提供数据展示、编辑和行�
 ## 安装
 
 ```bash
-pnpm add @clarity/xtable @clarity/shared vue@3.5.34 vue-i18n@11.4.13
+pnpm add @clarity/xtable@trial @clarity/shared@trial vue@3.5.34 vue-i18n@11.4.13
 ```
 
 核心依赖共享包，并由应用提供 UI 适配器。示例版本与当前仓库锁定一致，精确 peer 范围以本包 `package.json` 为准。本包已配置公开访问，安装仍取决于包源与实际发行状态，见[发行状态](../../README.md#发行状态)。以下示例使用 Element Plus；也可实现符合共享协议的其他 UI 集成。

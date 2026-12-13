@@ -13,7 +13,7 @@ Clarity XTable 的共享基础设施，提供基础组件、虚拟滚动、DOM �
 ## 安装
 
 ```bash
-pnpm add @clarity/shared vue@3.5.14 vue-i18n@11.4.13
+pnpm add @clarity/shared@trial vue@3.5.34 vue-i18n@11.4.13
 ```
 
 以上为消费端依赖配置；示例版本与当前仓库锁定一致，精确 peer 范围以本包 `package.json` 为准。本包已配置公开访问，是否可从所用 registry 安装仍取决于实际发行状态，见[发行状态](../../README.md#发行状态)。仓库内使用 `workspace:*` 引用共享包。核心、插件和应用应使用同一共享包实例，保证注入键和类型扩展一致。
