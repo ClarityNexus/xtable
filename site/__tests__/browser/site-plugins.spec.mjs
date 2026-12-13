@@ -1,0 +1,70 @@
+import { test, expect } from '@playwright/test';
+
+test('plugins catalog shows tiers, compare table and links to demos', async ({
+  page,
+}) => {
+  await page.goto('/plugins');
+  await expect(
+    page.getByRole('heading', { name: '按业务装配专业能力', exact: true }),
+  ).toBeVisible();
+  await expect(
+    page.locator('.site-top-nav a[aria-current="page"]'),
+  ).toHaveText('插件');
+  await expect(
+    page.getByRole('heading', { name: '包装分档', exact: true }),
+  ).toBeVisible();
+  await expect(
+    page.getByRole('heading', { name: '引擎', exact: true }),
+  ).toBeVisible();
+  await expect(
+    page.getByRole('heading', { name: '专业', exact: true }),
+  ).toBeVisible();
+  await expect(
+    page.getByRole('heading', { name: '旗舰', exact: true }),
+  ).toBeVisible();
+  await expect(
+    page.getByRole('heading', { name: '能力对照', exact: true }),
+  ).toBeVisible();
+  await expect(page.locator('.site-plugins-list > li')).toHaveCount(7);
+
+  const pivot = page.locator('.site-plugins-list > li').filter({
+    has: page.getByRole('heading', { name: '透视分析', exact: true }),
+  });
+  await expect(
+    pivot.getByRole('link', { name: '示例', exact: true }),
+  ).toHaveAttribute('href', '/demos/pivot');
+  await expect(
+    pivot.getByRole('link', { name: '文档', exact: true }),
+  ).toHaveAttribute('href', '/docs/pivot');
+  await pivot.getByRole('link', { name: '示例', exact: true }).click();
+  await expect(page).toHaveURL(/\/demo\/pivot$/);
+});
+
+test('docs sidebar bridges to plugins catalog and back via context link', async ({
+  page,
+}) => {
+  await page.goto('/docs/overview');
+  await expect(
+    page.getByRole('heading', { name: '专业插件', exact: true }),
+  ).toBeVisible();
+
+  const catalog = page
+    .locator('[aria-label="文档目录"]')
+    .getByRole('link', { name: '包装分档与目录', exact: true });
+  await expect(catalog).toHaveAttribute('href', '/plugins');
+  await catalog.click();
+  await expect(page).toHaveURL(/\/plugins$/);
+  await expect(
+    page.getByRole('heading', { name: '按业务装配专业能力', exact: true }),
+  ).toBeVisible();
+
+  await page.goto('/docs/pivot');
+  await expect(
+    page.locator('.docs-context').getByRole('link', { name: '包装分档' }),
+  ).toHaveAttribute('href', '/plugins');
+  await page
+    .locator('.docs-context')
+    .getByRole('link', { name: '包装分档' })
+    .click();
+  await expect(page).toHaveURL(/\/plugins$/);
+});
