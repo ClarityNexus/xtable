@@ -2,6 +2,8 @@
 
 面向 Vue 3 业务应用的表格组件。先接入社区核心，再按业务需求装配透视、导出、框选等独立插件。
 
+选型与包装分档见[插件目录](/plugins)；具体安装与 API 见侧栏「专业插件」各篇。
+
 ## 接入路线
 
 1. 按[核心快速开始](../../../packages/xtable/README.md#快速开始)配置应用入口并渲染第一张表格。
@@ -16,18 +18,18 @@
 
 | 需求 | 阅读入口 | 示例 |
 | --- | --- | --- |
-| 数据、列、编辑、选择、树形、虚拟滚动 | [核心表格](../../../packages/xtable/README.md) | [基础示例](/examples/data) |
-| UI 控件协议、共享主题、国际化 | [共享能力](../../../packages/shared/README.md) | [样式示例](/examples/style) |
-| 聚合、图表、下钻、远程分析 | [透视插件](../../../packages/plugin-pivot/README.md) | [透视示例](/examples/pivot) |
-| CSV、XLSX、打印 | [导出插件](../../../packages/plugin-export/README.md) | [导出示例](/examples/export) |
-| 多单元格复制、粘贴、填充 | [区域插件](../../../packages/plugin-range/README.md) | [框选示例](/examples/range) |
-| 单据、BOM、受控配置 | [制造场景](../../../packages/manufacturing-scenes/README.md) | [单据示例](/examples/doc-line) |
+| 数据、列、编辑、选择、树形、虚拟滚动 | [核心表格](../../../packages/xtable/README.md) | [基础示例](/demos/data) |
+| UI 控件协议、共享主题、国际化 | [共享能力](../../../packages/shared/README.md) | [样式示例](/demos/style) |
+| 聚合、图表、下钻、远程分析 | [透视插件](../../../packages/plugin-pivot/README.md) | [透视示例](/demos/pivot) |
+| CSV、XLSX、打印 | [导出插件](../../../packages/plugin-export/README.md) | [导出示例](/demos/export) |
+| 多单元格复制、粘贴、填充 | [区域插件](../../../packages/plugin-range/README.md) | [框选示例](/demos/range) |
+| 单据、BOM、受控配置 | [制造场景](../../../packages/manufacturing-scenes/README.md) | [单据示例](/demos/doc-line) |
 
 ## 性能与测量
 
 开启双向虚拟滚动后，表格只挂载视窗内的行与列，滚动时按缓冲回收与补齐 DOM；数据规模不应再线性放大整表节点数。行高测量、列宽解析、合并单元格与插件会叠加额外成本，这些路径由对应示例与单元 / 浏览器测试覆盖。
 
-[虚拟滚动示例](/examples/virtual)按可调行列规模展示上述行为，用来核对目标数量级下的滚动与交互。仓库用 Playwright 生产夹具对 tall / wide 等固定场景做挂载、滚动、卸载的版本回归；需要与其他虚拟化实现对照时，同一文档给出夹具边界与复现命令。方法、场景与样本见 [Virtual Scroll Baseline](../../../packages/xtable/__tests__/browser/PERFORMANCE.md)。
+[虚拟滚动示例](/demos/virtual)按可调行列规模展示上述行为，用来核对目标数量级下的滚动与交互。仓库用 Playwright 生产夹具对 tall / wide 等固定场景做挂载、滚动、卸载的版本回归；需要与其他虚拟化实现对照时，同一文档给出夹具边界与复现命令。方法、场景与样本见 [Virtual Scroll Baseline](../../../packages/xtable/__tests__/browser/PERFORMANCE.md)。
 
 ## 常见接入问题
 

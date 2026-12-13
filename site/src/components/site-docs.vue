@@ -61,17 +61,44 @@ const groups = computed(() => {
         Number(left.title.toLocaleLowerCase().includes(search)),
     );
 
-  return [...new Set(pages.map((item) => item.group))].map((title) => ({
-    title,
-    pages: pages.filter((item) => item.group === title),
-  }));
+  return [...new Set(pages.map((item) => item.group))].map((title) => {
+    const groupPages = pages.filter((item) => item.group === title);
+
+    // 专业插件组首项接到包装页：选型在 /plugins，API 文档仍在本组
+    if (title === '专业插件' && !search) {
+      return {
+        title,
+        pages: [
+          {
+            id: 'plugins-catalog',
+            title: '包装分档与目录',
+            href: '/plugins',
+          },
+          ...groupPages,
+        ],
+      };
+    }
+
+    return { title, pages: groupPages };
+  });
 });
 
 /** 打开首个搜索结果，无匹配时保留当前页面 */
 function openSearchResult() {
   const result = groups.value[0]?.pages[0];
 
-  if (result) navigateSite(`/docs/${result.id}`);
+  if (!result) return;
+
+  navigateSite(result.href || `/docs/${result.id}`);
+}
+
+/**
+ * 侧栏条目目标地址
+ * @param {{ id: string, href?: string }} item 侧栏条目
+ * @returns {string} 站内可导航 href
+ */
+function docsNavHref(item) {
+  return item.href ? siteHref(item.href) : siteHref(`/docs/${item.id}`);
 }
 
 /**
@@ -104,7 +131,13 @@ function resolveLinkChild(child) {
     return;
   }
 
-  if (href.startsWith('/docs/') || href.startsWith('/examples/')) {
+  if (
+    href.startsWith('/docs/') ||
+    href.startsWith('/demos/') ||
+    href.startsWith('/demo/') ||
+    href === '/plugins' ||
+    href.startsWith('/plugins/')
+  ) {
     applyParsedSiteHref(child, href);
 
     return;
@@ -441,8 +474,10 @@ onBeforeUnmount(() => {
           <a
             v-for="item in group.pages"
             :key="item.id"
-            :href="siteHref(`/docs/${item.id}`)"
-            :aria-current="current.id === item.id ? 'page' : undefined"
+            :href="docsNavHref(item)"
+            :aria-current="
+              !item.href && current.id === item.id ? 'page' : undefined
+            "
           >
             {{ item.title }}
             <template v-if="item.excerpt">
@@ -459,14 +494,22 @@ onBeforeUnmount(() => {
     <div class="docs-content">
       <div class="docs-context">
         <span>{{ current.group }} / {{ current.title }}</span>
-        <template v-if="current.demo">
+        <div class="docs-context-actions">
+          <a
+            v-if="current.group === '专业插件'"
+            class="docs-context-link"
+            :href="siteHref('/plugins')"
+          >
+            包装分档
+          </a>
           <button
+            v-if="current.demo"
             type="button"
             @click="emit('open-example', current.demo)"
           >
             查看示例
           </button>
-        </template>
+        </div>
       </div>
       <p
         class="docs-copy-status"

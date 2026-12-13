@@ -30,7 +30,7 @@ test('UI library guides expand by keyboard without adding a Mdesign3 demo', asyn
   await expect(mdesign.getByRole('link')).toHaveCount(0);
   await element.locator('summary').press('Space');
   await element.getByRole('link', { name: '查看基础示例' }).click();
-  await expect(page).toHaveURL(/\/examples\/data$/);
+  await expect(page).toHaveURL(/\/demos\/data$/);
 });
 
 test('documentation code panel keeps dark chrome geometry', async ({
@@ -263,7 +263,7 @@ test('home, documentation and examples share header and content widths', async (
     route.fulfill({ contentType: 'text/css', body: '' }),
   );
   const headers = [];
-  for (const route of ['', 'docs/overview', 'examples/data']) {
+  for (const route of ['', 'docs/overview', 'demos/data']) {
     await page.goto(route ? `/${route}` : '/');
     await expect(
       page.getByRole('navigation', { name: '网站导航' }),
@@ -303,7 +303,7 @@ test('home, documentation and examples share header and content widths', async (
     const content = page.locator(
       route.startsWith('docs')
         ? '.docs-layout'
-        : route.startsWith('examples')
+        : route.startsWith('demos')
           ? '.site-demo'
           : '.site-hero-inner',
     );
@@ -339,23 +339,23 @@ test('skip navigation preserves routes and example changes survive refresh', asy
   await page.keyboard.press('Enter');
   await expect(page.locator('#main')).toBeFocused();
   await expect(page).toHaveURL(/\/docs\/overview$/);
-  await page.goto('/examples/data');
+  await page.goto('/demos/data');
   await page.getByRole('tab', { name: '列配置', exact: true }).click();
-  await expect(page).toHaveURL(/\/examples\/columns$/);
+  await expect(page).toHaveURL(/\/demos\/columns$/);
   await page.reload();
   await expect(
     page.getByRole('tab', { name: '列配置', exact: true }),
   ).toHaveAttribute('aria-selected', 'true');
   await page.getByRole('radio', { name: '制造业场景', exact: true }).check();
-  await expect(page).toHaveURL(/\/examples\/exception-board$/);
+  await expect(page).toHaveURL(/\/demos\/exception-board$/);
   await page.getByRole('radio', { name: '功能示例', exact: true }).check();
-  await expect(page).toHaveURL(/\/examples\/columns$/);
+  await expect(page).toHaveURL(/\/demos\/columns$/);
 });
 
 test('invalid identifiers fall back without crashing', async ({ page }) => {
   await page.goto('/docs/unknown');
   await expect(page.locator('.docs-article h1')).toHaveText('XTable 文档');
-  await page.goto('/examples/unknown');
+  await page.goto('/demos/unknown');
   await expect(
     page.getByRole('tab', { name: '基础', exact: true }),
   ).toHaveAttribute('aria-selected', 'true');
@@ -457,7 +457,7 @@ test('docs support deep links, search, chapter navigation and example handoff', 
   );
   expect(overflow).toBe(false);
   await viewExample.click();
-  await expect(page).toHaveURL(/\/examples\/data$/);
+  await expect(page).toHaveURL(/\/demos\/data$/);
   await expect(page.locator('.site-demo-view')).toBeVisible();
   await page.goBack();
   await expect(page.locator('.docs-article h1')).toHaveText('@clarity/xtable');

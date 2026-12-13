@@ -203,6 +203,28 @@
   color: var(--site-muted);
 }
 
+.docs-context-actions {
+  display: flex;
+  flex-shrink: 0;
+  gap: 10px;
+  align-items: center;
+}
+
+.docs-context-link {
+  font-weight: 600;
+  color: var(--site-ink);
+  text-decoration: none;
+  border-bottom: 1px solid color-mix(in srgb, var(--site-ink) 22%, transparent);
+  transition:
+    color var(--m-out) var(--m-ease),
+    border-color var(--m-out) var(--m-ease);
+}
+
+.docs-context-link:hover {
+  color: var(--site-accent);
+  border-bottom-color: color-mix(in srgb, var(--site-accent) 50%, transparent);
+}
+
 .docs-context button {
   flex-shrink: 0;
   padding: 8px 12px;

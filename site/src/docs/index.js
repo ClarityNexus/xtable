@@ -39,7 +39,7 @@ export const docPages = [
   {
     id: 'pivot',
     title: '透视分析',
-    group: '可选插件',
+    group: '专业插件',
     content: pivot,
     source: 'packages/plugin-pivot/README.md',
     demo: 'pivot',
@@ -47,7 +47,7 @@ export const docPages = [
   {
     id: 'export',
     title: '导入、导出与打印',
-    group: '可选插件',
+    group: '专业插件',
     content: exportDocs,
     source: 'packages/plugin-export/README.md',
     demo: 'export',
@@ -55,7 +55,7 @@ export const docPages = [
   {
     id: 'range',
     title: '区域框选',
-    group: '可选插件',
+    group: '专业插件',
     content: range,
     source: 'packages/plugin-range/README.md',
     demo: 'range',
@@ -63,7 +63,7 @@ export const docPages = [
   {
     id: 'find',
     title: '查找替换',
-    group: '可选插件',
+    group: '专业插件',
     content: find,
     source: 'packages/plugin-find/README.md',
     demo: 'find',
@@ -71,7 +71,7 @@ export const docPages = [
   {
     id: 'format',
     title: '条件格式',
-    group: '可选插件',
+    group: '专业插件',
     content: format,
     source: 'packages/plugin-format/README.md',
     demo: 'format',
@@ -79,7 +79,7 @@ export const docPages = [
   {
     id: 'sparkline',
     title: '迷你图',
-    group: '可选插件',
+    group: '专业插件',
     content: sparkline,
     source: 'packages/plugin-sparkline/README.md',
     demo: 'sparkline',
@@ -87,7 +87,7 @@ export const docPages = [
   {
     id: 'master-detail',
     title: '主从表格',
-    group: '可选插件',
+    group: '专业插件',
     content: masterDetail,
     source: 'packages/plugin-master-detail/README.md',
     demo: 'master-detail',

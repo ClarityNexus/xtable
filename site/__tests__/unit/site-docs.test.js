@@ -49,8 +49,18 @@ describe('documentation', () => {
     const wrapper = mount(SiteDocs);
     expect(wrapper.find('.docs-article h1').text()).toBe('XTable 文档');
     expect(wrapper.find('.docs-code').exists()).toBe(false);
-    expect(decodeURI(wrapper.find('.docs-article a').attributes('href'))).toBe(
-      '/docs/table#快速开始',
+    expect(
+      decodeURI(
+        wrapper
+          .find('.docs-article a[href*="/docs/table"]')
+          .attributes('href'),
+      ),
+    ).toBe('/docs/table#快速开始');
+    expect(
+      wrapper.find('.docs-article a[href="/plugins"]').attributes('href'),
+    ).toBe('/plugins');
+    expect(wrapper.find('[aria-label="文档目录"]').text()).toContain(
+      '包装分档与目录',
     );
     expect(wrapper.find('[aria-label="本页章节"]').text()).toContain(
       '接入路线',
