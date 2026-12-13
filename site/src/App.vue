@@ -246,7 +246,7 @@ async function loadStars() {
 
 const page = ref('home');
 
-/** 首页与插件目录共用站级页脚；文档 / 示例工作台不挂 */
+/** 首页与专业插件页共用站级页脚；文档 / 示例工作台不挂 */
 const showSiteFoot = computed(
   () => page.value === 'home' || page.value === 'plugins',
 );

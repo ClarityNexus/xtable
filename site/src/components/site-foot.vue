@@ -73,7 +73,7 @@ const columns = [
       { label: '文档', href: siteHref('/docs/overview') },
       { label: '核心表格', href: siteHref('/docs/table') },
       { label: '共享能力', href: siteHref('/docs/shared') },
-      { label: '插件目录', href: siteHref('/plugins') },
+      { label: '专业插件', href: siteHref('/plugins') },
       { label: '透视插件', href: siteHref('/docs/pivot') },
     ],
   },
