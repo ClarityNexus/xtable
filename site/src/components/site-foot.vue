@@ -1,12 +1,12 @@
 <script setup>
-import { siteHref } from '../hooks/site-route';
+import { navigateSite, siteHref } from '../hooks/site-route';
 import SiteMarkIcon from './site-mark-icon.vue';
 import SiteFootMark from './site-foot-mark.vue';
 
 const GH_URL = 'https://github.com/ClarityNexus/vtable';
 
 /**
- * 站内 #start 滚到接入区；避免破坏 history 路由
+ * 站内 #start 滚到接入区；当前页无接入区时回首页
  * @param {MouseEvent} event 点击事件
  */
 function onFootClick(event) {
@@ -18,13 +18,18 @@ function onFootClick(event) {
 
   if (!(anchor instanceof HTMLAnchorElement)) return;
 
+  event.preventDefault();
+
   const main = document.getElementById('main');
 
   const start = document.getElementById('start');
 
-  if (!(main instanceof HTMLElement) || !(start instanceof HTMLElement)) return;
+  if (!(main instanceof HTMLElement) || !(start instanceof HTMLElement)) {
+    navigateSite('/');
 
-  event.preventDefault();
+    return;
+  }
+
   const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
   const margin =
@@ -44,22 +49,22 @@ const columns = [
   {
     title: '能力',
     links: [
-      { label: '虚拟滚动', href: siteHref('/examples/virtual') },
-      { label: '树形数据', href: siteHref('/examples/tree') },
-      { label: '分组', href: siteHref('/examples/group') },
-      { label: '编辑与拖拽', href: siteHref('/examples/edit') },
-      { label: '透视分析', href: siteHref('/examples/pivot') },
-      { label: '数据导出', href: siteHref('/examples/export') },
-      { label: '区域框选', href: siteHref('/examples/range') },
+      { label: '虚拟滚动', href: siteHref('/demos/virtual') },
+      { label: '树形数据', href: siteHref('/demos/tree') },
+      { label: '分组', href: siteHref('/demos/group') },
+      { label: '编辑与拖拽', href: siteHref('/demos/edit') },
+      { label: '透视分析', href: siteHref('/demos/pivot') },
+      { label: '数据导出', href: siteHref('/demos/export') },
+      { label: '区域框选', href: siteHref('/demos/range') },
     ],
   },
   {
     title: '场景',
     links: [
-      { label: '单据行', href: siteHref('/examples/doc-line') },
-      { label: '主从明细', href: siteHref('/examples/master-detail') },
-      { label: '异常看板', href: siteHref('/examples/exception-board') },
-      { label: '全部示例', href: siteHref('/examples/data') },
+      { label: '单据行', href: siteHref('/demos/doc-line') },
+      { label: '主从明细', href: siteHref('/demos/master-detail') },
+      { label: '异常看板', href: siteHref('/demos/exception-board') },
+      { label: '全部示例', href: siteHref('/demos/data') },
     ],
   },
   {
@@ -68,8 +73,8 @@ const columns = [
       { label: '文档', href: siteHref('/docs/overview') },
       { label: '核心表格', href: siteHref('/docs/table') },
       { label: '共享能力', href: siteHref('/docs/shared') },
+      { label: '插件目录', href: siteHref('/plugins') },
       { label: '透视插件', href: siteHref('/docs/pivot') },
-      { label: '导出插件', href: siteHref('/docs/export') },
     ],
   },
   {
@@ -77,6 +82,7 @@ const columns = [
     links: [
       { label: '快速接入', href: '#start' },
       { label: '制造场景', href: siteHref('/docs/manufacturing') },
+      { label: '导出插件', href: siteHref('/docs/export') },
     ],
   },
 ];

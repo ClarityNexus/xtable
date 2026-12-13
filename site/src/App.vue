@@ -28,6 +28,7 @@ import Format from './components/format.vue';
 import Range from './components/range.vue';
 import Sparkline from './components/sparkline.vue';
 import SiteHome from './components/site-home.vue';
+import SiteFoot from './components/site-foot.vue';
 import SiteMarkIcon from './components/site-mark-icon.vue';
 import { scenes } from './scenes';
 import { useSite } from './hooks/use-site';
@@ -41,6 +42,10 @@ import { integrations, useUiIntegration } from './hooks/use-ui-integration';
 
 const SiteDocs = defineAsyncComponent(
   () => import('./components/site-docs.vue'),
+);
+
+const SitePlugins = defineAsyncComponent(
+  () => import('./components/site-plugins.vue'),
 );
 
 const SiteSource = defineAsyncComponent(
@@ -241,6 +246,11 @@ async function loadStars() {
 
 const page = ref('home');
 
+/** 首页与插件目录共用站级页脚；文档 / 示例工作台不挂 */
+const showSiteFoot = computed(
+  () => page.value === 'home' || page.value === 'plugins',
+);
+
 const docPage = ref('overview');
 
 const docAnchor = ref('');
@@ -277,34 +287,59 @@ const demoView = computed(() => current.value.component);
 
 const mainScroll = ref(null);
 
-/** 同步可分享的文档与示例地址，并支持浏览器前进、后退 */
+/**
+ * 应用文档路由状态
+ * @param {string} id 文档页标识
+ * @param {string} anchor URL hash（未解码）
+ */
+function applyDocsRoute(id, anchor) {
+  page.value = 'docs';
+  docPage.value = id;
+
+  try {
+    docAnchor.value = decodeURIComponent(anchor);
+  } catch {
+    docAnchor.value = '';
+  }
+}
+
+/**
+ * 应用示例路由状态
+ * @param {string} id 示例标识
+ */
+function applyDemoRoute(id) {
+  page.value = 'examples';
+  currentDemo.value = demos.some((item) => item.id === id) ? id : demos[0].id;
+  lastDemo.value[directory.value] = currentDemo.value;
+}
+
+/** 同步可分享的文档、插件与示例地址，并支持浏览器前进、后退 */
 function syncRoute() {
   const { path, anchor } = readSiteRoute();
 
-  const [target, id] = path.split('/').filter(Boolean);
+  let [target, id] = path.split('/').filter(Boolean);
 
-  if (!['docs', 'examples'].includes(target) || !id) {
+  // 旧路径 /examples/*、/demo/* 归一到 /demos/*（同帧处理，不依赖尚未注册的 popstate）
+  if (target === 'examples' || target === 'demo') {
+    id = id || demos[0].id;
+    navigateSite(`/demos/${id}`, { hash: anchor, replace: true });
+    target = 'demos';
+  }
+
+  if (target === 'plugins') {
+    page.value = 'plugins';
+
+    return;
+  }
+
+  if (!['docs', 'demos'].includes(target) || !id) {
     page.value = 'home';
 
     return;
   }
 
-  if (target === 'docs') {
-    page.value = 'docs';
-    docPage.value = id;
-
-    try {
-      docAnchor.value = decodeURIComponent(anchor);
-    } catch {
-      docAnchor.value = '';
-    }
-  } else {
-    page.value = 'examples';
-
-    currentDemo.value = demos.some((item) => item.id === id) ? id : demos[0].id;
-
-    lastDemo.value[directory.value] = currentDemo.value;
-  }
+  if (target === 'docs') applyDocsRoute(id, anchor);
+  else applyDemoRoute(id);
 }
 
 /**
@@ -314,7 +349,7 @@ function syncRoute() {
 function selectDemo(id) {
   if (!demos.some((demo) => demo.id === id)) return;
 
-  navigateSite(`/examples/${id}`);
+  navigateSite(`/demos/${id}`);
 }
 
 /**
@@ -542,7 +577,6 @@ function syncShellScroll() {
 
   const top = el.scrollTop;
 
-  /* 与 tasteskill work-frame 3D 展平行程接近：约半屏内完成 */
   const span = Math.max(220, Math.min(520, el.clientHeight * 0.55));
 
   const progress = Math.min(1, Math.max(0, top / span));
@@ -615,6 +649,7 @@ watch(docPage, () => {
       'is-scrolled': shellScrolled || page !== 'home',
       'is-examples': page !== 'home',
       'is-docs': page === 'docs',
+      'is-plugins': page === 'plugins',
     }"
     @click="onSiteLinkClick"
   >
@@ -651,7 +686,13 @@ watch(docPage, () => {
             文档
           </a>
           <a
-            :href="siteHref(`/examples/${currentDemo}`)"
+            :href="siteHref('/plugins')"
+            :aria-current="page === 'plugins' ? 'page' : undefined"
+          >
+            插件
+          </a>
+          <a
+            :href="siteHref(`/demos/${currentDemo}`)"
             :aria-current="page === 'examples' ? 'page' : undefined"
           >
             示例
@@ -747,6 +788,9 @@ watch(docPage, () => {
             @open-example="openExample"
           />
         </template>
+        <template v-else-if="page === 'plugins'">
+          <SitePlugins key="plugins" />
+        </template>
         <template v-else>
           <div
             key="examples"
@@ -758,10 +802,13 @@ watch(docPage, () => {
                   class="site-directory"
                   role="radiogroup"
                   aria-label="示例目录"
+                  :style="{
+                    '--site-directory-cols': directories.length,
+                    '--site-directory-i': directory === 'scenes' ? 1 : 0,
+                  }"
                 >
                   <span
                     class="site-directory-slider"
-                    :class="{ 'is-scenes': directory === 'scenes' }"
                     aria-hidden="true"
                   />
                   <label
@@ -870,6 +917,7 @@ watch(docPage, () => {
           </div>
         </template>
       </Transition>
+      <SiteFoot v-if="showSiteFoot" />
     </main>
   </div>
 </template>
@@ -880,94 +928,5 @@ watch(docPage, () => {
   position: relative;
   height: 100%;
   overflow: hidden;
-}
-
-.site-directory {
-  position: relative;
-  box-sizing: border-box;
-  display: grid;
-  flex-shrink: 0;
-  grid-template-columns: repeat(2, 1fr);
-  min-height: 32px;
-  padding: 2px;
-  font-family: inherit;
-  font-size: 12px;
-  font-weight: 500;
-  background: color-mix(in srgb, var(--site-paper) 40%, transparent);
-  backdrop-filter: blur(12px);
-  border: 1px solid color-mix(in srgb, var(--site-paper) 90%, transparent);
-  border-radius: 10px;
-  box-shadow: inset 0 0 0 1px
-    color-mix(in srgb, var(--site-ink) 3%, transparent);
-}
-
-.site-directory-item {
-  position: relative;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  min-height: 26px;
-  padding: 0 12px;
-  color: var(--site-muted);
-  white-space: nowrap;
-  cursor: pointer;
-  border-radius: 7px;
-  transition: color var(--m-out) var(--m-ease);
-}
-
-.site-directory-item input {
-  position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-  margin: 0;
-  cursor: pointer;
-  opacity: 0;
-}
-
-.site-directory-item:hover,
-.site-directory-item:has(input:checked) {
-  color: var(--site-ink);
-}
-
-.site-directory-slider {
-  position: absolute;
-  top: 3px;
-  bottom: 3px;
-  left: 3px;
-  width: calc((100% - 6px) / 2);
-  pointer-events: none;
-  background: rgb(255 255 255);
-  border-radius: 7px;
-  box-shadow:
-    0 0 0 1px color-mix(in srgb, var(--site-ink) 5%, transparent),
-    0 1px 3px color-mix(in srgb, var(--site-ink) 8%, transparent);
-  transition: transform var(--m-slide) var(--m-ease);
-}
-
-.site-directory-slider.is-scenes {
-  transform: translateX(100%);
-}
-
-.site-directory-item:has(input:focus-visible) {
-  outline: 2px solid var(--site-accent);
-  outline-offset: 1px;
-}
-
-@media (width <= 640px) {
-  .site-directory {
-    min-height: 38px;
-  }
-
-  .site-directory-item {
-    min-height: 32px;
-  }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .site-directory-item,
-  .site-directory-slider {
-    transition: none;
-  }
 }
 </style>

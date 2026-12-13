@@ -52,6 +52,7 @@ import './styles/motion.css';
 import './styles/table.scss';
 import './styles/site.css';
 import './styles/docs.css';
+import './styles/plugins.css';
 
 document.documentElement.dataset.motion = '';
 

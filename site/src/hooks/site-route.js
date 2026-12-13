@@ -189,7 +189,11 @@ export function onSiteLinkClick(event) {
 
   const root = parsed.path.split('/').filter(Boolean)[0];
 
-  if (parsed.path !== '/' && !['docs', 'examples'].includes(root)) return;
+  if (
+    parsed.path !== '/' &&
+    !['docs', 'demos', 'demo', 'examples', 'plugins'].includes(root)
+  )
+    return;
 
   event.preventDefault();
   navigateSite(parsed.path, { hash: parsed.hash });
