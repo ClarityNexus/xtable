@@ -35,7 +35,6 @@
   --site-fs-title: 16px;
   --site-fs-h2: clamp(22px, 2.4vw, 30px);
 
-  /* 对齐 tasteskill .hero-copy h1 */
   --site-fs-display: clamp(40px, 6vw, 72px);
   --site-lh-tight: 1.02;
   --site-lh-snug: 1.32;
