@@ -8,15 +8,15 @@ import {
   onDeactivated,
   onBeforeUnmount,
 } from 'vue';
-import { ClarityXTable } from '@clarity/xtable';
-import { PivotEditor } from '@clarity/plugin-pivot';
+import { ClarityXTable } from '@claritynexus/xtable';
+import { PivotEditor } from '@claritynexus/plugin-pivot';
 import {
   createPivotRemoteSession,
   createPivotRemoteHttpAdapter,
   createLocalPivotRemoteAdapter,
-} from '@clarity/plugin-pivot/utils/pivot-remote';
-import { generateCsv } from '@clarity/plugin-export/utils/csv';
-import { saveBlob } from '@clarity/plugin-export/utils/download';
+} from '@claritynexus/plugin-pivot/utils/pivot-remote';
+import { generateCsv } from '@claritynexus/plugin-export/utils/csv';
+import { saveBlob } from '@claritynexus/plugin-export/utils/download';
 import Layout from './layout.vue';
 import PanelGroup from './panel-group.vue';
 import FieldBlock from './field-block.vue';

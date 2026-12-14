@@ -1,4 +1,4 @@
-import { formatNumber, numberFormat } from '@clarity/shared';
+import { formatNumber, numberFormat } from '@claritynexus/shared';
 
 describe('数字格式', () => {
   it('按类型格式化数字、百分比和日期', () => {

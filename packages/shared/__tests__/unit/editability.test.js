@@ -1,4 +1,4 @@
-import { isColumnAlwaysEditable } from '@clarity/shared';
+import { isColumnAlwaysEditable } from '@claritynexus/shared';
 
 describe('isColumnAlwaysEditable', () => {
   it('识别 ALL / true / 函数真值', () => {

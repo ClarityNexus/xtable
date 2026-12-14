@@ -19,19 +19,19 @@ import {
 function manifests() {
   return [
     {
-      name: '@clarity/shared',
+      name: '@claritynexus/shared',
       version: '0.0.1',
       peerDependencies: { vue: '3.5.34' },
     },
     {
-      name: '@clarity/xtable',
+      name: '@claritynexus/xtable',
       version: '0.0.1',
-      peerDependencies: { '@clarity/shared': '0.0.1', vue: '3.5.34' },
+      peerDependencies: { '@claritynexus/shared': '0.0.1', vue: '3.5.34' },
     },
     {
-      name: '@clarity/plugin-pivot',
+      name: '@claritynexus/plugin-pivot',
       version: '0.0.1',
-      peerDependencies: { '@clarity/shared': '0.0.1', vue: '3.5.34' },
+      peerDependencies: { '@claritynexus/shared': '0.0.1', vue: '3.5.34' },
     },
   ];
 }
@@ -49,7 +49,7 @@ describe('runtime peer contract', () => {
     packages[2].private = true;
     packages[2].license = 'UNLICENSED';
     packages.push({
-      name: '@clarity/manufacturing-scenes',
+      name: '@claritynexus/manufacturing-scenes',
       private: true,
       version: '0.0.0',
     });
@@ -71,7 +71,7 @@ describe('runtime peer contract', () => {
 
       expect(verifyPeerContract(root)).toBe(3);
       expect(readFileSync(pluginPath, 'utf8')).toBe(original);
-      packages[2].peerDependencies['@clarity/shared'] = '^0.0.1';
+      packages[2].peerDependencies['@claritynexus/shared'] = '^0.0.1';
       const invalid = JSON.stringify(packages[2]);
 
       writeFileSync(pluginPath, invalid);
@@ -87,7 +87,7 @@ describe('runtime peer contract', () => {
     (version) => {
       const packages = manifests();
 
-      packages[1].peerDependencies['@clarity/shared'] = version;
+      packages[1].peerDependencies['@claritynexus/shared'] = version;
       expect(() => assertPeerContract(packages)).toThrow('must declare shared');
     },
   );
@@ -95,12 +95,12 @@ describe('runtime peer contract', () => {
   it('checks optional internal peers against their actual release version', () => {
     const packages = manifests();
 
-    packages[1].peerDependencies['@clarity/plugin-pivot'] = '0.0.2';
+    packages[1].peerDependencies['@claritynexus/plugin-pivot'] = '0.0.2';
     packages[1].peerDependenciesMeta = {
-      '@clarity/plugin-pivot': { optional: true },
+      '@claritynexus/plugin-pivot': { optional: true },
     };
     expect(() => assertPeerContract(packages)).toThrow('tested');
-    packages[1].peerDependencies['@clarity/plugin-pivot'] = '0.0.1';
+    packages[1].peerDependencies['@claritynexus/plugin-pivot'] = '0.0.1';
     expect(assertPeerContract(packages)).toBe(3);
   });
 
@@ -113,7 +113,7 @@ describe('runtime peer contract', () => {
     expect(() => assertPeerContract([...packages, packages[1]])).toThrow(
       'Duplicate package names',
     );
-    packages[1].peerDependencies['@clarity/unknown'] = '0.0.1';
+    packages[1].peerDependencies['@claritynexus/unknown'] = '0.0.1';
     expect(() => assertPeerContract(packages)).toThrow('unknown internal peer');
   });
 
@@ -123,7 +123,7 @@ describe('runtime peer contract', () => {
     packages[1].peerDependencies.vue = '^3.5.0';
     expect(() => assertPeerContract(packages)).toThrow('Vue');
     packages[1].peerDependencies.vue = '3.5.34';
-    packages[1].dependencies = { '@clarity/shared': '0.0.1' };
+    packages[1].dependencies = { '@claritynexus/shared': '0.0.1' };
     expect(() => assertPeerContract(packages)).toThrow('host runtime');
   });
 });

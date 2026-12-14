@@ -1,6 +1,6 @@
-# @clarity/site
+# @claritynexus/site
 
-产品站点：文档、示例与浏览器验证宿主，**不发布到 npm**。依赖工作区内全部 `@clarity/*` 产品包，开发时通过 `@clarity/devkit` 提供源码别名。
+产品站点：文档、示例与浏览器验证宿主，**不发布到 npm**。依赖工作区内全部 `@claritynexus/*` 产品包，开发时通过 `@claritynexus/devkit` 提供源码别名。
 
 ## 启动
 
@@ -8,14 +8,14 @@
 
 ```bash
 pnpm install
-pnpm dev                  # 等价于 pnpm --filter @clarity/site dev
+pnpm dev                  # 等价于 pnpm --filter @claritynexus/site dev
 ```
 
 默认使用 HTTPS（`vite-plugin-mkcert`）。也可：
 
 ```bash
-pnpm --filter @clarity/site build
-pnpm --filter @clarity/site preview
+pnpm --filter @claritynexus/site build
+pnpm --filter @claritynexus/site preview
 ```
 
 ## 文档站

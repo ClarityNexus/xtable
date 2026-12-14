@@ -1,6 +1,6 @@
 import { ref, shallowReactive, watch, inject, h, normalizeClass } from 'vue';
 import * as elementPlus from 'element-plus';
-import { THEME_SCOPE_KEY } from '@clarity/shared';
+import { THEME_SCOPE_KEY } from '@claritynexus/shared';
 import { createAntdvNextAdapter } from './antdv-next-adapter';
 import '../integrations/index.scss';
 import '../integrations/element-plus/index.scss';

@@ -3,7 +3,7 @@ import {
   isGroupRow,
   isGroupFooter,
   getGroupKey,
-} from '@clarity/shared';
+} from '@claritynexus/shared';
 import { isValueEqual } from './is';
 
 /**

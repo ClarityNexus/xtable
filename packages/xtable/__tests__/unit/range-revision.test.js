@@ -1,6 +1,6 @@
-import { RangePlugin } from '@clarity/plugin-range';
-import { FindPlugin } from '@clarity/plugin-find';
-import { ConditionalFormatPlugin } from '@clarity/plugin-format';
+import { RangePlugin } from '@claritynexus/plugin-range';
+import { FindPlugin } from '@claritynexus/plugin-find';
+import { ConditionalFormatPlugin } from '@claritynexus/plugin-format';
 import { mountTable, autoCleanupDom } from './helpers/mount-table';
 import { flush } from './helpers/async';
 

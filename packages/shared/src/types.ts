@@ -216,7 +216,7 @@ type TableColumnOptions<R extends object = RowData> = {
    */
   type?: 'selection' | 'radio' | 'index' | 'expand' | 'drag' | 'sparkline';
   /**
-   * 迷你图列配置；完整别名见 `@clarity/plugin-sparkline` 的 `SparklineOptions`
+   * 迷你图列配置；完整别名见 `@claritynexus/plugin-sparkline` 的 `SparklineOptions`
    */
   sparkline?:
     | boolean

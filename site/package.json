@@ -1,5 +1,5 @@
 {
-  "name": "@clarity/site",
+  "name": "@claritynexus/site",
   "private": true,
   "version": "0.0.0",
   "description": "Clarity product site: docs, examples, and browser verification",
@@ -11,16 +11,16 @@
     "preview": "vite preview"
   },
   "dependencies": {
-    "@clarity/manufacturing-scenes": "workspace:*",
-    "@clarity/plugin-export": "workspace:*",
-    "@clarity/plugin-find": "workspace:*",
-    "@clarity/plugin-format": "workspace:*",
-    "@clarity/plugin-master-detail": "workspace:*",
-    "@clarity/plugin-pivot": "workspace:*",
-    "@clarity/plugin-range": "workspace:*",
-    "@clarity/plugin-sparkline": "workspace:*",
-    "@clarity/shared": "workspace:*",
-    "@clarity/xtable": "workspace:*",
+    "@claritynexus/manufacturing-scenes": "workspace:*",
+    "@claritynexus/plugin-export": "workspace:*",
+    "@claritynexus/plugin-find": "workspace:*",
+    "@claritynexus/plugin-format": "workspace:*",
+    "@claritynexus/plugin-master-detail": "workspace:*",
+    "@claritynexus/plugin-pivot": "workspace:*",
+    "@claritynexus/plugin-range": "workspace:*",
+    "@claritynexus/plugin-sparkline": "workspace:*",
+    "@claritynexus/shared": "workspace:*",
+    "@claritynexus/xtable": "workspace:*",
     "@codemirror/commands": "6.11.2",
     "@codemirror/lang-css": "6.3.1",
     "@codemirror/lang-javascript": "6.2.5",
@@ -39,7 +39,7 @@
     "vue-i18n": "11.4.13"
   },
   "devDependencies": {
-    "@clarity/devkit": "workspace:*",
+    "@claritynexus/devkit": "workspace:*",
     "vite-plugin-mkcert": "1.17.8",
     "vitest": "2.1.9"
   }

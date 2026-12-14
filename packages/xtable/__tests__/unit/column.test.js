@@ -1,5 +1,5 @@
 import { ref, reactive, computed, effectScope } from 'vue';
-import { COLUMN_INDEX, COLUMN_KEY } from '@clarity/shared';
+import { COLUMN_INDEX, COLUMN_KEY } from '@claritynexus/shared';
 import { useColumnConfig } from '../../src/hooks/use-column-config';
 import { useColumnRender } from '../../src/hooks/use-column-render';
 import { useColumnViewport } from '../../src/hooks/use-column-viewport';

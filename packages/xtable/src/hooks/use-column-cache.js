@@ -1,5 +1,5 @@
 import { computed } from 'vue';
-import { COLUMN_INDEX, resolveLabelText } from '@clarity/shared';
+import { COLUMN_INDEX, resolveLabelText } from '@claritynexus/shared';
 import { VIRTUAL_SPACER } from '../constants/column';
 import { resolveEllipsisProps } from '../utils/cell';
 import { readColumnKey } from '../utils/column-tree';

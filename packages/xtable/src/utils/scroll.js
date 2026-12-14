@@ -6,7 +6,7 @@ import {
   getStickyElementHeightBeforeTarget,
   getColumnKey,
   escapeCssAttr,
-} from '@clarity/shared';
+} from '@claritynexus/shared';
 import { getRowId } from './row';
 import { cellCoversSpanPosition, resolveColumnKey } from './cell';
 import { queryAllCached } from './dom-query-cache';

@@ -1,6 +1,6 @@
 import { reactive, isReactive } from 'vue';
-import * as shared from '@clarity/shared';
-import * as service from '@clarity/shared/services/row-feature-meta';
+import * as shared from '@claritynexus/shared';
+import * as service from '@claritynexus/shared/services/row-feature-meta';
 import {
   getRowFeatureMeta,
   setRowFeatureMeta,

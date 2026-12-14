@@ -4,7 +4,7 @@ import {
   isGroupFooter,
   writeClipboard,
   playElementsFlash,
-} from '@clarity/shared';
+} from '@claritynexus/shared';
 import { readColumnKey } from './column-tree';
 import { cellPlainText, rowCopyText } from './cell';
 import { FLASH_OK } from './motion';

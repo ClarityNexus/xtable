@@ -1,4 +1,4 @@
-import { isInternalRowProp, getRowLevel } from '@clarity/shared';
+import { isInternalRowProp, getRowLevel } from '@claritynexus/shared';
 import { getRowId } from './row';
 
 /** 遍历回调用于跳过当前节点后代的返回标识 */

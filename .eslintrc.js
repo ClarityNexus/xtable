@@ -13,7 +13,7 @@ const packageNames = [
 const resolve = (path) => require('path').resolve(__dirname, 'packages', path);
 
 const packageAliases = Object.fromEntries(
-  packageNames.map((name) => [`@clarity/${name}`, resolve(`${name}/src`)]),
+  packageNames.map((name) => [`@claritynexus/${name}`, resolve(`${name}/src`)]),
 );
 
 module.exports = {
@@ -55,7 +55,7 @@ module.exports = {
             extensions: ['.js', '.jsx'],
             alias: {
               '@': './src',
-              '@clarity/shared/theme/index.css': resolve(
+              '@claritynexus/shared/theme/index.css': resolve(
                 'shared/src/index.scss',
               ),
               ...packageAliases,
@@ -74,12 +74,12 @@ module.exports = {
             alias: {
               ...Object.fromEntries(
                 packageNames.flatMap((name) => [
-                  [`@clarity/${name}/internal`, resolve(`${name}/src`)],
+                  [`@claritynexus/${name}/internal`, resolve(`${name}/src`)],
                   [
-                    `@clarity/${name}/theme/index.css`,
+                    `@claritynexus/${name}/theme/index.css`,
                     resolve(`${name}/src/index.scss`),
                   ],
-                  [`@clarity/${name}/utils`, resolve(`${name}/src/public`)],
+                  [`@claritynexus/${name}/utils`, resolve(`${name}/src/public`)],
                 ]),
               ),
               ...packageAliases,
@@ -136,13 +136,13 @@ module.exports = {
                   ),
                 ],
                 ...[...packageNames, 'manufacturing-scenes'].map((name) => [
-                  `@clarity/${name}/README.md?raw`,
+                  `@claritynexus/${name}/README.md?raw`,
                   resolve(`${name}/README.md`),
                 ]),
               ]),
               ...Object.fromEntries(
                 ['xtable', 'plugin-pivot', 'plugin-export'].map((name) => [
-                  `@clarity/${name}/utils`,
+                  `@claritynexus/${name}/utils`,
                   resolve(`${name}/src/public`),
                 ]),
               ),
@@ -155,7 +155,7 @@ module.exports = {
                   'plugin-range',
                   'plugin-sparkline',
                 ].map((name) => [
-                  `@clarity/${name}/theme/index.css`,
+                  `@claritynexus/${name}/theme/index.css`,
                   resolve(`${name}/src/index.scss`),
                 ]),
               ),

@@ -1,5 +1,5 @@
 import { computed, inject } from 'vue';
-import { useUI, numberFormat, THEME_SCOPE_KEY } from '@clarity/shared';
+import { useUI, numberFormat, THEME_SCOPE_KEY } from '@claritynexus/shared';
 import { useRootSurfaceSlice } from '../hooks/use-pipeline-context';
 import { useI18n } from '../hooks/use-i18n';
 

@@ -1,4 +1,4 @@
-import { getRowLevel } from '@clarity/shared';
+import { getRowLevel } from '@claritynexus/shared';
 import { getRowId, effectiveDataIndex } from '../utils/row';
 import ExpandIcon from './expand-icon';
 

@@ -1,7 +1,7 @@
 import { ref, nextTick, h, KeepAlive } from 'vue';
 import { mount } from '@vue/test-utils';
-import { RangePlugin } from '@clarity/plugin-range';
-import { UI_ADAPTER_KEY } from '@clarity/shared';
+import { RangePlugin } from '@claritynexus/plugin-range';
+import { UI_ADAPTER_KEY } from '@claritynexus/shared';
 import { mountTable, autoCleanupDom } from './helpers/mount-table';
 import { globalConfig, testUiAdapter } from './helpers/stubs';
 import ClarityTable from '../../src/main';

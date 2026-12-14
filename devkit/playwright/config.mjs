@@ -30,7 +30,7 @@ export default defineConfig({
     ? undefined
     : {
         command:
-          'pnpm --filter @clarity/site dev --host localhost --strictPort',
+          'pnpm --filter @claritynexus/site dev --host localhost --strictPort',
         env: { CLARITY_BROWSER_TEST: '1' },
         cwd: fileURLToPath(new URL('../..', import.meta.url)),
         url: 'https://localhost:3100/',

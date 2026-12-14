@@ -1,5 +1,5 @@
 import { ref, shallowRef, computed, watch } from 'vue';
-import { SPECIAL_TYPE_KEYS, useResizeObserver } from '@clarity/shared';
+import { SPECIAL_TYPE_KEYS, useResizeObserver } from '@claritynexus/shared';
 import { IS_FIXED } from '../constants/column';
 import { readColumnKey } from '../utils/column-tree';
 import {

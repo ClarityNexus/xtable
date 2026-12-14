@@ -1,4 +1,4 @@
-import { escapeCssAttr } from '@clarity/shared';
+import { escapeCssAttr } from '@claritynexus/shared';
 import { queryAllCached } from './dom-query-cache';
 
 /** 列宽拖拽辅助线的类名 */

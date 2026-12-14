@@ -1,6 +1,6 @@
 import { h } from 'vue';
 import { shallowMount, flushPromises } from '@vue/test-utils';
-import { createExceptionViewPlan } from '@clarity/manufacturing-scenes';
+import { createExceptionViewPlan } from '@claritynexus/manufacturing-scenes';
 import ExceptionBoard from '../../src/scenes/exception-board.vue';
 import DocLine from '../../src/scenes/doc-line.vue';
 

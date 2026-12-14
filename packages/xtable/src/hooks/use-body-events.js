@@ -1,5 +1,5 @@
 import { computed, onBeforeUnmount } from 'vue';
-import { getPropValue } from '@clarity/shared';
+import { getPropValue } from '@claritynexus/shared';
 import {
   closestTableCell,
   closestBodyRow,

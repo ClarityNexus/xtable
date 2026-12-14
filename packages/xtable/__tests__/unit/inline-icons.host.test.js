@@ -1,5 +1,5 @@
 import { mount } from '@vue/test-utils';
-import { UI_ADAPTER_KEY } from '@clarity/shared';
+import { UI_ADAPTER_KEY } from '@claritynexus/shared';
 import Pager from '../../src/components/pager';
 import { globalConfig, testUiAdapter } from './helpers/stubs';
 

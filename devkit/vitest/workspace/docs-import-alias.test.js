@@ -25,7 +25,7 @@ describe('documentation import aliases', () => {
   it('resolves every registered package README', () => {
     const entries = Object.entries(config.alias).filter(
       ([name]) =>
-        name.startsWith('@clarity/') && name.endsWith('/README.md?raw'),
+        name.startsWith('@claritynexus/') && name.endsWith('/README.md?raw'),
     );
     expect(entries).toHaveLength(10);
     for (const [source, target] of entries) {

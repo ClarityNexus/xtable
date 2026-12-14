@@ -1,5 +1,5 @@
 import { mergeWith } from 'lodash-es';
-import { setRowTreeIndex } from '@clarity/shared';
+import { setRowTreeIndex } from '@claritynexus/shared';
 import { getRowId, isSameRowByKey } from '../utils/row';
 import { traverseTreeData } from '../utils/tree';
 

@@ -1,4 +1,4 @@
-# @clarity/xtable
+# @claritynexus/xtable
 
 Clarity XTable 的 Vue 3 社区核心表格，提供数据展示、编辑和行列管理。透视、导出、框选等能力通过可选插件接入。
 
@@ -26,7 +26,7 @@ Clarity XTable 的 Vue 3 社区核心表格，提供数据展示、编辑和行�
 ## 安装
 
 ```bash
-pnpm add @clarity/xtable@trial @clarity/shared@trial vue@3.5.34 vue-i18n@11.4.13
+pnpm add @claritynexus/xtable@trial @claritynexus/shared@trial vue@3.5.34 vue-i18n@11.4.13
 ```
 
 核心依赖共享包，并由应用提供 UI 适配器。示例版本与当前仓库锁定一致，精确 peer 范围以本包 `package.json` 为准。本包已配置公开访问，安装仍取决于包源与实际发行状态，见[发行状态](../../README.md#发行状态)。以下示例使用 Element Plus；也可实现符合共享协议的其他 UI 集成。
@@ -53,9 +53,9 @@ import {
   ElMessageBox,
   ElLoadingDirective,
 } from 'element-plus';
-import { UI_ADAPTER_KEY } from '@clarity/shared';
-import '@clarity/shared/theme/index.css';
-import '@clarity/xtable/theme/index.css';
+import { UI_ADAPTER_KEY } from '@claritynexus/shared';
+import '@claritynexus/shared/theme/index.css';
+import '@claritynexus/xtable/theme/index.css';
 import 'element-plus/dist/index.css';
 import App from './App.vue';
 
@@ -80,7 +80,7 @@ app.mount('#app');
 ```vue
 <script setup>
 import { ref } from 'vue';
-import { XTable } from '@clarity/xtable';
+import { XTable } from '@claritynexus/xtable';
 
 const tableRef = ref(null);
 const rows = ref([
@@ -373,23 +373,23 @@ Worker 路径的 `sort` / `clearSort` 可返回 Promise；`filter` 不返回异�
 ### 公开工具
 
 ```js
-import { collectTreeKeys } from '@clarity/xtable/utils/tree';
+import { collectTreeKeys } from '@claritynexus/xtable/utils/tree';
 import {
   resolveGroupedTree,
   collectGroupKeys,
-} from '@clarity/xtable/utils/group';
+} from '@claritynexus/xtable/utils/group';
 ```
 
-仅 `utils/tree` 和 `utils/group` 提供构建后的公开工具入口；其余核心 hooks/utils 不作为消费端子路径。通用工具从 `@clarity/shared` 导入。
+仅 `utils/tree` 和 `utils/group` 提供构建后的公开工具入口；其余核心 hooks/utils 不作为消费端子路径。通用工具从 `@claritynexus/shared` 导入。
 
 ## 插件
 
 在快速开始的同一 `app` 挂载前注册需要的插件，或用实例 `plugins` 属性指定：
 
 ```js
-import { registerTablePlugins } from '@clarity/xtable';
-import { PivotPlugin } from '@clarity/plugin-pivot';
-import '@clarity/plugin-pivot/theme/index.css';
+import { registerTablePlugins } from '@claritynexus/xtable';
+import { PivotPlugin } from '@claritynexus/plugin-pivot';
+import '@claritynexus/plugin-pivot/theme/index.css';
 
 registerTablePlugins(app, [PivotPlugin]);
 ```
@@ -426,8 +426,8 @@ registerTablePlugins(app, [PivotPlugin]);
 
 ```js
 import { createI18n } from 'vue-i18n';
-import sharedEn from '@clarity/shared/locales/en-us';
-import tableEn from '@clarity/xtable/locales/en-us';
+import sharedEn from '@claritynexus/shared/locales/en-us';
+import tableEn from '@claritynexus/xtable/locales/en-us';
 
 const i18n = createI18n({
   legacy: false,
@@ -450,9 +450,9 @@ app.use(i18n);
 
 ```bash
 pnpm install
-pnpm --filter @clarity/shared build
-pnpm --filter @clarity/xtable build
-pnpm --filter @clarity/xtable test
+pnpm --filter @claritynexus/shared build
+pnpm --filter @claritynexus/xtable build
+pnpm --filter @claritynexus/xtable test
 ```
 
 部署时保留核心构建产物中的 Worker `assets` 目录。严格 `worker-src 'self'` CSP 场景应检查消费端资源内联配置，例如 Vite 使用 `build.assetsInlineLimit: 0`。

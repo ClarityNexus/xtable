@@ -1,4 +1,4 @@
-import { COLUMN_INDEX, COLUMN_KEY, getColumnKey } from '@clarity/shared';
+import { COLUMN_INDEX, COLUMN_KEY, getColumnKey } from '@claritynexus/shared';
 import {
   FIXED_DIR,
   VISIBLE_WIDTH,

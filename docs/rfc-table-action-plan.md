@@ -14,7 +14,7 @@
 | `setPivot` | `pivot` 字段为纯 JSON 透视配置对象或 `null` | 已实现；字段与 DSL 授权由宿主负责 |
 | 列配置、选区、主从、单元格补丁 | 待后续 RFC 扩展 | 当前明确拒绝 |
 
-类型定义位于 `packages/shared/src/table-action-plan.ts`，从 shared 的类型入口转发。运行时 `createTableActionRuntime` 从 `@clarity/shared` 导出。
+类型定义位于 `packages/shared/src/table-action-plan.ts`，从 shared 的类型入口转发。运行时 `createTableActionRuntime` 从 `@claritynexus/shared` 导出。
 
 ## 协议与序列化
 
@@ -26,12 +26,12 @@
 
 ## 宿主接入
 
-XTable 没有完整配置快照 API，不能仅凭 `tableRef` 可靠恢复受控 props。首批适配器因此要求显式配置引用：`createTableActionHost(tableRef, { state, authorize, audit })`。该导出与宿主回调语义按 `@clarity/xtable` **semver / 公开契约**管理（见 `docs/hooks-naming-contract.md` §3）；行为变更不得与内部 rename 同一提交。
+XTable 没有完整配置快照 API，不能仅凭 `tableRef` 可靠恢复受控 props。首批适配器因此要求显式配置引用：`createTableActionHost(tableRef, { state, authorize, audit })`。该导出与宿主回调语义按 `@claritynexus/xtable` **semver / 公开契约**管理（见 `docs/hooks-naming-contract.md` §3）；行为变更不得与内部 rename 同一提交。
 
 ```js
 import { ref, shallowRef } from 'vue';
-import { createTableActionRuntime } from '@clarity/shared';
-import { createTableActionHost } from '@clarity/xtable';
+import { createTableActionRuntime } from '@claritynexus/shared';
+import { createTableActionHost } from '@claritynexus/xtable';
 
 const tableRef = ref(null);
 const state = ref({ filters: {}, sorts: {}, rules: [] });

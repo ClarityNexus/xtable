@@ -59,7 +59,7 @@ test('homepage start panel keeps dark code chrome and step switching', async ({
   await expect(screen).toHaveCSS('background-color', 'rgb(10, 10, 10)');
   await expect(screen.locator('.site-code-label')).toHaveText('pnpm');
   const panel = page.locator('.site-start-panel.is-on');
-  await expect(panel).toHaveText('pnpm add @clarity/xtable');
+  await expect(panel).toHaveText('pnpm add @claritynexus/xtable');
   await page
     .locator('#register')
     .getByRole('button', { name: '注册', exact: true })
@@ -373,8 +373,8 @@ test('search focus stays inside the sidebar without a clipped outer ring', async
     'box-shadow',
     'rgb(26, 75, 224) 0px 0px 0px 1px inset',
   );
-  await search.fill('@clarity/plugin-pivot');
-  await expect(search).toHaveValue('@clarity/plugin-pivot');
+  await search.fill('@claritynexus/plugin-pivot');
+  await expect(search).toHaveValue('@claritynexus/plugin-pivot');
   await search.fill('');
   await expect(page.locator('.docs-sidebar nav a')).toHaveCount(11);
 });
@@ -440,7 +440,7 @@ test('docs support deep links, search, chapter navigation and example handoff', 
     .getByRole('navigation', { name: '文档目录', exact: true })
     .getByRole('link', { name: '核心表格与 API', exact: true })
     .click();
-  await expect(page.locator('.docs-article h1')).toHaveText('@clarity/xtable');
+  await expect(page.locator('.docs-article h1')).toHaveText('@claritynexus/xtable');
   await page
     .locator('.docs-article')
     .getByRole('link', { name: '主要配置', exact: true })
@@ -460,9 +460,9 @@ test('docs support deep links, search, chapter navigation and example handoff', 
   await expect(page).toHaveURL(/\/demos\/data$/);
   await expect(page.locator('.site-demo-view')).toBeVisible();
   await page.goBack();
-  await expect(page.locator('.docs-article h1')).toHaveText('@clarity/xtable');
+  await expect(page.locator('.docs-article h1')).toHaveText('@claritynexus/xtable');
   await page.reload();
-  await expect(page.locator('.docs-article h1')).toHaveText('@clarity/xtable');
+  await expect(page.locator('.docs-article h1')).toHaveText('@claritynexus/xtable');
   expect(errors).toEqual([]);
 });
 
@@ -501,7 +501,7 @@ test('header opens docs and clipboard controls copy the original source', async 
   await expect(copyButton.locator('.docs-copy-check')).toBeVisible();
   await expect(code.locator('pre')).toHaveCSS('padding-top', '48px');
   expect(await page.evaluate(() => navigator.clipboard.readText())).toContain(
-    "import { XTable } from '@clarity/xtable'",
+    "import { XTable } from '@claritynexus/xtable'",
   );
   await page.getByRole('button', { name: 'XTable', exact: true }).click();
   await expect(page.locator('.site-stage')).toBeVisible();

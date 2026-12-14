@@ -5,7 +5,7 @@ import {
   getPropValue,
   getCssVariable,
   isGroupRow,
-} from '@clarity/shared';
+} from '@claritynexus/shared';
 import { getRowId } from '../utils/row';
 import { cellCoversSpanPosition, closestTableCell } from '../utils/cell';
 

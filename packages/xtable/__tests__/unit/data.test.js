@@ -7,7 +7,7 @@ import {
   UI_ADAPTER_KEY,
   getRowLevel,
   getRowTreeIndex,
-} from '@clarity/shared';
+} from '@claritynexus/shared';
 import { globalConfig, testUiAdapter } from './helpers/stubs';
 import { getRowsAndCols } from '../../src/utils/header';
 import { flush } from './helpers/async';

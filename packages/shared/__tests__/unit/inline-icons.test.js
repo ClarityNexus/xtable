@@ -1,5 +1,5 @@
 import { mount } from '@vue/test-utils';
-import { Typography, UI_ADAPTER_KEY } from '@clarity/shared';
+import { Typography, UI_ADAPTER_KEY } from '@claritynexus/shared';
 import {
   globalConfig,
   testUiAdapter,

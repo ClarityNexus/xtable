@@ -8,7 +8,7 @@ import {
   isReactive,
 } from 'vue';
 import { useTableState } from '../../src/hooks/use-table-state';
-import { isRowMarkedEditable } from '@clarity/shared';
+import { isRowMarkedEditable } from '@claritynexus/shared';
 
 describe('table state data source', () => {
   it.each([

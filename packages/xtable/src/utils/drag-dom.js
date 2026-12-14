@@ -1,4 +1,4 @@
-import { escapeCssAttr } from '@clarity/shared';
+import { escapeCssAttr } from '@claritynexus/shared';
 import { closestBodyRow, resolveRowKey } from './cell';
 import { queryAllCached } from './dom-query-cache';
 

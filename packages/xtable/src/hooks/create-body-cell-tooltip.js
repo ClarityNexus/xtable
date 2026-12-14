@@ -1,4 +1,4 @@
-import { getScrollerContainer, createPopper } from '@clarity/shared';
+import { getScrollerContainer, createPopper } from '@claritynexus/shared';
 import {
   closestTableCell,
   closestBodyRow,

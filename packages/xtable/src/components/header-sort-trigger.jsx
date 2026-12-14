@@ -1,4 +1,4 @@
-import { Tooltip } from '@clarity/shared';
+import { Tooltip } from '@claritynexus/shared';
 import { useI18n } from '../hooks/use-i18n';
 import { ORDER_ASCEND, ORDER_DESCEND } from '../constants/order';
 import { isColumnSortable } from '../utils/column-capability';

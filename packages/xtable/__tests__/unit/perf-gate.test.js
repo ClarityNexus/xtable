@@ -1,6 +1,6 @@
 import { ref, reactive, effectScope } from 'vue';
 import { vi } from 'vitest';
-import { isRowMarkedEditable } from '@clarity/shared';
+import { isRowMarkedEditable } from '@claritynexus/shared';
 import { useRowIndex } from '../../src/hooks/use-row-index';
 import { useTableState } from '../../src/hooks/use-table-state';
 import { useSelection } from '../../src/hooks/use-selection';

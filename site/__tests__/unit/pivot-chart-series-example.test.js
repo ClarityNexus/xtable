@@ -1,11 +1,11 @@
 import { nextTick } from 'vue';
 import { shallowMount } from '@vue/test-utils';
-import { buildPivot } from '@clarity/plugin-pivot/internal/utils/pivot';
-import { buildPivotChartSeries } from '@clarity/plugin-pivot/internal/utils/pivot-chart-series';
-import { isPivotTotal } from '@clarity/plugin-pivot/utils/pivot-row-meta';
-import PivotChart from '@clarity/plugin-pivot/internal/components/pivot-chart';
+import { buildPivot } from '@claritynexus/plugin-pivot/internal/utils/pivot';
+import { buildPivotChartSeries } from '@claritynexus/plugin-pivot/internal/utils/pivot-chart-series';
+import { isPivotTotal } from '@claritynexus/plugin-pivot/utils/pivot-row-meta';
+import PivotChart from '@claritynexus/plugin-pivot/internal/components/pivot-chart';
 import Pivot from '../../src/components/pivot.vue';
-import { flush } from '@clarity/xtable/testing/helpers/async';
+import { flush } from '@claritynexus/xtable/testing/helpers/async';
 
 describe('Pivot multi-series chart example', () => {
   const wrappers = [];

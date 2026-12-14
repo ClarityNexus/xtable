@@ -3,7 +3,7 @@ import {
   COLUMN_KEY,
   flattenLeafColumns,
   getColumnKey,
-} from '@clarity/shared';
+} from '@claritynexus/shared';
 import {
   FIXED_DIR,
   VIRTUAL_SPACER,

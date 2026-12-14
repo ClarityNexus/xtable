@@ -1,5 +1,5 @@
 import { shallowRef, reactive } from 'vue';
-import { getRowInternalId, createGroupRow } from '@clarity/shared';
+import { getRowInternalId, createGroupRow } from '@claritynexus/shared';
 import { getNestedValue, getRowId } from '../../src/utils/row';
 import { useTableState } from '../../src/hooks/use-table-state';
 

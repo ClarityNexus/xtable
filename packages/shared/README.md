@@ -1,4 +1,4 @@
-# @clarity/shared
+# @claritynexus/shared
 
 Clarity XTable 的共享基础设施，提供基础组件、虚拟滚动、DOM 工具、国际化与表格类型协议，不依赖核心表格或插件实现。本包不提供表格渲染入口。
 
@@ -13,7 +13,7 @@ Clarity XTable 的共享基础设施，提供基础组件、虚拟滚动、DOM �
 ## 安装
 
 ```bash
-pnpm add @clarity/shared@trial vue@3.5.34 vue-i18n@11.4.13
+pnpm add @claritynexus/shared@trial vue@3.5.34 vue-i18n@11.4.13
 ```
 
 以上为消费端依赖配置；示例版本与当前仓库锁定一致，精确 peer 范围以本包 `package.json` 为准。本包已配置公开访问，是否可从所用 registry 安装仍取决于实际发行状态，见[发行状态](../../README.md#发行状态)。仓库内使用 `workspace:*` 引用共享包。核心、插件和应用应使用同一共享包实例，保证注入键和类型扩展一致。
@@ -24,8 +24,8 @@ pnpm add @clarity/shared@trial vue@3.5.34 vue-i18n@11.4.13
 
 ```vue
 <script setup>
-import { Empty } from '@clarity/shared';
-import '@clarity/shared/theme/index.css';
+import { Empty } from '@claritynexus/shared';
+import '@claritynexus/shared/theme/index.css';
 </script>
 
 <template>
@@ -36,15 +36,15 @@ import '@clarity/shared/theme/index.css';
 工具可从主入口或公开子路径导入，子路径不带文件扩展名：
 
 ```js
-import { getColumnKey } from '@clarity/shared/utils/column-key';
+import { getColumnKey } from '@claritynexus/shared/utils/column-key';
 
 const column = { prop: 'name', label: '名称' };
 const key = getColumnKey(column);
 ```
 
-`@clarity/shared/theme/index.css` 提供编译后的 CSS 和 `--clarity-xtable-*` 主题变量默认值。核心样式不包含共享组件样式，应用使用表格时须分别导入共享包和核心包的 `/theme/index.css`。Sass 源码入口为 `@clarity/shared/theme/src/index.scss`。主题模块 `var.scss` 和 `spreadsheet.scss` 仅提供 mixin，不自动输出 CSS，由各包 `index.scss` 显式调用 `var.theme`、`spreadsheet.theme` 并控制样式输出顺序。公共密度配置和 `tokens`、`scope` mixin 集中在共享 `var.scss`，也可通过 `@clarity/shared/theme/src/styles/spreadsheet.scss` 导入。浮层挂载到 `body` 时不自动继承表格局部祖先的主题变量。
+`@claritynexus/shared/theme/index.css` 提供编译后的 CSS 和 `--clarity-xtable-*` 主题变量默认值。核心样式不包含共享组件样式，应用使用表格时须分别导入共享包和核心包的 `/theme/index.css`。Sass 源码入口为 `@claritynexus/shared/theme/src/index.scss`。主题模块 `var.scss` 和 `spreadsheet.scss` 仅提供 mixin，不自动输出 CSS，由各包 `index.scss` 显式调用 `var.theme`、`spreadsheet.theme` 并控制样式输出顺序。公共密度配置和 `tokens`、`scope` mixin 集中在共享 `var.scss`，也可通过 `@claritynexus/shared/theme/src/styles/spreadsheet.scss` 导入。浮层挂载到 `body` 时不自动继承表格局部祖先的主题变量。
 
-Worker 与无 DOM 宿主通过 `@clarity/shared/services/row-feature-meta` 导入 `getRowFeatureMeta` / `setRowFeatureMeta`。此入口不加载组件或样式，与主入口使用同一份行身份注册表；不能通过主入口为 Worker 间接加载样式。
+Worker 与无 DOM 宿主通过 `@claritynexus/shared/services/row-feature-meta` 导入 `getRowFeatureMeta` / `setRowFeatureMeta`。此入口不加载组件或样式，与主入口使用同一份行身份注册表；不能通过主入口为 Worker 间接加载样式。
 
 ## 主要 API
 
@@ -134,7 +134,7 @@ Mdesign3 仅作接入说明，不是本站依赖，也没有在线演示。在�
 ```js
 import { createApp } from 'vue';
 import { createI18n } from 'vue-i18n';
-import sharedEn from '@clarity/shared/locales/en-us';
+import sharedEn from '@claritynexus/shared/locales/en-us';
 import App from './App.vue';
 
 const i18n = createI18n({
@@ -158,8 +158,8 @@ app.mount('#app');
 
 ```bash
 pnpm install
-pnpm --filter @clarity/shared build
-pnpm --filter @clarity/shared test
+pnpm --filter @claritynexus/shared build
+pnpm --filter @claritynexus/shared test
 ```
 
 构建、类型支持状态与集成验证见[根 README](../../README.md#开发)。

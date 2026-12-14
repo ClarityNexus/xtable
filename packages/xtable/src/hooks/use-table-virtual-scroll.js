@@ -1,5 +1,5 @@
 import { computed, toRef } from 'vue';
-import { useVirtualScroll, isGroupRow } from '@clarity/shared';
+import { useVirtualScroll, isGroupRow } from '@claritynexus/shared';
 import { COLUMN_BUFFER } from '../constants/column';
 import { resolveDefaultRowHeight } from '../utils/row-height';
 

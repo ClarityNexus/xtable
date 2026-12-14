@@ -4,8 +4,8 @@ import {
   createScene,
   createExceptionViewPlan,
   createPivotQuestionConfig,
-} from '@clarity/manufacturing-scenes';
-import { createTableActionRuntime } from '@clarity/shared';
+} from '@claritynexus/manufacturing-scenes';
+import { createTableActionRuntime } from '@claritynexus/shared';
 import { describeConfigurationDiff } from '../../src/scenes/configuration-diff';
 import ConfigurationDiff from '../../src/scenes/configuration-diff.vue';
 

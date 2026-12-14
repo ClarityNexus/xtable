@@ -11,7 +11,7 @@ import {
   getMeasureDom,
   disposeMeasureDom,
   createTextMeasurer,
-} from '@clarity/shared';
+} from '@claritynexus/shared';
 
 describe('shared runtime', () => {
   it('measures independently with canvas and recovers after disposal or unavailable contexts', () => {

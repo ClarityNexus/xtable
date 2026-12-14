@@ -3,14 +3,14 @@ import { shallowMount } from '@vue/test-utils';
 import FormatExample from '../../src/components/format.vue';
 import SparklineExample from '../../src/components/sparkline.vue';
 import MasterDetailExample from '../../src/components/master-detail.vue';
-import { MasterDetailPlugin } from '@clarity/plugin-master-detail';
-import { ConditionalFormatPlugin } from '@clarity/plugin-format';
-import { SparklinePlugin } from '@clarity/plugin-sparkline';
+import { MasterDetailPlugin } from '@claritynexus/plugin-master-detail';
+import { ConditionalFormatPlugin } from '@claritynexus/plugin-format';
+import { SparklinePlugin } from '@claritynexus/plugin-sparkline';
 import {
   mountTable,
   autoCleanupDom,
-} from '@clarity/xtable/testing/helpers/mount-table';
-import { flush } from '@clarity/xtable/testing/helpers/async';
+} from '@claritynexus/xtable/testing/helpers/mount-table';
+import { flush } from '@claritynexus/xtable/testing/helpers/async';
 
 vi.mock('../../src/hooks/site-key', () => ({
   useSiteContext: () => ({

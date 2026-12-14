@@ -1,6 +1,6 @@
 <script setup>
 import { nextTick, onBeforeUnmount, onMounted, ref } from 'vue';
-import { ClarityXTable } from '@clarity/xtable';
+import { ClarityXTable } from '@claritynexus/xtable';
 import { siteHref } from '../hooks/site-route';
 import SiteStart from './site-start.vue';
 import SiteFeatureIcon from './site-feature-icon';
@@ -94,7 +94,7 @@ const renderedCount = ref(0);
 
 const installCopied = ref(false);
 
-const installCmd = 'pnpm add @clarity/xtable';
+const installCmd = 'pnpm add @claritynexus/xtable';
 
 const coreFeatures = [
   {
@@ -631,7 +631,7 @@ function copyInstall() {
         <div class="site-hero-copy site-hero-copy--center">
           <div class="site-hero-badge">
             <span class="site-hero-badge-copy">
-              <b>@clarity/xtable</b>
+              <b>@claritynexus/xtable</b>
               <span> · </span>
               <a
                 href="#start"

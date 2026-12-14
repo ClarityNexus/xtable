@@ -1,6 +1,6 @@
 <script setup>
 import { computed, ref } from 'vue';
-import { ClarityXTable } from '@clarity/xtable';
+import { ClarityXTable } from '@claritynexus/xtable';
 import Layout from './layout.vue';
 import PanelGroup from './panel-group.vue';
 import SwitchRow from './switch-row.vue';

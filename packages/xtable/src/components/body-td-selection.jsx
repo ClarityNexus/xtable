@@ -1,5 +1,5 @@
 import { inject } from 'vue';
-import { RADIO_KEY, useUI, stopPropagation } from '@clarity/shared';
+import { RADIO_KEY, useUI, stopPropagation } from '@claritynexus/shared';
 import { resolveRowSelectable } from '../utils/column-capability';
 import { getRowId, effectiveDataIndex } from '../utils/row';
 import {

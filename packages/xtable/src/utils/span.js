@@ -3,7 +3,7 @@ import {
   getPropValue,
   isGroupRow,
   isGroupFooter,
-} from '@clarity/shared';
+} from '@claritynexus/shared';
 import { IS_SPECIAL_TYPE } from '../constants/column';
 
 /**

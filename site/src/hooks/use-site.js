@@ -1,5 +1,5 @@
 import { computed, nextTick, provide, reactive, ref, watch } from 'vue';
-import { collectTreeKeys } from '@clarity/xtable/utils/tree';
+import { collectTreeKeys } from '@claritynexus/xtable/utils/tree';
 import { COL_KEYS } from '@/constants/column-keys';
 import { runColumnPipeline } from './columns/column-pipeline';
 import { useRenderFns } from './handlers/render-fns';

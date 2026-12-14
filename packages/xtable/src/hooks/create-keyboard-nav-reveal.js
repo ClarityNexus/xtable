@@ -1,5 +1,5 @@
 import { nextTick } from 'vue';
-import { escapeCssAttr, getColumnKey } from '@clarity/shared';
+import { escapeCssAttr, getColumnKey } from '@claritynexus/shared';
 import { cellCoversSpanPosition } from '../utils/cell';
 import { queryAllCached } from '../utils/dom-query-cache';
 

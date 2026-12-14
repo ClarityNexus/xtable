@@ -1,4 +1,4 @@
-import { FenwickTree } from '@clarity/shared';
+import { FenwickTree } from '@claritynexus/shared';
 
 function fenwickByUpdate(sizes) {
   const ft = new FenwickTree(sizes.length);

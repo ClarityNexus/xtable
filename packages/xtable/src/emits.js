@@ -394,7 +394,7 @@ export const clarityTableEmits = [
    */
   'pivot-cross-filter-change',
 
-  // --- 主从（@clarity/plugin-master-detail） ---
+  // --- 主从（@claritynexus/plugin-master-detail） ---
   /**
    * 主从插件的明细行展开通知
    * @param {object} masterRow - 目标主行

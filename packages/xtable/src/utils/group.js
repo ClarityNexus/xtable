@@ -8,7 +8,7 @@ import {
   setGroupAggregates,
   createGroupRow,
   createGroupFooterRow,
-} from '@clarity/shared';
+} from '@claritynexus/shared';
 import { reduceAggregate } from './aggregate';
 import { getNestedValue, getRowId } from './row';
 

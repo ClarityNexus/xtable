@@ -18,7 +18,7 @@ export function stylesheet(url, mixin) {
         ? { data: `@use '${file}' as theme; @include theme.${mixin};` }
         : { file }),
       importer(path) {
-        if (!path.startsWith('@clarity/')) return null;
+        if (!path.startsWith('@claritynexus/')) return null;
 
         return { file: createRequire(import.meta.url).resolve(path) };
       },

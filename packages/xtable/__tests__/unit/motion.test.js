@@ -5,7 +5,7 @@ import {
   makeRows,
   mountTable,
 } from './helpers/mount-table';
-import { shouldSkipMotion } from '@clarity/shared';
+import { shouldSkipMotion } from '@claritynexus/shared';
 import { playColumnExit, playRowExit } from '../../src/utils/motion';
 import { createMenuActions } from '../../src/utils/menu-actions';
 

@@ -7,7 +7,7 @@ import {
   onScopeDispose,
   onMounted,
 } from 'vue';
-import { flattenLeafColumns, useResizeObserver } from '@clarity/shared';
+import { flattenLeafColumns, useResizeObserver } from '@claritynexus/shared';
 import { calcFixedOffsets } from '../utils/column-fixed';
 import { moveColumnNode } from '../utils/column-tree';
 import {

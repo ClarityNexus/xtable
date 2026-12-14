@@ -51,8 +51,8 @@ function hash(content) {
  * @returns {string} 依赖 package.json 的绝对路径，无法定位时抛出异常
  */
 function locateDependency(name, parent) {
-  if (name.startsWith('@clarity/')) {
-    const folder = name === '@clarity/xtable' ? 'xtable' : name.slice(9);
+  if (name.startsWith('@claritynexus/')) {
+    const folder = name === '@claritynexus/xtable' ? 'xtable' : name.slice(9);
 
     const local = join(root, 'packages', folder, 'package.json');
 

@@ -1,5 +1,5 @@
 import { mount } from '@vue/test-utils';
-import { UI_ADAPTER_KEY } from '@clarity/shared';
+import { UI_ADAPTER_KEY } from '@claritynexus/shared';
 import ClarityTable from '../../../src/main';
 import { globalConfig, testUiAdapter } from './stubs';
 

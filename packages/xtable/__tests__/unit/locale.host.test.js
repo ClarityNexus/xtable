@@ -1,7 +1,7 @@
 import { createI18n } from 'vue-i18n';
-import { UI_ADAPTER_KEY } from '@clarity/shared';
-import exportIt from '@clarity/plugin-export/locales/it-it';
-import { ExportPlugin } from '@clarity/plugin-export';
+import { UI_ADAPTER_KEY } from '@claritynexus/shared';
+import exportIt from '@claritynexus/plugin-export/locales/it-it';
+import { ExportPlugin } from '@claritynexus/plugin-export';
 import { flush } from './helpers/async';
 import { baseColumns, makeRows, mountTable } from './helpers/mount-table';
 import { globalConfig, testUiAdapter } from './helpers/stubs';

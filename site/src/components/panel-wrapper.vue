@@ -1,6 +1,6 @@
 <script setup>
 import { ref } from 'vue';
-import { Scrollbar } from '@clarity/shared';
+import { Scrollbar } from '@claritynexus/shared';
 
 defineProps({
   /** 侧边功能控制面板的标题 */

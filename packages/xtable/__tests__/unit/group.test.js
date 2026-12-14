@@ -7,7 +7,7 @@ import {
   getGroupAggregates,
   isGroupRow,
   isGroupFooter,
-} from '@clarity/shared';
+} from '@claritynexus/shared';
 import { getRowId } from '../../src/utils/row';
 import {
   resolveGroupSpec,

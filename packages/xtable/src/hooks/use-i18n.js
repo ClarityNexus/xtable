@@ -1,4 +1,4 @@
-import { useLocale } from '@clarity/shared';
+import { useLocale } from '@claritynexus/shared';
 import zhCN from '../locales/zh-cn';
 
 /**

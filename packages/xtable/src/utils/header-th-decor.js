@@ -1,4 +1,4 @@
-import { getPropValue } from '@clarity/shared';
+import { getPropValue } from '@claritynexus/shared';
 import { VISIBLE_WIDTH, LEAF_COLUMNS } from '../constants/column';
 import { getFixedColumnClass } from './column-fixed';
 import { resolveCommonCellAttrs } from './cell-attrs';

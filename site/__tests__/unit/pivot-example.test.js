@@ -1,11 +1,11 @@
 import { nextTick } from 'vue';
 import { shallowMount } from '@vue/test-utils';
 import Pivot from '../../src/components/pivot.vue';
-import { buildPivot } from '@clarity/plugin-pivot/internal/utils/pivot';
-import { getPivotDimensions } from '@clarity/plugin-pivot/utils/pivot-row-meta';
-import { testUiAdapter } from '@clarity/xtable/testing/helpers/stubs';
+import { buildPivot } from '@claritynexus/plugin-pivot/internal/utils/pivot';
+import { getPivotDimensions } from '@claritynexus/plugin-pivot/utils/pivot-row-meta';
+import { testUiAdapter } from '@claritynexus/xtable/testing/helpers/stubs';
 
-vi.mock('@clarity/xtable', () => ({ default: { template: '<div />' } }));
+vi.mock('@claritynexus/xtable', () => ({ default: { template: '<div />' } }));
 const { confirm } = testUiAdapter.MessageBox;
 
 const mountExample = () =>

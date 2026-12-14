@@ -1,5 +1,10 @@
 import { ref, inject, Fragment, computed } from 'vue';
-import { Empty, Scrollbar, A11yTag, SelectionFrame } from '@clarity/shared';
+import {
+  Empty,
+  Scrollbar,
+  A11yTag,
+  SelectionFrame,
+} from '@claritynexus/shared';
 import {
   BODY_LAYOUT_KEY,
   BODY_SHELL_KEY,

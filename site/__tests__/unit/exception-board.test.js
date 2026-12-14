@@ -1,6 +1,6 @@
 import { ref } from 'vue';
-import { createTableActionRuntime } from '@clarity/shared';
-import { createTableActionHost } from '@clarity/xtable';
+import { createTableActionRuntime } from '@claritynexus/shared';
+import { createTableActionHost } from '@claritynexus/xtable';
 import {
   createExceptionBoardScene,
   createExceptionViewPlan,

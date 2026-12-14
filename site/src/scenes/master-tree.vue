@@ -1,11 +1,11 @@
 <script setup>
 import { ref, computed } from 'vue';
-import { ClarityXTable } from '@clarity/xtable';
+import { ClarityXTable } from '@claritynexus/xtable';
 import {
   isMasterTreeSelectable,
   flattenMasterTree,
   updateMasterTreeSelection,
-} from '@clarity/manufacturing-scenes';
+} from '@claritynexus/manufacturing-scenes';
 import Layout from '../components/layout.vue';
 import PanelGroup from '../components/panel-group.vue';
 import ButtonGroup from '../components/button-group.vue';

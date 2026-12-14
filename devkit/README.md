@@ -1,4 +1,4 @@
-# @clarity/devkit
+# @claritynexus/devkit
 
 私有 workspace 工具包，与 `packages/`、`site/` 同级。汇总构建、测试与交付校验脚本，**不发布到 npm**。
 
@@ -15,19 +15,19 @@
 
 ## 接入
 
-产品包与 site 通过子路径导入（需 `devDependencies`：`@clarity/devkit: workspace:*`）：
+产品包与 site 通过子路径导入（需 `devDependencies`：`@claritynexus/devkit: workspace:*`）：
 
 ```js
-import { build } from '@clarity/devkit/build';
-import { createAliases } from '@clarity/devkit/config';
-import { createVitestConfig } from '@clarity/devkit/vitest/config';
-import { loadBenchmarkSource } from '@clarity/devkit/benchmark-source';
+import { build } from '@claritynexus/devkit/build';
+import { createAliases } from '@claritynexus/devkit/config';
+import { createVitestConfig } from '@claritynexus/devkit/vitest/config';
+import { loadBenchmarkSource } from '@claritynexus/devkit/benchmark-source';
 ```
 
-单包 Vitest（`createVitestConfig` 在 `@clarity/devkit/vitest/config`，按包裁剪别名）：
+单包 Vitest（`createVitestConfig` 在 `@claritynexus/devkit/vitest/config`，按包裁剪别名）：
 
 ```js
-import { createVitestConfig } from '@clarity/devkit/vitest/config';
+import { createVitestConfig } from '@claritynexus/devkit/vitest/config';
 
 export default createVitestConfig('plugin-find');
 ```

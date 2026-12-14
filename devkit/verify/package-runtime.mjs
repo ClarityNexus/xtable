@@ -18,7 +18,7 @@ export function verifyRuntime({
   dependencies,
 }) {
   for (const { directory, domain, exportName } of isolatedPlugins) {
-    const id = `@clarity/plugin-${domain}`;
+    const id = `@claritynexus/plugin-${domain}`;
 
     const others = [
       'xtable',
@@ -33,8 +33,8 @@ import {createRequire} from 'node:module';
 import {JSDOM} from 'jsdom';
 const require=createRequire(import.meta.url);
 for(const name of ${JSON.stringify(others)}) {
- assert.throws(()=>import.meta.resolve('@clarity/'+name),{code:'ERR_MODULE_NOT_FOUND'});
- assert.throws(()=>require.resolve('@clarity/'+name),{code:'MODULE_NOT_FOUND'});
+ assert.throws(()=>import.meta.resolve('@claritynexus/'+name),{code:'ERR_MODULE_NOT_FOUND'});
+ assert.throws(()=>require.resolve('@claritynexus/'+name),{code:'MODULE_NOT_FOUND'});
 }
 const dom=new JSDOM('<!doctype html><html><body></body></html>',{pretendToBeVisual:true});
 for(const name of ['window','document','navigator','Element','HTMLElement','SVGElement','Node','MutationObserver','getComputedStyle','requestAnimationFrame','cancelAnimationFrame']) Object.defineProperty(globalThis,name,{configurable:true,writable:true,value:typeof dom.window[name]==='function'&&['getComputedStyle','requestAnimationFrame','cancelAnimationFrame'].includes(name)?dom.window[name].bind(dom.window):dom.window[name]});
@@ -85,7 +85,7 @@ try {
     [
       '--input-type=module',
       '-e',
-      `import assert from 'node:assert/strict'; import {createRequire} from 'node:module'; const require=createRequire(import.meta.url); for(const name of ${JSON.stringify(localePackages)}) { for(const locale of ['zh-cn','en-us','it-it']) { const id='@clarity/'+name+'/locales/'+locale; const es=(await import(id)).default; const cjs=require(id); assert.deepEqual(es,cjs.default || cjs); assert.ok(es.clarity.xtable); if(name==='shared'||name==='xtable') assert.equal(es.clarity.xtable.pivot,undefined); } }`,
+      `import assert from 'node:assert/strict'; import {createRequire} from 'node:module'; const require=createRequire(import.meta.url); for(const name of ${JSON.stringify(localePackages)}) { for(const locale of ['zh-cn','en-us','it-it']) { const id='@claritynexus/'+name+'/locales/'+locale; const es=(await import(id)).default; const cjs=require(id); assert.deepEqual(es,cjs.default || cjs); assert.ok(es.clarity.xtable); if(name==='shared'||name==='xtable') assert.equal(es.clarity.xtable.pivot,undefined); } }`,
     ],
     { cwd: consumer, stdio: 'inherit' },
   );
@@ -98,13 +98,13 @@ try {
 import {createRequire} from 'node:module';
 import {JSDOM} from 'jsdom';
 const require=createRequire(import.meta.url);
-assert.throws(()=>import.meta.resolve('@clarity/xtable'),{code:'ERR_MODULE_NOT_FOUND'});
+assert.throws(()=>import.meta.resolve('@claritynexus/xtable'),{code:'ERR_MODULE_NOT_FOUND'});
 const dom=new JSDOM('<!doctype html><html><body></body></html>',{pretendToBeVisual:true});
 for(const name of ['window','document','navigator','Element','HTMLElement','SVGElement','Node','MutationObserver','getComputedStyle','requestAnimationFrame','cancelAnimationFrame']) Object.defineProperty(globalThis,name,{configurable:true,writable:true,value:['getComputedStyle','requestAnimationFrame','cancelAnimationFrame'].includes(name)?dom.window[name].bind(dom.window):dom.window[name]});
 const observers=[];
 globalThis.ResizeObserver=class {constructor(callback){this.callback=callback;this.targets=new Set();observers.push(this);}observe(target){this.targets.add(target);}unobserve(target){this.targets.delete(target);}disconnect(){this.targets.clear();}};
-const shared=await import('@clarity/shared');
-const cjs=require('@clarity/shared');
+const shared=await import('@claritynexus/shared');
+const cjs=require('@claritynexus/shared');
 for(const name of ['Scrollbar','useVirtualScroll','useInfiniteScroll','FenwickTree','createTableActionRuntime']) {assert.ok(shared[name],name);assert.equal(typeof cjs[name],typeof shared[name],name);}
 for(const api of [shared,cjs]) {
  let state={filters:{},sorts:{},rules:[],pivot:null};const audit=[];
@@ -120,11 +120,11 @@ for(const api of [shared,cjs]) {
  await assert.rejects(()=>runtime.apply(token),/already applied/);
 }
 for(const api of [shared,cjs]) {const tree=new api.FenwickTree(0);tree.rebuild([40,80]);tree.update(1,10);assert.equal(tree.query(2),130);assert.equal(tree.range(2,2),80);assert.equal(tree.find(51),1);}
-const utilEsm=await import('@clarity/shared/utils/column-key');
-const utilCjs=require('@clarity/shared/utils/column-key');
+const utilEsm=await import('@claritynexus/shared/utils/column-key');
+const utilCjs=require('@claritynexus/shared/utils/column-key');
 assert.equal(utilEsm.getColumnKey({prop:'amount'},0),'amount');
 assert.equal(utilCjs.getColumnKey({prop:'amount'},0),'amount');
-const {FenwickTree:UtilTree}=await import('@clarity/shared/utils/fenwick-tree');
+const {FenwickTree:UtilTree}=await import('@claritynexus/shared/utils/fenwick-tree');
 const utilTree=new UtilTree(0);utilTree.rebuild([10,20]);assert.equal(utilTree.query(2),30);
 const {createApp,h,nextTick,ref}=await import('vue');
 const host=document.createElement('div');document.body.append(host);
@@ -192,7 +192,7 @@ console.log('[consumer] Shared-only ESM/CJS exports, generic DOM scrollbar/virtu
 import {JSDOM} from 'jsdom';
 const dom = new JSDOM('<!doctype html><html><body></body></html>');
 for(const name of ['window','document','navigator','Element','HTMLElement','SVGElement','Node']) Object.defineProperty(globalThis,name,{configurable:true,writable:true,value:dom.window[name]});
-const shared=await import('@clarity/shared');
+const shared=await import('@claritynexus/shared');
 assert.equal(shared.flattenLeafColumns([{prop:'amount'}]).length,1);
 const {createApp,h,nextTick}=await import('vue');
 const host=document.createElement('div');document.body.append(host);
@@ -213,7 +213,7 @@ try {
 } finally {app.unmount();host.remove();}
 assert.equal(document.querySelector('[role="menu"]'),null);
 for(const [domain,name] of ${JSON.stringify([...domains.map((domain, index) => [domain, `${pluginNames[index]}Plugin`]), ['master-detail', 'MasterDetailPlugin']])}) {
- const plugin=(await import('@clarity/plugin-'+domain))[name];
+ const plugin=(await import('@claritynexus/plugin-'+domain))[name];
  assert.equal(plugin.apiVersion,1);
  assert.ok(plugin.name);
 }
@@ -225,7 +225,7 @@ dom.window.close();`,
   });
   for (const name of Object.keys(dependencies).filter(
     (dependency) =>
-      dependency.startsWith('@clarity/') && dependency !== '@clarity/xtable',
+      dependency.startsWith('@claritynexus/') && dependency !== '@claritynexus/xtable',
   ))
     execFileSync('node', ['-e', `require(${JSON.stringify(name)})`], {
       cwd: pluginConsumer,
@@ -239,11 +239,11 @@ const dom = new JSDOM('<!doctype html><html><body></body></html>',{pretendToBeVi
 for(const name of ['window','document','navigator','Element','HTMLElement','SVGElement','Node','MutationObserver','getComputedStyle','requestAnimationFrame','cancelAnimationFrame']) Object.defineProperty(globalThis,name,{configurable:true,writable:true,value:typeof dom.window[name] === 'function' && ['getComputedStyle','requestAnimationFrame','cancelAnimationFrame'].includes(name) ? dom.window[name].bind(dom.window) : dom.window[name]});
 globalThis.ResizeObserver = class {observe(){} unobserve(){} disconnect(){}};
 const {createApp,h,nextTick,ref} = await import('vue');
-const {UI_ADAPTER_KEY,createTableActionRuntime} = await import('@clarity/shared');
+const {UI_ADAPTER_KEY,createTableActionRuntime} = await import('@claritynexus/shared');
 const {createUiAdapterFixture} = await import('./ui-adapter.mjs');
-const xtable = await import('@clarity/xtable');
+const xtable = await import('@claritynexus/xtable');
 const {createRequire}=await import('node:module');
-const xtableCjs=createRequire(import.meta.url)('@clarity/xtable');
+const xtableCjs=createRequire(import.meta.url)('@claritynexus/xtable');
 const {XTable} = xtable;
 for(const api of [xtable,xtableCjs]) {
  const host=document.createElement('div');document.body.append(host);
@@ -262,7 +262,7 @@ for(const api of [xtable,xtableCjs]) {
   assert.deepEqual(audit.map(event=>event.operation),['apply','rollback']);
  } finally {app.unmount();host.remove();}
 }
-const definitions = await Promise.all(${JSON.stringify(domains)}.map(async (domain,index) => (await import('@clarity/plugin-'+domain))[${JSON.stringify(pluginNames.map((name) => `${name}Plugin`))}[index]]));
+const definitions = await Promise.all(${JSON.stringify(domains)}.map(async (domain,index) => (await import('@claritynexus/plugin-'+domain))[${JSON.stringify(pluginNames.map((name) => `${name}Plugin`))}[index]]));
 for(const plugins of [[], ...definitions.map(plugin=>[plugin]),definitions,[...definitions].reverse()]) {
  const host = document.createElement('div');document.body.append(host);
  const table = ref();
@@ -283,7 +283,7 @@ console.log('[consumer] ESM jsdom core, six standalone plugins and both combinat
   const cjsFailures = [];
 
   for (const name of Object.keys(dependencies).filter((dependency) =>
-    dependency.startsWith('@clarity/'),
+    dependency.startsWith('@claritynexus/'),
   )) {
     try {
       execFileSync('node', ['-e', `require(${JSON.stringify(name)})`], {

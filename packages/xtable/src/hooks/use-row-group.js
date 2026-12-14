@@ -8,7 +8,7 @@ import {
   getGroupValue,
   getGroupCount,
   getRowLevel,
-} from '@clarity/shared';
+} from '@claritynexus/shared';
 import { columnAggregates } from '../utils/aggregate';
 import {
   resolveGroupSpec,

@@ -88,7 +88,7 @@ for (const folder of readdirSync(packages, { withFileTypes: true })) {
     importers: [
       {
         findFileUrl(url) {
-          return url.startsWith('@clarity/')
+          return url.startsWith('@claritynexus/')
             ? pathToFileURL(require.resolve(url))
             : null;
         },

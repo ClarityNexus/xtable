@@ -1,12 +1,12 @@
 <script setup>
 import { ref, shallowRef, computed, watch, onMounted, h } from 'vue';
-import { ClarityXTable, createTableActionHost } from '@clarity/xtable';
-import { createTableActionRuntime, formatNumber } from '@clarity/shared';
+import { ClarityXTable, createTableActionHost } from '@claritynexus/xtable';
+import { createTableActionRuntime, formatNumber } from '@claritynexus/shared';
 import {
   createPivotQuestionPlan,
   isPivotQuestionConfig,
   validatePivotQuestionSource,
-} from '@clarity/manufacturing-scenes';
+} from '@claritynexus/manufacturing-scenes';
 import Layout from '../components/layout.vue';
 import PanelGroup from '../components/panel-group.vue';
 import ButtonGroup from '../components/button-group.vue';

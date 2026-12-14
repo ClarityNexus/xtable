@@ -1,5 +1,5 @@
 import { ref, watch, h } from 'vue';
-import { getPropValue } from '@clarity/shared';
+import { getPropValue } from '@claritynexus/shared';
 import { isCellInEditMode, createEditHandlers } from '../utils/edit-handlers';
 import { resolveErrorKey, effectiveDataIndex } from '../utils/row';
 import { pickEdit } from '../utils/body-ctx';

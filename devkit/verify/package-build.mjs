@@ -21,7 +21,7 @@ export function verifyBuild({
 }) {
   writeFileSync(
     resolve(sharedConsumer, 'main.js'),
-    `import {Scrollbar,useVirtualScroll,useInfiniteScroll,FenwickTree} from '@clarity/shared';\nimport '@clarity/shared/theme/index.css';\nwindow.clarity=[Scrollbar,useVirtualScroll,useInfiniteScroll,FenwickTree];`,
+    `import {Scrollbar,useVirtualScroll,useInfiniteScroll,FenwickTree} from '@claritynexus/shared';\nimport '@claritynexus/shared/theme/index.css';\nwindow.clarity=[Scrollbar,useVirtualScroll,useInfiniteScroll,FenwickTree];`,
   );
   writeFileSync(
     resolve(sharedConsumer, 'index.html'),
@@ -54,14 +54,14 @@ export function verifyBuild({
     );
     assert.ok(
       !map.sources.some((source) =>
-        /(?:packages\/|@clarity\/)xtable\/|clarity\+xtable@/.test(source),
+        /(?:packages\/|@claritynexus\/)xtable\/|claritynexus\+xtable@/.test(source),
       ),
       'Shared-only scrolling bundle retained core sources',
     );
   }
   writeFileSync(
     resolve(pluginConsumer, 'main.js'),
-    `${pluginImports}\nimport {flattenLeafColumns,Empty,Typography,ContextMenu} from '@clarity/shared';\nimport '@clarity/shared/theme/index.css';\nwindow.clarity=[flattenLeafColumns,Empty,Typography,ContextMenu,${pluginValues}];`,
+    `${pluginImports}\nimport {flattenLeafColumns,Empty,Typography,ContextMenu} from '@claritynexus/shared';\nimport '@claritynexus/shared/theme/index.css';\nwindow.clarity=[flattenLeafColumns,Empty,Typography,ContextMenu,${pluginValues}];`,
   );
   writeFileSync(
     resolve(pluginConsumer, 'index.html'),
@@ -101,22 +101,22 @@ export function verifyBuild({
     );
     assert.ok(
       !map.sources.some((source) =>
-        /(?:packages\/|@clarity\/)xtable\/|clarity\+xtable@/.test(source),
+        /(?:packages\/|@claritynexus\/)xtable\/|claritynexus\+xtable@/.test(source),
       ),
       'Plugin-only bundle retained core sources',
     );
   }
 
   const app = `import { createApp, h, ref } from 'vue';
-import { UI_ADAPTER_KEY } from '@clarity/shared';
+import { UI_ADAPTER_KEY } from '@claritynexus/shared';
 import { createUiAdapterFixture } from './ui-adapter.mjs';
-import { XTable } from '@clarity/xtable';
-import '@clarity/shared/theme/index.css';
-import '@clarity/xtable/theme/index.css';
+import { XTable } from '@claritynexus/xtable';
+import '@claritynexus/shared/theme/index.css';
+import '@claritynexus/xtable/theme/index.css';
 ${imports}
 ${domains
   .filter((domain) => domain !== 'export')
-  .map((domain) => `import '@clarity/plugin-${domain}/theme/index.css';`)
+  .map((domain) => `import '@claritynexus/plugin-${domain}/theme/index.css';`)
   .join('\n')}
 const all = [${pluginNames.map((name) => `${name}Plugin`).join(',')}];
 const modes = { core: [], all, reverse: [...all].reverse(), ${domains.map((domain, index) => `'${domain}': [${pluginNames[index]}Plugin]`).join(',')} };

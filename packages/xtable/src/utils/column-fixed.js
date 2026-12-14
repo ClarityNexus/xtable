@@ -1,4 +1,4 @@
-import { flattenLeafColumns, getColumnKey } from '@clarity/shared';
+import { flattenLeafColumns, getColumnKey } from '@claritynexus/shared';
 import { FIXED_DIR, LEAF_COLUMNS } from '../constants/column';
 import { readColumnKey } from './column-tree';
 import { getColumnRenderWidth } from './column-width';

@@ -4,7 +4,7 @@ import {
   setRowLevel,
   setRowTreeIndex,
   getRowTreeIndex,
-} from '@clarity/shared';
+} from '@claritynexus/shared';
 import { getRowId } from '../utils/row';
 import { traverseTreeData } from '../utils/tree';
 import { useDifferenceTracker } from './use-difference-tracker';

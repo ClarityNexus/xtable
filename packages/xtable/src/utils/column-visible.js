@@ -1,4 +1,4 @@
-import { getPropValue } from '@clarity/shared';
+import { getPropValue } from '@claritynexus/shared';
 import { getColumnLocator } from './column-tree';
 
 /**

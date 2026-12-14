@@ -42,7 +42,7 @@ const tiers = [
     text: '社区核心：先把业务表嵌进产品。',
     items: [
       '虚拟滚动、编辑、树形、分组',
-      '@clarity/xtable · @clarity/shared',
+      '@claritynexus/xtable · @claritynexus/shared',
       '社区支持与文档示例',
     ],
     cta: { label: '快速接入', href: siteHref('/docs/overview') },
@@ -677,7 +677,7 @@ const stageDrillRows = [
             <div class="site-plugins-stage-chrome">
               <div class="site-plugins-stage-brand">
                 <span class="site-plugins-stage-mark" />
-                <span>@clarity/xtable</span>
+                <span>@claritynexus/xtable</span>
               </div>
               <div class="site-plugins-stage-tools">
                 <span>筛选</span>

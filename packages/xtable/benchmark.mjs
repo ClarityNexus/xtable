@@ -1,5 +1,5 @@
 /**
- * @clarity/xtable 合成基准
+ * @claritynexus/xtable 合成基准
  *
  * 测量本文件内简化算法路径，不通过 loadBenchmarkSource 加载包源码；
  * 结果不能当作发布产物或浏览器真实渲染性能的认证数据。

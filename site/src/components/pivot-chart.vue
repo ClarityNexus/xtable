@@ -1,6 +1,6 @@
 <script setup>
 import { computed } from 'vue';
-import { formatNumber } from '@clarity/shared';
+import { formatNumber } from '@claritynexus/shared';
 
 const props = defineProps({
   /**

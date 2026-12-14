@@ -1,4 +1,8 @@
-import { Typography, COLUMN_INDEX, getRowTreeIndex } from '@clarity/shared';
+import {
+  Typography,
+  COLUMN_INDEX,
+  getRowTreeIndex,
+} from '@claritynexus/shared';
 import {
   resolveDisplayValue,
   needsMeasureTypography,

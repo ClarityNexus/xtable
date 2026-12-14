@@ -1,6 +1,6 @@
 import { ref, reactive, computed, watch, effectScope, nextTick, h } from 'vue';
 import { mount } from '@vue/test-utils';
-import { COLUMN_KEY } from '@clarity/shared';
+import { COLUMN_KEY } from '@claritynexus/shared';
 import { useColumnConfig } from '../../src/hooks/use-column-config';
 import { useColumnViewport } from '../../src/hooks/use-column-viewport';
 import { useColumnRender } from '../../src/hooks/use-column-render';

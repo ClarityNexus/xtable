@@ -6,7 +6,7 @@ import {
   RADIO_KEY,
   DRAG_KEY,
   getColumnKey,
-} from '@clarity/shared';
+} from '@claritynexus/shared';
 import {
   IS_SPECIAL_TYPE,
   IS_FIXED,

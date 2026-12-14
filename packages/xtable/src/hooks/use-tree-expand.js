@@ -5,7 +5,7 @@ import {
   getRowTreeIndex,
   setRowLevel,
   setRowTreeIndex,
-} from '@clarity/shared';
+} from '@claritynexus/shared';
 import { getRowId } from '../utils/row';
 import { toLazyTreeNode, collectTreeKeys } from '../utils/tree';
 

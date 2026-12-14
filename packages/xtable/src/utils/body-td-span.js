@@ -1,4 +1,4 @@
-import { COLUMN_INDEX, getPropValue, getColumnKey } from '@clarity/shared';
+import { COLUMN_INDEX, getPropValue, getColumnKey } from '@claritynexus/shared';
 import { pickLayout } from './body-ctx';
 import { effectiveDataIndex, getRowId } from './row';
 

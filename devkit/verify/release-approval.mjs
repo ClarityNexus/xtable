@@ -121,7 +121,7 @@ for (const folder of PUBLISHABLE_FOLDERS) {
   const metadata = JSON.parse(
     readFileSync(new URL(`${folder}/package.json`, root), 'utf8'),
   );
-  const expectedName = `@clarity/${folder}`;
+  const expectedName = `@claritynexus/${folder}`;
 
   assert.equal(metadata.name, expectedName);
   publishableNames.add(metadata.name);
@@ -180,8 +180,8 @@ for (const folder of PRIVATE_PLUGIN_FOLDERS) {
   );
   const expectedName =
     folder === 'plugin-master-detail'
-      ? '@clarity/plugin-master-detail'
-      : `@clarity/${folder}`;
+      ? '@claritynexus/plugin-master-detail'
+      : `@claritynexus/${folder}`;
 
   assert.equal(metadata.name, expectedName);
   assert.equal(metadata.private, true);
@@ -218,7 +218,7 @@ if (isTrial || isRelease) {
     if (existsSync(cwdPackagePath)) {
       const cwdPackage = JSON.parse(readFileSync(cwdPackagePath, 'utf8'));
 
-      if (String(cwdPackage.name || '').startsWith('@clarity/')) {
+      if (String(cwdPackage.name || '').startsWith('@claritynexus/')) {
         assert.ok(
           publishableNames.has(cwdPackage.name),
           `Trial publish is limited to: ${[...publishableNames].join(', ')}`,

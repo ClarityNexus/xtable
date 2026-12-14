@@ -3,8 +3,8 @@ import {
   createSceneContract,
   validateSceneConfig,
   SCENE_SCHEMA_VERSION,
-} from '@clarity/manufacturing-scenes';
-import { createDocLineSubmission } from '@clarity/manufacturing-scenes';
+} from '@claritynexus/manufacturing-scenes';
+import { createDocLineSubmission } from '@claritynexus/manufacturing-scenes';
 
 const IDS = ['exception-board', 'doc-line', 'master-tree', 'pivot-ask'];
 

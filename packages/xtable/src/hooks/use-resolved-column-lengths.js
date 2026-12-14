@@ -1,5 +1,5 @@
 import { shallowRef, computed, watch, onScopeDispose, onMounted } from 'vue';
-import { useResizeObserver } from '@clarity/shared';
+import { useResizeObserver } from '@claritynexus/shared';
 import { readColumnKey } from '../utils/column-tree';
 import { toPxWidth } from '../utils/column-width';
 

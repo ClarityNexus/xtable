@@ -1,4 +1,4 @@
-import { createTextMeasurer } from '@clarity/shared';
+import { createTextMeasurer } from '@claritynexus/shared';
 import { DEFAULT_MEASURE_FONT } from '../constants/column';
 
 const textMeasurer = createTextMeasurer();

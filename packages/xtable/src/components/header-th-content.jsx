@@ -5,7 +5,7 @@ import {
   EXPAND_KEY,
   useUI,
   stopPropagation,
-} from '@clarity/shared';
+} from '@claritynexus/shared';
 import { isColumnSortable } from '../utils/column-capability';
 import SortTrigger from './header-sort-trigger';
 import FilterTrigger from './header-filter-trigger';

@@ -3,7 +3,7 @@ import { computed } from 'vue';
 import {
   clonePivotConfig,
   normalizePivotDimension,
-} from '@clarity/plugin-pivot/utils/pivot';
+} from '@claritynexus/plugin-pivot/utils/pivot';
 import FieldBlock from './field-block.vue';
 import ButtonGroup from './button-group.vue';
 

@@ -26,7 +26,7 @@ const externalDependencies = [
  * @returns {boolean} 是否为声明的依赖或共享包子路径
  */
 const external = (id) =>
-  externalDependencies.includes(id) || id.startsWith('@clarity/shared/');
+  externalDependencies.includes(id) || id.startsWith('@claritynexus/shared/');
 
 const banner = `/**
  * ${name} v${pkg.version}
@@ -41,7 +41,7 @@ const globals = {
   'async-validator': 'AsyncValidator',
   sortablejs: 'Sortable',
   'vue-i18n': 'VueI18n',
-  '@clarity/shared': 'ClarityShared',
+  '@claritynexus/shared': 'ClarityShared',
 };
 
 const cssConfig = {

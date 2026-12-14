@@ -1,6 +1,6 @@
 import { h } from 'vue';
-import { RangePlugin } from '@clarity/plugin-range';
-import { noteClipboard } from '@clarity/shared';
+import { RangePlugin } from '@claritynexus/plugin-range';
+import { noteClipboard } from '@claritynexus/shared';
 import { mountTable, autoCleanupDom } from './helpers/mount-table';
 import { flush } from './helpers/async';
 

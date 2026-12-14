@@ -1,4 +1,8 @@
-import { INDEX_KEY, SPECIAL_TYPE_KEYS, getColumnKey } from '@clarity/shared';
+import {
+  INDEX_KEY,
+  SPECIAL_TYPE_KEYS,
+  getColumnKey,
+} from '@claritynexus/shared';
 import {
   AUTO_WIDTH_FALLBACK_MAX,
   AUTO_WIDTH_SAMPLE_LIMIT,

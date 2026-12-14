@@ -6,7 +6,7 @@ import {
   resolveColumnKey,
   resolveRowDataIndex,
   resolveSpanDataIndex,
-} from '@clarity/shared';
+} from '@claritynexus/shared';
 import { getLabelsByOptions } from './get';
 import { getNestedValue } from './row';
 import { queryAllCached } from './dom-query-cache';

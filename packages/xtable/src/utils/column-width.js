@@ -1,4 +1,4 @@
-import { INDEX_KEY, SPECIAL_TYPE_KEYS } from '@clarity/shared';
+import { INDEX_KEY, SPECIAL_TYPE_KEYS } from '@claritynexus/shared';
 import { MIN_WIDTH } from '../constants/column';
 
 // --- 私有辅助 ---

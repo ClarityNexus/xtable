@@ -5,7 +5,7 @@ import {
   RADIO_KEY,
   CHECKBOX_KEY,
   EXPAND_KEY,
-} from '@clarity/shared';
+} from '@claritynexus/shared';
 import {
   FIXED_DIR,
   IS_FIXED,

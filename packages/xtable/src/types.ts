@@ -1,5 +1,5 @@
 /**
- * 对外 TypeScript 契约真源（消费端 import `@clarity/xtable` 类型）。
+ * 对外 TypeScript 契约真源（消费端 import `@claritynexus/xtable` 类型）。
  * Runtime props 定义见 `interface.js`；emits 运行时列表见 `emits.js`。
  * 变更事件签名时请同步三处，避免 d.ts 与运行时漂移。
  */
@@ -18,7 +18,7 @@ import type {
   TableColumn,
   TableInstance,
   TableProps,
-} from '@clarity/shared/types';
+} from '@claritynexus/shared/types';
 
 /**
  * filter-change 载荷：可枚举键为字段→筛选值；另附非枚举筛选结果行
@@ -218,7 +218,7 @@ export type TableComponent = DefineComponent<
   SlotsType<TableSlots>
 > &
   Pick<InstallableComponent<TableProps>, 'install'>;
-export type * from '@clarity/shared/types';
+export type * from '@claritynexus/shared/types';
 
 declare const groupNodeBrand: unique symbol;
 

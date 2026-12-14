@@ -1,5 +1,5 @@
 import { computed, defineComponent, provide } from 'vue';
-import { THEME_SCOPE_KEY, TABLE_COMPONENT_KEY } from '@clarity/shared';
+import { THEME_SCOPE_KEY, TABLE_COMPONENT_KEY } from '@claritynexus/shared';
 import { gridRootAttrs } from './utils/grid-aria';
 import {
   resolveMergedProps,

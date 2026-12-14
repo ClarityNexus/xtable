@@ -2,7 +2,7 @@ import { mountTable, autoCleanupDom } from './helpers/mount-table';
 import { flush, drainTimers } from './helpers/async';
 import { toHeaderRowScope, toHeaderCellScope } from '../../src/utils/header';
 import { resolveTooltipFormatterContent } from '../../src/utils/cell';
-import { setRowLevel } from '@clarity/shared';
+import { setRowLevel } from '@claritynexus/shared';
 import { toLazyTreeNode } from '../../src/utils/tree';
 import { getRowId, effectiveDataIndex } from '../../src/utils/row';
 

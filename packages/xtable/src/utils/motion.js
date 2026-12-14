@@ -8,7 +8,7 @@ import {
   animateAll,
   playElementsFlash,
   waitFrames,
-} from '@clarity/shared';
+} from '@claritynexus/shared';
 import { queryAllCached } from './dom-query-cache';
 
 /** 复制及提交单元格操作成功时使用的闪烁背景色 */

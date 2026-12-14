@@ -7,7 +7,7 @@ import {
 
 const appState = vi.hoisted(() => ({ callback: null }));
 
-vi.mock('@clarity/shared', async (importOriginal) => {
+vi.mock('@claritynexus/shared', async (importOriginal) => {
   const actual = await importOriginal();
 
   return {

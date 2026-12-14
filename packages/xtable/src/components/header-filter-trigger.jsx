@@ -1,5 +1,5 @@
 import { ref, shallowRef, inject, watch } from 'vue';
-import { useUI, stopPropagation, THEME_SCOPE_KEY } from '@clarity/shared';
+import { useUI, stopPropagation, THEME_SCOPE_KEY } from '@claritynexus/shared';
 import { useI18n } from '../hooks/use-i18n';
 
 const FILTER_PATH =

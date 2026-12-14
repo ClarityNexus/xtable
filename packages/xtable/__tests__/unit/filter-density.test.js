@@ -1,6 +1,6 @@
 import { ref, nextTick } from 'vue';
 import { mount } from '@vue/test-utils';
-import { THEME_SCOPE_KEY, UI_ADAPTER_KEY } from '@clarity/shared';
+import { THEME_SCOPE_KEY, UI_ADAPTER_KEY } from '@claritynexus/shared';
 import HeaderFilterTrigger from '../../src/components/header-filter-trigger';
 
 describe('filter control density', () => {

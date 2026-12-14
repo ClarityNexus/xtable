@@ -3,7 +3,7 @@ import {
   setRowMarkedEditable,
   isRowKeepEditable,
   transferRowMeta,
-} from '@clarity/shared';
+} from '@claritynexus/shared';
 import { getRowId, isSameRowByKey } from '../utils/row';
 
 /**

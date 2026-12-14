@@ -1,5 +1,5 @@
 import AsyncValidator from 'async-validator';
-import { getPropValue } from '@clarity/shared';
+import { getPropValue } from '@claritynexus/shared';
 import { getRowId, resolveErrorKey } from '../utils/row';
 
 /**

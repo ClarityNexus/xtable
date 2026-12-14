@@ -20,9 +20,9 @@ import { gzipSync } from 'node:zlib';
 export function verifySize({ consumer, imports, pluginNames }) {
   const sizes = {};
   for (const [name, main] of Object.entries({
-    minimal: `import {pluginApiVersion} from '@clarity/xtable'; window.clarity=pluginApiVersion;`,
-    core: `import {XTable} from '@clarity/xtable'; window.clarity=XTable;`,
-    all: `import {XTable} from '@clarity/xtable'; ${imports} window.clarity=[XTable,${pluginNames.map((pluginName) => `${pluginName}Plugin`).join(',')}];`,
+    minimal: `import {pluginApiVersion} from '@claritynexus/xtable'; window.clarity=pluginApiVersion;`,
+    core: `import {XTable} from '@claritynexus/xtable'; window.clarity=XTable;`,
+    all: `import {XTable} from '@claritynexus/xtable'; ${imports} window.clarity=[XTable,${pluginNames.map((pluginName) => `${pluginName}Plugin`).join(',')}];`,
   })) {
     writeFileSync(resolve(consumer, 'main.js'), main);
     writeFileSync(

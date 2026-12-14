@@ -1,4 +1,4 @@
-import { disposeMeasureDom } from '@clarity/shared';
+import { disposeMeasureDom } from '@claritynexus/shared';
 import { scrollTableTo } from '../utils/scroll';
 import { getRowId } from '../utils/row';
 

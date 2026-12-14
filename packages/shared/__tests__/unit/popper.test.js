@@ -8,7 +8,7 @@ import {
   THEME_SCOPE_KEY,
   normalizeOffset,
   resolvePopperOptions,
-} from '@clarity/shared';
+} from '@claritynexus/shared';
 
 describe('Popper / Tooltip', () => {
   afterEach(() => {

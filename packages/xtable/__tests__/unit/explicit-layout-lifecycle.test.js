@@ -4,7 +4,7 @@ import { flush } from './helpers/async';
 
 const layout = vi.hoisted(() => ({ update: null, sync: null }));
 
-vi.mock('@clarity/shared', async (importOriginal) => {
+vi.mock('@claritynexus/shared', async (importOriginal) => {
   const shared = await importOriginal();
   return {
     ...shared,

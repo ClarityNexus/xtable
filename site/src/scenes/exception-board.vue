@@ -1,8 +1,8 @@
 <script setup>
 import { ref, shallowRef, onMounted } from 'vue';
-import { ClarityXTable, createTableActionHost } from '@clarity/xtable';
-import { createTableActionRuntime } from '@clarity/shared';
-import { createExceptionViewPlan } from '@clarity/manufacturing-scenes';
+import { ClarityXTable, createTableActionHost } from '@claritynexus/xtable';
+import { createTableActionRuntime } from '@claritynexus/shared';
+import { createExceptionViewPlan } from '@claritynexus/manufacturing-scenes';
 import Layout from '../components/layout.vue';
 import PanelGroup from '../components/panel-group.vue';
 import ButtonGroup from '../components/button-group.vue';

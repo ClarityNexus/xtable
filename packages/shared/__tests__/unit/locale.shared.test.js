@@ -1,7 +1,7 @@
 import { h } from 'vue';
 import { mount } from '@vue/test-utils';
-import { useLocale } from '@clarity/shared';
-import pivotZh from '@clarity/plugin-pivot/locales/zh-cn';
+import { useLocale } from '@claritynexus/shared';
+import pivotZh from '@claritynexus/plugin-pivot/locales/zh-cn';
 
 describe('shared locale fallback and error contracts', () => {
   it('uses package and shared fallbacks without an application', () => {

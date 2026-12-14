@@ -20,7 +20,7 @@ import {
   Tooltip,
 } from 'antdv-next';
 import { ElLoadingDirective, ElMessageBox } from 'element-plus';
-import { THEME_SCOPE_KEY } from '@clarity/shared';
+import { THEME_SCOPE_KEY } from '@claritynexus/shared';
 import './antdv-next-adapter.css';
 
 const placements = {

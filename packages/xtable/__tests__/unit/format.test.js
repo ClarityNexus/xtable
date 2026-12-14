@@ -1,4 +1,4 @@
-import { ConditionalFormatPlugin } from '@clarity/plugin-format';
+import { ConditionalFormatPlugin } from '@claritynexus/plugin-format';
 import { mountTable, autoCleanupDom } from './helpers/mount-table';
 import { flush } from './helpers/async';
 

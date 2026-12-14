@@ -1,4 +1,4 @@
-@use '@clarity/shared/theme/src/styles/var.scss' as density;
+@use '@claritynexus/shared/theme/src/styles/var.scss' as density;
 
 @mixin theme {
   @include density.scope('.clarity-ui-popper');

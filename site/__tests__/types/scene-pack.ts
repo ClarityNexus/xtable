@@ -9,7 +9,7 @@ import {
   createPivotQuestionPlan,
   type ManufacturingScene,
   type SceneJson,
-} from '@clarity/manufacturing-scenes';
+} from '@claritynexus/manufacturing-scenes';
 
 const doc = createScene('doc-line');
 doc.data[0].quantity = 10;

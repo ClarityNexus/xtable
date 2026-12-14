@@ -69,15 +69,15 @@ writeFileSync(
   `
 import assert from 'node:assert/strict';
 import {createRequire} from 'node:module';
-import * as esm from '@clarity/manufacturing-scenes';
+import * as esm from '@claritynexus/manufacturing-scenes';
 const require=createRequire(import.meta.url);
-const cjs=require('@clarity/manufacturing-scenes');
+const cjs=require('@claritynexus/manufacturing-scenes');
 assert.deepEqual(Object.keys(esm).sort(),Object.keys(cjs).sort());
-for(const id of ['vue','@clarity/shared','@clarity/xtable','@clarity/plugin-pivot']) {
+for(const id of ['vue','@claritynexus/shared','@claritynexus/xtable','@claritynexus/plugin-pivot']) {
  assert.throws(()=>require.resolve(id),{code:'MODULE_NOT_FOUND'});
 }
 for(const path of ['src/index.js','src/doc-line','dist/index.mjs']) {
- assert.throws(()=>require.resolve('@clarity/manufacturing-scenes/'+path),{code:'ERR_PACKAGE_PATH_NOT_EXPORTED'});
+ assert.throws(()=>require.resolve('@claritynexus/manufacturing-scenes/'+path),{code:'ERR_PACKAGE_PATH_NOT_EXPORTED'});
 }
 for(const api of [esm,cjs]) {
  assert.equal(api.SCENE_SCHEMA_VERSION,1);
@@ -139,7 +139,7 @@ execFileSync(
 );
 writeFileSync(
   resolve(consumer, 'bundle.mjs'),
-  "export { createScene } from '@clarity/manufacturing-scenes';",
+  "export { createScene } from '@claritynexus/manufacturing-scenes';",
 );
 writeFileSync(
   resolve(consumer, 'vite.config.mjs'),

@@ -1,6 +1,6 @@
 import { ref, nextTick } from 'vue';
 import { mount } from '@vue/test-utils';
-import { ContextMenu, THEME_SCOPE_KEY } from '@clarity/shared';
+import { ContextMenu, THEME_SCOPE_KEY } from '@claritynexus/shared';
 
 describe('shared context menu key boundaries', () => {
   it('updates theme and density on both open menu shells', async () => {

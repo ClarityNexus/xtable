@@ -1,6 +1,6 @@
 <script setup>
 import { ref, watch, onActivated, onDeactivated } from 'vue';
-import { ClarityXTable } from '@clarity/xtable';
+import { ClarityXTable } from '@claritynexus/xtable';
 import { useSiteContext } from '../hooks/site-key';
 import { useTableBindings } from '../hooks/use-table';
 

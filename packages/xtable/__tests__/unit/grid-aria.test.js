@@ -1,4 +1,4 @@
-import { COLUMN_INDEX } from '@clarity/shared';
+import { COLUMN_INDEX } from '@claritynexus/shared';
 import {
   gridRootAttrs,
   ariaColIndex,

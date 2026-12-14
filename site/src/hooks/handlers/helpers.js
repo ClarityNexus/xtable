@@ -1,4 +1,4 @@
-import { numberFormat } from '@clarity/shared';
+import { numberFormat } from '@claritynexus/shared';
 import { COL_KEYS } from '@/constants/column-keys';
 
 /**

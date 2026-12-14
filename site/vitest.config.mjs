@@ -1,3 +1,3 @@
-import { createVitestConfig } from '@clarity/devkit/vitest/config';
+import { createVitestConfig } from '@claritynexus/devkit/vitest/config';
 
 export default createVitestConfig('site');

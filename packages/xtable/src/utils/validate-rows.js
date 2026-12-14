@@ -1,4 +1,4 @@
-import { isGroupRow, isGroupFooter } from '@clarity/shared';
+import { isGroupRow, isGroupFooter } from '@claritynexus/shared';
 import { getRowId } from './row';
 
 /**

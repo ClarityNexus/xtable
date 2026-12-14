@@ -1,7 +1,7 @@
-import { readClipboard } from '@clarity/shared';
-import { ExportPlugin } from '@clarity/plugin-export';
-import { FindPlugin } from '@clarity/plugin-find';
-import { RangePlugin } from '@clarity/plugin-range';
+import { readClipboard } from '@claritynexus/shared';
+import { ExportPlugin } from '@claritynexus/plugin-export';
+import { FindPlugin } from '@claritynexus/plugin-find';
+import { RangePlugin } from '@claritynexus/plugin-range';
 import { flush } from './helpers/async';
 import {
   autoCleanupDom,

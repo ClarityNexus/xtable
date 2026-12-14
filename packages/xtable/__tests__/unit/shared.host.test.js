@@ -3,7 +3,7 @@ import {
   COLUMN_KEY,
   getColumnKey,
   noteClipboard,
-} from '@clarity/shared';
+} from '@claritynexus/shared';
 import { getRowsAndCols } from '../../src/utils/header';
 import { getColumnIndex } from '../../src/utils/column-tree';
 import { createMenuActions } from '../../src/utils/menu-actions';

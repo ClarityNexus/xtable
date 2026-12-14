@@ -46,8 +46,8 @@ for (const [directory, extensions] of [
     `${directory}: unexpected public utility files`,
   );
 for (const [name, exports] of Object.entries(publicUtils)) {
-  const esm = await import(`@clarity/xtable/utils/${name}`);
-  const cjs = require(`@clarity/xtable/utils/${name}`);
+  const esm = await import(`@claritynexus/xtable/utils/${name}`);
+  const cjs = require(`@claritynexus/xtable/utils/${name}`);
 
   for (const module of [esm, cjs]) {
     assert.deepEqual(Object.keys(module).sort(), exports);
@@ -55,11 +55,11 @@ for (const [name, exports] of Object.entries(publicUtils)) {
   }
 }
 for (const path of ['utils/row', 'utils/tree.js'])
-  assert.throws(() => require.resolve(`@clarity/xtable/${path}`), {
+  assert.throws(() => require.resolve(`@claritynexus/xtable/${path}`), {
     code: 'MODULE_NOT_FOUND',
   });
 for (const path of ['hooks/use-table-state'])
-  assert.throws(() => require.resolve(`@clarity/xtable/${path}`), {
+  assert.throws(() => require.resolve(`@claritynexus/xtable/${path}`), {
     code: 'ERR_PACKAGE_PATH_NOT_EXPORTED',
   });
 for (const file of [

@@ -1,4 +1,7 @@
-import { isColumnAlwaysEditable, isRowMarkedEditable } from '@clarity/shared';
+import {
+  isColumnAlwaysEditable,
+  isRowMarkedEditable,
+} from '@claritynexus/shared';
 import { getTrimStringValue } from './get';
 import { getRowId } from './row';
 import { pickEdit } from './body-ctx';

@@ -12,7 +12,7 @@ const control = vi.hoisted(() => ({
 vi.mock('../../src/scenes/audit-store', () => ({
   accessSceneAudit: control.audit,
 }));
-vi.mock('@clarity/xtable', async (importOriginal) => {
+vi.mock('@claritynexus/xtable', async (importOriginal) => {
   const original = await importOriginal();
   return {
     ...original,

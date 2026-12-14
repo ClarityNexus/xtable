@@ -1,6 +1,6 @@
 import { ref } from 'vue';
 import { mount } from '@vue/test-utils';
-import { RangePlugin, useCellRange } from '@clarity/plugin-range';
+import { RangePlugin, useCellRange } from '@claritynexus/plugin-range';
 import { createEditHistory } from '../../src/utils/edit-history';
 import { mountTable, autoCleanupDom } from './helpers/mount-table';
 import { flush } from './helpers/async';

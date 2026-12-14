@@ -1,5 +1,5 @@
 import { computed, onBeforeUnmount, nextTick } from 'vue';
-import { getColumnKey } from '@clarity/shared';
+import { getColumnKey } from '@claritynexus/shared';
 import { FIXED_DIR } from '../constants/column';
 import { filterVisibleColumns } from '../utils/column-visible';
 import {

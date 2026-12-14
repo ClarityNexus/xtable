@@ -6,7 +6,7 @@ import {
   onActivated,
   nextTick,
 } from 'vue';
-import { onAppStateChange } from '@clarity/shared';
+import { onAppStateChange } from '@claritynexus/shared';
 import { filterRecordSignature } from '../utils/filter';
 import { applyRememberedScroll } from '../utils/scroll';
 

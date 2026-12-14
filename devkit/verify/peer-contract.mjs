@@ -13,7 +13,7 @@ export function assertPeerContract(manifests) {
     manifests.map((manifest) => [manifest.name, manifest]),
   );
 
-  const shared = packages.get('@clarity/shared');
+  const shared = packages.get('@claritynexus/shared');
 
   assert.ok(shared, 'Missing shared package');
   assert.equal(packages.size, manifests.length, 'Duplicate package names');
@@ -39,7 +39,7 @@ export function assertPeerContract(manifests) {
       `${manifest.name} must declare the tested Vue version`,
     );
     for (const [name, version] of Object.entries(peers)) {
-      if (name.startsWith('@clarity/')) {
+      if (name.startsWith('@claritynexus/')) {
         assert.ok(
           packages.has(name),
           `${manifest.name} declares unknown internal peer ${name}`,
@@ -73,9 +73,9 @@ export function verifyPeerContract(root) {
     )
     .filter(
       (manifest) =>
-        manifest.name === '@clarity/shared' ||
-        manifest.name === '@clarity/xtable' ||
-        manifest.name.startsWith('@clarity/plugin-'),
+        manifest.name === '@claritynexus/shared' ||
+        manifest.name === '@claritynexus/xtable' ||
+        manifest.name.startsWith('@claritynexus/plugin-'),
     );
 
   return assertPeerContract(manifests);

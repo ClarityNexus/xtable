@@ -1,5 +1,5 @@
 import { nextTick } from 'vue';
-import { RangePlugin } from '@clarity/plugin-range';
+import { RangePlugin } from '@claritynexus/plugin-range';
 import { mountTable, autoCleanupDom } from './helpers/mount-table';
 
 describe('header selection and paste feedback integration', () => {

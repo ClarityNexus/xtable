@@ -1,9 +1,9 @@
 import { defineComponent, ref, nextTick, h } from 'vue';
 import { mount } from '@vue/test-utils';
-import { useSort } from '@clarity/xtable/internal/hooks/use-sort';
+import { useSort } from '@claritynexus/xtable/internal/hooks/use-sort';
 
 const worker = vi.hoisted(() => ({ exec: vi.fn() }));
-vi.mock('@clarity/xtable/internal/hooks/use-filter-worker', () => ({
+vi.mock('@claritynexus/xtable/internal/hooks/use-filter-worker', () => ({
   useFilterWorker: () => ({
     execWorkerFilter: worker.exec,
     releaseWorker: vi.fn(),

@@ -12,11 +12,11 @@
 
 | 层级 | 包 | 已有能力 |
 | --- | --- | --- |
-| 核心 | `@clarity/xtable` + `@clarity/shared` | 双向虚拟滚动、树/分组、编辑校验、排序筛选、列管理、键盘、撤销重做 |
-| 分析 | `@clarity/plugin-pivot` | 本地/远程透视、聚合、图表、下钻 |
-| 协作编辑 | `@clarity/plugin-range` / `find` / `format` | 框选填充、查找替换、条件格式 |
-| 业务结构 | `@clarity/plugin-master-detail` | 主从展开、懒加载、缓存 |
-| 出入 | `@clarity/plugin-export` / `sparkline` | 导入导出打印、单元格趋势 |
+| 核心 | `@claritynexus/xtable` + `@claritynexus/shared` | 双向虚拟滚动、树/分组、编辑校验、排序筛选、列管理、键盘、撤销重做 |
+| 分析 | `@claritynexus/plugin-pivot` | 本地/远程透视、聚合、图表、下钻 |
+| 协作编辑 | `@claritynexus/plugin-range` / `find` / `format` | 框选填充、查找替换、条件格式 |
+| 业务结构 | `@claritynexus/plugin-master-detail` | 主从展开、懒加载、缓存 |
+| 出入 | `@claritynexus/plugin-export` / `sparkline` | 导入导出打印、单元格趋势 |
 
 ### 1.2 对标对象与差距
 
@@ -208,7 +208,7 @@ interface ManufacturingScenePack {
 | M1 | `doc-line` 模板 + site 场景页 | site、文档、校验预设 |
 | M2 | `exception-board` 规则包（欠料/超期/超计划） | format 模板、一键筛选 API |
 | M3 | `master-tree` / `pivot-ask` 模板 | tree 策略文档、pivot 预设 |
-| M4 | 场景包加载器 `createScene(packId)` | 新模块 `@clarity/scene-packs`（可先放 site 再抽包） |
+| M4 | 场景包加载器 `createScene(packId)` | 新模块 `@claritynexus/scene-packs`（可先放 site 再抽包） |
 
 **退出标准：** 4 场景均可独立演示；文档含字段/事件/权限约定。
 
@@ -402,7 +402,7 @@ interface ManufacturingScenePack {
 | Action Schema + RFC | 首批实现，待评审 | `docs/rfc-table-action-plan.md`、shared 类型；当前支持筛选、排序、条件格式、透视配置四类动作 |
 | 配置执行器 + 单测 | 首批完成 | `validate` / `preview` / `apply` / `rollback`，确认、权限、过期状态及失败恢复测试 |
 | 站点场景入口 | 四场景首批完成 | 功能示例 / 制造业场景独立目录，目录内键盘导航与上次访问恢复；均为合成数据演示，不是生产验收 |
-| 场景包加载器 | 私有配置包已抽取 | `@clarity/manufacturing-scenes` 提供纯配置与业务辅助函数；`site/src/scenes/index.js` 保留页面懒加载，私有占位版本未获批发布 |
+| 场景包加载器 | 私有配置包已抽取 | `@claritynexus/manufacturing-scenes` 提供纯配置与业务辅助函数；`site/src/scenes/index.js` 保留页面懒加载，私有占位版本未获批发布 |
 | 场景版本与权限契约 | 配置包 v1 首批完成 | `packages/manufacturing-scenes/src/index.js`，schema 1 / scene 1.0.0、严格 JSON 与字段引用校验、登记权限描述；见 `docs/manufacturing-scene-contract.md`，不代替宿主授权或业务提交门禁 |
 | 场景类型与宿主能力门禁 | 私有包消费通过 | ESM/CJS/声明根入口、类型消费用例、`createSceneRequirements` / `assertSceneHost` 及启动检查；`verify:scene-package` 验证 tarball 无运行时依赖、封闭子路径及独立构建 |
 | 既有包依赖与真实消费门禁 | 当前九包通过 | shared peer 统一为精确 `0.0.1`，`verify:peers` 前置门禁；九包 tarball 隔离 ESM/CJS、插件、CSS、体积、嵌套构建及 Worker 校验通过，覆盖动作运行时与 XTable 受控筛选应用/回滚；不改包版本、不发布 |

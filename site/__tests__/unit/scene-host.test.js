@@ -1,7 +1,7 @@
 import {
   assertSceneHost,
   createSceneRequirements,
-} from '@clarity/manufacturing-scenes';
+} from '@claritynexus/manufacturing-scenes';
 
 describe('manufacturing scene host requirements', () => {
   it.each(['exception-board', 'doc-line', 'master-tree', 'pivot-ask'])(
@@ -11,8 +11,8 @@ describe('manufacturing scene host requirements', () => {
       const result = assertSceneHost(id, host);
       expect(result).toEqual(host);
       result.packages.length = 0;
-      expect(host.packages).toContain('@clarity/xtable');
-      expect(createSceneRequirements(id).packages).toContain('@clarity/shared');
+      expect(host.packages).toContain('@claritynexus/xtable');
+      expect(createSceneRequirements(id).packages).toContain('@claritynexus/shared');
     },
   );
 

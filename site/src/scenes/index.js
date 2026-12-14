@@ -7,7 +7,7 @@ export {
   assertSceneHost,
   validateSceneConfig,
   SCENE_SCHEMA_VERSION,
-} from '@clarity/manufacturing-scenes';
+} from '@claritynexus/manufacturing-scenes';
 
 /** 已实现的场景目录，页面组件按首次访问加载 */
 export const scenes = [

@@ -1,7 +1,7 @@
 <script setup>
 import { ref, computed, watch } from 'vue';
-import { ClarityXTable } from '@clarity/xtable';
-import { MasterDetailPlugin } from '@clarity/plugin-master-detail';
+import { ClarityXTable } from '@claritynexus/xtable';
+import { MasterDetailPlugin } from '@claritynexus/plugin-master-detail';
 import { useSiteContext } from '../hooks/site-key';
 import Layout from './layout.vue';
 import PanelGroup from './panel-group.vue';

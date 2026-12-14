@@ -1,4 +1,4 @@
-import { withInstall } from '@clarity/shared';
+import { withInstall } from '@claritynexus/shared';
 import _ClarityXTable from './main';
 
 import './index.scss';

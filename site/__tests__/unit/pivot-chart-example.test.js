@@ -2,15 +2,15 @@ import { toRaw, nextTick } from 'vue';
 import { mount, shallowMount } from '@vue/test-utils';
 import PivotChart from '../../src/components/pivot-chart.vue';
 import Pivot from '../../src/components/pivot.vue';
-import { buildPivot } from '@clarity/plugin-pivot/internal/utils/pivot';
-import { buildPivotChartData } from '@clarity/plugin-pivot/internal/utils/pivot-chart';
+import { buildPivot } from '@claritynexus/plugin-pivot/internal/utils/pivot';
+import { buildPivotChartData } from '@claritynexus/plugin-pivot/internal/utils/pivot-chart';
 import {
   serializePivotReport,
   deserializePivotReport,
-} from '@clarity/plugin-pivot';
-import { isPivotTotal } from '@clarity/plugin-pivot/utils/pivot-row-meta';
+} from '@claritynexus/plugin-pivot';
+import { isPivotTotal } from '@claritynexus/plugin-pivot/utils/pivot-row-meta';
 
-vi.mock('@clarity/xtable', () => ({
+vi.mock('@claritynexus/xtable', () => ({
   ClarityXTable: { template: '<div />' },
 }));
 

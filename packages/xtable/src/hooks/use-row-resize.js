@@ -1,5 +1,5 @@
 import { shallowRef, watch, onBeforeUnmount } from 'vue';
-import { escapeCssAttr, getCssVariable } from '@clarity/shared';
+import { escapeCssAttr, getCssVariable } from '@claritynexus/shared';
 import { closestBodyRow, resolveRowKey } from '../utils/cell';
 import { queryAllCached } from '../utils/dom-query-cache';
 

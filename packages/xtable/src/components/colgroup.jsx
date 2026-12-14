@@ -1,5 +1,5 @@
 import { computed } from 'vue';
-import { COLUMN_INDEX, getColumnKey } from '@clarity/shared';
+import { COLUMN_INDEX, getColumnKey } from '@claritynexus/shared';
 import { VIRTUAL_SPACER, VIRTUAL_SPACER_WIDTH } from '../constants/column';
 import { resolveColumnWidth, toPxWidth } from '../utils/column-width';
 

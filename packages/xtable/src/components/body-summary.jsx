@@ -1,5 +1,5 @@
 import { isVNode, computed } from 'vue';
-import { Typography } from '@clarity/shared';
+import { Typography } from '@claritynexus/shared';
 import { FIXED_DIR, IS_FIXED } from '../constants/column';
 import { reduceAggregate } from '../utils/aggregate';
 import {

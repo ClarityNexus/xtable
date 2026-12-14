@@ -4,7 +4,7 @@ import {
   getStyle,
   isGroupRow,
   isGroupFooter,
-} from '@clarity/shared';
+} from '@claritynexus/shared';
 import { contentWidth, fitWidths } from '../utils/column-autosize';
 import {
   getColumnRenderWidth,

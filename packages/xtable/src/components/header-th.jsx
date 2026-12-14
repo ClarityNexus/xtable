@@ -1,5 +1,5 @@
 import { inject } from 'vue';
-import { CHECKBOX_KEY, getColumnKey } from '@clarity/shared';
+import { CHECKBOX_KEY, getColumnKey } from '@claritynexus/shared';
 import { FIXED_DIR, IS_FIXED, LEAF_COLUMNS } from '../constants/column';
 import { HEADER_TH_KEY } from '../constants/inject';
 import { isColumnSortable } from '../utils/column-capability';

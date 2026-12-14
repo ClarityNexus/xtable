@@ -1,6 +1,6 @@
 import { buildPivot } from '../../../packages/plugin-pivot/src/utils/pivot';
-import { isPivotTotal } from '@clarity/plugin-pivot/utils/pivot-row-meta';
-import { createTableActionRuntime } from '@clarity/shared';
+import { isPivotTotal } from '@claritynexus/plugin-pivot/utils/pivot-row-meta';
+import { createTableActionRuntime } from '@claritynexus/shared';
 import {
   createPivotAskScene,
   createPivotQuestionConfig,

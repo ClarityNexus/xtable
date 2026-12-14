@@ -4,7 +4,7 @@ import { defineConfig } from 'vite';
 import vue from '@vitejs/plugin-vue';
 import vueJsx from '@vitejs/plugin-vue-jsx';
 import mkcert from 'vite-plugin-mkcert';
-import { createAliases } from '@clarity/devkit/config';
+import { createAliases } from '@claritynexus/devkit/config';
 
 const __dirname = fileURLToPath(new URL('.', import.meta.url));
 

@@ -4,7 +4,7 @@ import {
   TypographyParagraph,
   TypographyLink,
   TypographyText,
-} from '@clarity/shared';
+} from '@claritynexus/shared';
 
 describe('typography variant runtime parity', () => {
   it.each([

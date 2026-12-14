@@ -64,10 +64,10 @@ export function prepare({ root, mode }) {
   const imports = domains
     .map(
       (domain, index) =>
-        `import { ${pluginNames[index]}Plugin } from '@clarity/plugin-${domain}';`,
+        `import { ${pluginNames[index]}Plugin } from '@claritynexus/plugin-${domain}';`,
     )
     .join('\n');
-  const pluginImports = `${imports}\nimport {MasterDetailPlugin} from '@clarity/plugin-master-detail';`;
+  const pluginImports = `${imports}\nimport {MasterDetailPlugin} from '@claritynexus/plugin-master-detail';`;
   const pluginValues = `${pluginNames.map((name) => `${name}Plugin`).join(',')},MasterDetailPlugin`;
   const dependencies = {
     vue: JSON.parse(readFileSync(resolve(root, 'package.json'), 'utf8'))
@@ -96,7 +96,7 @@ export function prepare({ root, mode }) {
     );
     if (folder !== 'shared') {
       assert.equal(
-        metadata.peerDependencies['@clarity/shared'],
+        metadata.peerDependencies['@claritynexus/shared'],
         sharedVersion,
         `${folder} must declare the tested shared release version`,
       );
@@ -201,7 +201,7 @@ export function prepare({ root, mode }) {
             'utf8',
           );
           assert.ok(
-            !/(?:from\s*|import\s*|require\s*\()['"]@clarity\//.test(source),
+            !/(?:from\s*|import\s*|require\s*\()['"]@claritynexus\//.test(source),
             `${folder} locale imports another package`,
           );
         }
@@ -299,7 +299,7 @@ export function prepare({ root, mode }) {
         type: 'module',
         dependencies: Object.fromEntries(
           Object.entries(dependencies).filter(
-            ([name]) => name !== '@clarity/xtable',
+            ([name]) => name !== '@claritynexus/xtable',
           ),
         ),
         devDependencies: {
@@ -313,14 +313,14 @@ export function prepare({ root, mode }) {
       stdio: 'inherit',
     });
     assert.ok(
-      !existsSync(resolve(pluginConsumer, 'node_modules/@clarity/xtable')),
+      !existsSync(resolve(pluginConsumer, 'node_modules/@claritynexus/xtable')),
     );
     execFileSync(
       'node',
       [
         '--input-type=module',
         '-e',
-        `import assert from 'node:assert/strict'; assert.throws(() => import.meta.resolve('@clarity/xtable'), {code:'ERR_MODULE_NOT_FOUND'});`,
+        `import assert from 'node:assert/strict'; assert.throws(() => import.meta.resolve('@claritynexus/xtable'), {code:'ERR_MODULE_NOT_FOUND'});`,
       ],
       { cwd: pluginConsumer, stdio: 'inherit' },
     );
@@ -338,7 +338,7 @@ export function prepare({ root, mode }) {
         dependencies: {
           vue: dependencies.vue,
           'vue-i18n': dependencies['vue-i18n'],
-          '@clarity/shared': dependencies['@clarity/shared'],
+          '@claritynexus/shared': dependencies['@claritynexus/shared'],
         },
         devDependencies: {
           vite: '5.4.19',
@@ -351,7 +351,7 @@ export function prepare({ root, mode }) {
       stdio: 'inherit',
     });
     assert.ok(
-      !existsSync(resolve(sharedConsumer, 'node_modules/@clarity/xtable')),
+      !existsSync(resolve(sharedConsumer, 'node_modules/@claritynexus/xtable')),
     );
     for (const [domain, exportName] of [
       ...domains.map((domain, index) => [
@@ -363,7 +363,7 @@ export function prepare({ root, mode }) {
       const directory = mkdtempSync(
         resolve(tmpdir(), `clarity-${domain}-consumer-`),
       );
-      const name = `@clarity/plugin-${domain}`;
+      const name = `@claritynexus/plugin-${domain}`;
       writeFileSync(resolve(directory, '.npmrc'), 'auto-install-peers=false\n');
       writeFileSync(
         resolve(directory, 'package.json'),
@@ -374,7 +374,7 @@ export function prepare({ root, mode }) {
           dependencies: {
             vue: dependencies.vue,
             'vue-i18n': dependencies['vue-i18n'],
-            '@clarity/shared': dependencies['@clarity/shared'],
+            '@claritynexus/shared': dependencies['@claritynexus/shared'],
             [name]: dependencies[name],
           },
           devDependencies: {
@@ -399,11 +399,11 @@ export function prepare({ root, mode }) {
       ]) {
         if (other === `plugin-${domain}`) continue;
         assert.ok(
-          !existsSync(resolve(directory, 'node_modules/@clarity', other)),
+          !existsSync(resolve(directory, 'node_modules/@claritynexus', other)),
           `${domain}: installed ${other}`,
         );
         assert.ok(
-          !installed.some((entry) => entry.startsWith(`@clarity+${other}@`)),
+          !installed.some((entry) => entry.startsWith(`@claritynexus+${other}@`)),
           `${domain}: hidden installation of ${other}`,
         );
       }

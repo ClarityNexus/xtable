@@ -1,5 +1,5 @@
 import { h } from 'vue';
-import { DetailPanel, MasterDetailPlugin } from '@clarity/plugin-master-detail';
+import { DetailPanel, MasterDetailPlugin } from '@claritynexus/plugin-master-detail';
 import ClarityTable from '../../src/main';
 import { mountTable, autoCleanupDom } from './helpers/mount-table';
 import { flush } from './helpers/async';

@@ -1,4 +1,4 @@
-import { ContextMenu } from '@clarity/shared';
+import { ContextMenu } from '@claritynexus/shared';
 import { useRootSurfaceSlice } from '../hooks/use-pipeline-context';
 
 /**

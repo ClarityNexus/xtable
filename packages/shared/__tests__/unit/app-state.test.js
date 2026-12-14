@@ -1,5 +1,5 @@
 import { effectScope } from 'vue';
-import { onAppStateChange } from '@clarity/shared';
+import { onAppStateChange } from '@claritynexus/shared';
 
 describe('onAppStateChange 微前端前后台切换监听', () => {
   function dispatch(appState) {

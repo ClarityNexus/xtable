@@ -1,5 +1,5 @@
 import { tryOnScopeDispose } from '@vueuse/core';
-import { getColumnKey, getPropValue } from '@clarity/shared';
+import { getColumnKey, getPropValue } from '@claritynexus/shared';
 import { getColumnIndex } from '../utils/column-tree';
 import { getRowId } from '../utils/row';
 

@@ -3,8 +3,8 @@ import { mount } from '@vue/test-utils';
 import {
   mountTable,
   autoCleanupDom,
-} from '@clarity/xtable/testing/helpers/mount-table';
-import { flush } from '@clarity/xtable/testing/helpers/async';
+} from '@claritynexus/xtable/testing/helpers/mount-table';
+import { flush } from '@claritynexus/xtable/testing/helpers/async';
 import DataExample from '../../src/components/data.vue';
 import { SITE_KEY } from '../../src/hooks/site-key';
 import { createDataSourceActions } from '../../src/hooks/handlers/actions';

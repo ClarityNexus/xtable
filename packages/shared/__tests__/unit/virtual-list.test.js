@@ -1,6 +1,6 @@
 import { reactive, nextTick, h } from 'vue';
 import { mount } from '@vue/test-utils';
-import { VirtualList } from '@clarity/shared';
+import { VirtualList } from '@claritynexus/shared';
 
 describe('VirtualList', () => {
   let wrapper;

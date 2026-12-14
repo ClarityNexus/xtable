@@ -1,12 +1,12 @@
 <script setup>
 import { ref, shallowRef, computed, onMounted, h, resolveComponent } from 'vue';
-import { ClarityXTable, createTableActionHost } from '@clarity/xtable';
-import { createTableActionRuntime } from '@clarity/shared';
+import { ClarityXTable, createTableActionHost } from '@claritynexus/xtable';
+import { createTableActionRuntime } from '@claritynexus/shared';
 import {
   isDocLineReadonly,
   validateDocLineField,
   createDocLineSubmission,
-} from '@clarity/manufacturing-scenes';
+} from '@claritynexus/manufacturing-scenes';
 import Layout from '../components/layout.vue';
 import PanelGroup from '../components/panel-group.vue';
 import ButtonGroup from '../components/button-group.vue';

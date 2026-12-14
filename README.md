@@ -6,29 +6,29 @@ Vue 3 高性能表格组件库，提供社区核心、共享基础设施与七�
 
 | 包 | 说明 | 许可 |
 | --- | --- | --- |
-| `@clarity/shared` | 共享基础设施（虚拟滚动、DOM 工具、国际化、类型协议） | MIT |
-| `@clarity/xtable` | 社区核心表格（双向虚拟滚动、树形、分组、编辑、排序筛选、列管理、键盘导航） | MIT |
-| `@clarity/plugin-pivot` | 透视分析（十四聚合、派生分析、图表、下钻、远程协议） | UNLICENSED |
-| `@clarity/plugin-export` | CSV 下载、XLSX 导入导出、打印 | UNLICENSED |
-| `@clarity/plugin-range` | 区域框选（复制粘贴、填充、统计、图表） | UNLICENSED |
-| `@clarity/plugin-find` | 查找替换 | UNLICENSED |
-| `@clarity/plugin-format` | 条件格式（规则、数据条、色阶、图标集） | UNLICENSED |
-| `@clarity/plugin-sparkline` | 单元格迷你图 | UNLICENSED |
-| `@clarity/plugin-master-detail` | 主从表格（懒加载子表、实例内缓存） | UNLICENSED |
+| `@claritynexus/shared` | 共享基础设施（虚拟滚动、DOM 工具、国际化、类型协议） | MIT |
+| `@claritynexus/xtable` | 社区核心表格（双向虚拟滚动、树形、分组、编辑、排序筛选、列管理、键盘导航） | MIT |
+| `@claritynexus/plugin-pivot` | 透视分析（十四聚合、派生分析、图表、下钻、远程协议） | UNLICENSED |
+| `@claritynexus/plugin-export` | CSV 下载、XLSX 导入导出、打印 | UNLICENSED |
+| `@claritynexus/plugin-range` | 区域框选（复制粘贴、填充、统计、图表） | UNLICENSED |
+| `@claritynexus/plugin-find` | 查找替换 | UNLICENSED |
+| `@claritynexus/plugin-format` | 条件格式（规则、数据条、色阶、图标集） | UNLICENSED |
+| `@claritynexus/plugin-sparkline` | 单元格迷你图 | UNLICENSED |
+| `@claritynexus/plugin-master-detail` | 主从表格（懒加载子表、实例内缓存） | UNLICENSED |
 
 仓库另含私有工作区包，不发布到 npm：
 
 | 路径 | 说明 |
 | --- | --- |
-| [`devkit/`](devkit/README.md)（`@clarity/devkit`） | 构建、测试、类型与交付校验工具，与 `packages/` 同级 |
+| [`devkit/`](devkit/README.md)（`@claritynexus/devkit`） | 构建、测试、类型与交付校验工具，与 `packages/` 同级 |
 | [`site/`](site/README.md) | 产品站点（文档、示例与浏览器验证宿主） |
 
 ## 安装
 
-当前公共 npm 试发布范围仅限 MIT 核心包 `@clarity/shared` 与 `@clarity/xtable`（`trial` 标签，发布压缩包不含 sourcemap）。七个插件仍为工作区私有包，不能从公共 npm 安装。试发布与正式审批的区别见下文。安装示例中的版本号与当前仓库锁定一致，精确 peer 范围以各包 `package.json` 为准。
+当前公共 npm 试发布范围仅限 MIT 核心包 `@claritynexus/shared` 与 `@claritynexus/xtable`（`trial` 标签，发布压缩包不含 sourcemap）。七个插件仍为工作区私有包，不能从公共 npm 安装。试发布与正式审批的区别见下文。安装示例中的版本号与当前仓库锁定一致，精确 peer 范围以各包 `package.json` 为准。
 
 ```bash
-pnpm add @clarity/xtable@trial @clarity/shared@trial vue@3.5.34 vue-i18n@11.4.13
+pnpm add @claritynexus/xtable@trial @claritynexus/shared@trial vue@3.5.34 vue-i18n@11.4.13
 ```
 
 ## 快速开始
@@ -38,13 +38,13 @@ pnpm add @clarity/xtable@trial @clarity/shared@trial vue@3.5.34 vue-i18n@11.4.13
 先按[核心快速开始](packages/xtable/README.md#快速开始)配置 UI 适配器、`loading` 指令与样式。即使关闭分页也需要 UI 适配器。在 `app.mount` 前导入核心样式：
 
 ```js
-import '@clarity/shared/theme/index.css';
-import '@clarity/xtable/theme/index.css';
+import '@claritynexus/shared/theme/index.css';
+import '@claritynexus/xtable/theme/index.css';
 ```
 
 ```vue
 <script setup>
-import { XTable } from '@clarity/xtable';
+import { XTable } from '@claritynexus/xtable';
 
 const rows = [{ id: 1, name: '设备 A', amount: 120 }];
 const columns = [
@@ -70,8 +70,8 @@ const columns = [
 
 ```js
 import { createI18n } from 'vue-i18n';
-import sharedEn from '@clarity/shared/locales/en-us';
-import tableEn from '@clarity/xtable/locales/en-us';
+import sharedEn from '@claritynexus/shared/locales/en-us';
+import tableEn from '@claritynexus/xtable/locales/en-us';
 
 const i18n = createI18n({
   legacy: false,
@@ -88,7 +88,7 @@ app.use(i18n);
 
 ## 开发
 
-主仓只跟踪 `@clarity/shared` 与 `@clarity/xtable`。可选插件与制造场景为独立私有仓，按需 clone 到 `packages/`（目录名与仓库名一致）：
+主仓只跟踪 `@claritynexus/shared` 与 `@claritynexus/xtable`。可选插件与制造场景为独立私有仓，按需 clone 到 `packages/`（目录名与仓库名一致）：
 
 ```bash
 cd packages
@@ -111,22 +111,22 @@ pnpm verify:delivery   # 运行完整集成验证（含单元测试）
 pnpm benchmark:pivot   # 各包另有 benchmark / benchmark:save / benchmark:check
 ```
 
-类型契约维护在各包的 `src/types.ts` 和源码 JSDoc 中，跨包类型引用使用 `@clarity/shared/types` 等包路径。当前构建不生成类型声明，发布包尚未提供 TypeScript 类型入口。
+类型契约维护在各包的 `src/types.ts` 和源码 JSDoc 中，跨包类型引用使用 `@claritynexus/shared/types` 等包路径。当前构建不生成类型声明，发布包尚未提供 TypeScript 类型入口。
 
 `pnpm verify:consumer` 验证实际打包内容、插件独立安装、ESM/CJS 加载、样式及 Worker 执行，不包含 TypeScript 类型检查。
 
-工作区工具集中在私有包 `@clarity/devkit`（目录 [`devkit/`](devkit/README.md)）：产品包通过 `@clarity/devkit/build`、`@clarity/devkit/config`、`@clarity/devkit/vitest/config` 等子路径接入；根脚本以 `node devkit/...` 调用校验工具。本地示例见 [`site/`](site/README.md)。
+工作区工具集中在私有包 `@claritynexus/devkit`（目录 [`devkit/`](devkit/README.md)）：产品包通过 `@claritynexus/devkit/build`、`@claritynexus/devkit/config`、`@claritynexus/devkit/vitest/config` 等子路径接入；根脚本以 `node devkit/...` 调用校验工具。本地示例见 [`site/`](site/README.md)。
 
 `verify:delivery` 包含包构建、单元测试、打包消费者、示例构建、浏览器测试和交付审计；工程验证通过不等于发布审批完成。
 
 ## 发行状态
 
-仓库根包仍为私有 monorepo。当前仅 `@clarity/shared` 与 `@clarity/xtable` 可走 `release:midea` / `release:npm`（`trial` 标签试发布），目标分别为 `https://npm.midea.com/repository/infra` 和 `https://registry.npmjs.org/`；七个插件保持 `private`，不进入根发布脚本。脚本配置不证明已经发布或具备 registry 权限。发布压缩包通过 `files` 排除 `**/*.map`。
+仓库根包仍为私有 monorepo。当前仅 `@claritynexus/shared` 与 `@claritynexus/xtable` 可走 `release:midea` / `release:npm`（`trial` 标签试发布），目标分别为 `https://npm.midea.com/repository/infra` 和 `https://registry.npmjs.org/`；七个插件保持 `private`，不进入根发布脚本。脚本配置不证明已经发布或具备 registry 权限。发布压缩包通过 `files` 排除 `**/*.map`。
 
 正式审批状态仍为 `pending`，beta、alpha、rc 和 release dry-run 脚本走正式审批校验，当前会被阻止。试发布不授予商业使用许可；不要绕过 [`devkit/verify/release-approval.mjs`](devkit/verify/release-approval.mjs)，也不要把裸 `pnpm publish` / `npm publish` 当作已验证的发布流程。发行脚本使用 `pnpm publish` 以改写 `workspace:*`，并涉及版本、提交、标签和推送，执行前需另行确认授权。
 
 ## 许可
 
-- `@clarity/shared` — MIT，见 [packages/shared/LICENSE](packages/shared/LICENSE)
-- `@clarity/xtable` — MIT，见 [packages/xtable/LICENSE](packages/xtable/LICENSE)
+- `@claritynexus/shared` — MIT，见 [packages/shared/LICENSE](packages/shared/LICENSE)
+- `@claritynexus/xtable` — MIT，见 [packages/xtable/LICENSE](packages/xtable/LICENSE)
 - 七个插件均为 UNLICENSED；许可与权属说明见各包的 `LICENSE` 和 `NOTICE.md`，例如 [export LICENSE](packages/plugin-export/LICENSE) 与 [NOTICE.md](packages/plugin-export/NOTICE.md)。

@@ -1,6 +1,6 @@
 import { ref, effectScope, nextTick, h } from 'vue';
 import { mount } from '@vue/test-utils';
-import { useVirtualScroll, useInfiniteScroll } from '@clarity/shared';
+import { useVirtualScroll, useInfiniteScroll } from '@claritynexus/shared';
 
 describe('shared virtual scrolling without a table host', () => {
   let wrapper;

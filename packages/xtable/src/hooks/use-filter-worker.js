@@ -1,4 +1,4 @@
-import { onAppStateChange } from '@clarity/shared';
+import { onAppStateChange } from '@claritynexus/shared';
 import { getDefaultFilterWorkerPool } from './create-filter-worker-pool';
 
 /**

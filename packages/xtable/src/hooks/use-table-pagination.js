@@ -1,5 +1,5 @@
 import { shallowReactive, computed, watch } from 'vue';
-import { APPEND_SUPPLEMENTARY_KEY } from '@clarity/shared';
+import { APPEND_SUPPLEMENTARY_KEY } from '@claritynexus/shared';
 import { withDefault } from '../utils/get';
 
 /**

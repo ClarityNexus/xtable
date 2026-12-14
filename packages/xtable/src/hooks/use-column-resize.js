@@ -1,5 +1,5 @@
 import { unref, watch, onScopeDispose, nextTick } from 'vue';
-import { onAppStateChange } from '@clarity/shared';
+import { onAppStateChange } from '@claritynexus/shared';
 import { getColumnByKey } from '../utils/column-tree';
 import { clampWidth, resolveColumnWidthBounds } from '../utils/column-width';
 import { resolveColumnKey } from '../utils/cell';

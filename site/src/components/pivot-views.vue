@@ -1,10 +1,10 @@
 <script setup>
 import { computed, ref } from 'vue';
-import { useUI } from '@clarity/shared';
+import { useUI } from '@claritynexus/shared';
 import {
   serializePivotView,
   deserializePivotView,
-} from '@clarity/plugin-pivot/utils/pivot-view';
+} from '@claritynexus/plugin-pivot/utils/pivot-view';
 import PanelGroup from './panel-group.vue';
 import FieldBlock from './field-block.vue';
 import ButtonGroup from './button-group.vue';

@@ -1,6 +1,6 @@
 import { defineComponent, ref, provide, nextTick, h } from 'vue';
 import { mount } from '@vue/test-utils';
-import { THEME_SCOPE_KEY } from '@clarity/shared';
+import { THEME_SCOPE_KEY } from '@claritynexus/shared';
 import { createUiAdapterComponent } from '../../src/hooks/use-ui-integration';
 
 // use-ui-integration 模块初始化会同步构建 antdv 适配器；本套件只测 Element Plus 主题透传

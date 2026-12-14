@@ -1,6 +1,6 @@
 import { shallowRef, nextTick } from 'vue';
 import { mount } from '@vue/test-utils';
-import { SelectionFrame } from '@clarity/shared';
+import { SelectionFrame } from '@claritynexus/shared';
 import { measured } from './performance-helper';
 
 const columns = Array.from({ length: 20 }, (_, index) => ({

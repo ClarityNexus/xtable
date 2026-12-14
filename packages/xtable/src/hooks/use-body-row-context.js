@@ -1,5 +1,5 @@
 import { computed, provide } from 'vue';
-import { CHECKBOX_KEY, EXPAND_KEY, getColumnKey } from '@clarity/shared';
+import { CHECKBOX_KEY, EXPAND_KEY, getColumnKey } from '@claritynexus/shared';
 import {
   BODY_SHELL_KEY,
   BODY_LAYOUT_KEY,

@@ -1,4 +1,4 @@
-import { COLUMN_INDEX } from '@clarity/shared';
+import { COLUMN_INDEX } from '@claritynexus/shared';
 
 /**
  * 将内部零基列索引转换为 ARIA 一基列索引

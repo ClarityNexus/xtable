@@ -1,5 +1,5 @@
 import { computed, provide } from 'vue';
-import { getColumnKey } from '@clarity/shared';
+import { getColumnKey } from '@claritynexus/shared';
 import { ORDER_ASCEND, ORDER_DESCEND } from '../constants/order';
 import { HEADER_TH_KEY } from '../constants/inject';
 import { isColumnSortable } from '../utils/column-capability';

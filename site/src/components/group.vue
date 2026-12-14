@@ -3,7 +3,7 @@ import { computed, watch } from 'vue';
 import {
   resolveGroupedTree,
   collectGroupKeys,
-} from '@clarity/xtable/utils/group';
+} from '@claritynexus/xtable/utils/group';
 import { COL_KEYS } from '../constants/column-keys';
 import { usePanelState, useSiteContext } from '../hooks/site-key';
 import Layout from './layout.vue';

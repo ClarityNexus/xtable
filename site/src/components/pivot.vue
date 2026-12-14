@@ -8,8 +8,8 @@ import {
   nextTick,
   h,
 } from 'vue';
-import { ClarityXTable } from '@clarity/xtable';
-import { formatNumber, useUI } from '@clarity/shared';
+import { ClarityXTable } from '@claritynexus/xtable';
+import { formatNumber, useUI } from '@claritynexus/shared';
 import {
   pivotDimensionValue,
   filterPivotSource,
@@ -17,25 +17,25 @@ import {
   clonePivotConfig,
   pivotColumnValueIds,
   pivotBaseOptions,
-} from '@clarity/plugin-pivot/utils/pivot';
+} from '@claritynexus/plugin-pivot/utils/pivot';
 import {
   PivotChart as PivotSeriesChart,
   PivotWorkbench,
   PivotMemberSettings,
   PivotFilterSettings,
-} from '@clarity/plugin-pivot';
+} from '@claritynexus/plugin-pivot';
 import {
   createPivotReportStorage,
   filterPivotReportSource,
-} from '@clarity/plugin-pivot/utils/pivot-report';
+} from '@claritynexus/plugin-pivot/utils/pivot-report';
 import {
   getPivotDimensions,
   isPivotTotal,
   isPivotSubtotal,
   isPivotParent,
-} from '@clarity/plugin-pivot/utils/pivot-row-meta';
-import { generatePivotChartCsv } from '@clarity/plugin-export/utils/pivot-chart-csv';
-import { saveBlob } from '@clarity/plugin-export/utils/download';
+} from '@claritynexus/plugin-pivot/utils/pivot-row-meta';
+import { generatePivotChartCsv } from '@claritynexus/plugin-export/utils/pivot-chart-csv';
+import { saveBlob } from '@claritynexus/plugin-export/utils/download';
 import { generateRows } from '../utils/data-generator';
 import { createDataTask } from '../hooks/state/create-data-task';
 import Layout from './layout.vue';

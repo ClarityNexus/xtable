@@ -1,6 +1,6 @@
 import { defineComponent, ref, reactive, effectScope } from 'vue';
 import { mount } from '@vue/test-utils';
-import { getRowInternalId, createGroupRow } from '@clarity/shared';
+import { getRowInternalId, createGroupRow } from '@claritynexus/shared';
 import { useRowIndex } from '../../src/hooks/use-row-index';
 import { useValidate } from '../../src/hooks/use-validate';
 import {

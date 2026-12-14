@@ -1,6 +1,6 @@
 import { ref, nextTick } from 'vue';
 import { mount } from '@vue/test-utils';
-import { Scrollbar } from '@clarity/shared';
+import { Scrollbar } from '@claritynexus/shared';
 
 function createContainer() {
   const element = document.createElement('div');

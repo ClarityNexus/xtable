@@ -5,16 +5,16 @@ import {
   registerTablePlugins,
   pluginApiVersion,
 } from '../../src/plugins/plugin-bootstrap';
-import { ExportPlugin } from '@clarity/plugin-export';
-import { PivotPlugin } from '@clarity/plugin-pivot';
-import { RangePlugin } from '@clarity/plugin-range';
-import { FindPlugin } from '@clarity/plugin-find';
-import { ConditionalFormatPlugin } from '@clarity/plugin-format';
-import { SparklinePlugin } from '@clarity/plugin-sparkline';
+import { ExportPlugin } from '@claritynexus/plugin-export';
+import { PivotPlugin } from '@claritynexus/plugin-pivot';
+import { RangePlugin } from '@claritynexus/plugin-range';
+import { FindPlugin } from '@claritynexus/plugin-find';
+import { ConditionalFormatPlugin } from '@claritynexus/plugin-format';
+import { SparklinePlugin } from '@claritynexus/plugin-sparkline';
 import { mountTable, autoCleanupDom } from './helpers/mount-table';
 import { flush } from './helpers/async';
 import { globalConfig, testUiAdapter } from './helpers/stubs';
-import { UI_ADAPTER_KEY } from '@clarity/shared';
+import { UI_ADAPTER_KEY } from '@claritynexus/shared';
 import { bindMenuActions } from '../../src/utils/menu-actions';
 
 const globalWithAdapter = {

@@ -76,7 +76,7 @@ describe('documentation', () => {
       '核心表格与 API',
     );
     await wrapper.setProps({ pageId: 'table' });
-    expect(wrapper.find('.docs-article h1').text()).toBe('@clarity/xtable');
+    expect(wrapper.find('.docs-article h1').text()).toBe('@claritynexus/xtable');
     expect(wrapper.find('.docs-article script').exists()).toBe(false);
     expect(wrapper.find('.docs-article').text()).toContain('<script setup>');
     const tables = wrapper.findAll('.docs-table');

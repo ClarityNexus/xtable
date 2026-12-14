@@ -1,5 +1,5 @@
 import { ref, watch, onScopeDispose, nextTick } from 'vue';
-import { INDEX_KEY, SPECIAL_TYPE_KEYS } from '@clarity/shared';
+import { INDEX_KEY, SPECIAL_TYPE_KEYS } from '@claritynexus/shared';
 import { readColumnKey } from '../utils/column-tree';
 import { isPxWidth } from '../utils/column-width';
 import {

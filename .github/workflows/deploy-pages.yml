@@ -46,7 +46,7 @@ jobs:
       - name: Install workspace dependencies
         run: pnpm install --no-frozen-lockfile
       - name: Build Site
-        run: pnpm --filter @clarity/site build --base="${PAGES_BASE_PATH%/}/"
+        run: pnpm --filter @claritynexus/site build --base="${PAGES_BASE_PATH%/}/"
         env:
           PAGES_BASE_PATH: ${{ steps.pages.outputs.base_path }}
       - name: SPA fallback for history mode

@@ -1,5 +1,5 @@
-import { ExportPlugin } from '@clarity/plugin-export';
-import { saveBlob } from '@clarity/plugin-export/internal/utils/download';
+import { ExportPlugin } from '@claritynexus/plugin-export';
+import { saveBlob } from '@claritynexus/plugin-export/internal/utils/download';
 import { flush } from './helpers/async';
 import {
   makeRows,
@@ -8,7 +8,7 @@ import {
   autoCleanupDom,
 } from './helpers/mount-table';
 
-vi.mock('@clarity/plugin-export/internal/utils/download', () => ({
+vi.mock('@claritynexus/plugin-export/internal/utils/download', () => ({
   saveBlob: vi.fn().mockResolvedValue(undefined),
 }));
 

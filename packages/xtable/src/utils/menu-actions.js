@@ -4,7 +4,7 @@ import {
   waitFrames,
   getRowInternalId,
   ensureRowInternalId,
-} from '@clarity/shared';
+} from '@claritynexus/shared';
 import { getRowId } from './row';
 import { resolveColumnKey, resolveRowDataIndex } from './cell';
 import {

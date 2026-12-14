@@ -1,4 +1,4 @@
-import { COLUMN_KEY, getColumnKey } from '@clarity/shared';
+import { COLUMN_KEY, getColumnKey } from '@claritynexus/shared';
 
 // --- 类型定义 ---
 /**

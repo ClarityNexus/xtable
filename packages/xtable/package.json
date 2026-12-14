@@ -1,5 +1,5 @@
 {
-  "name": "@clarity/xtable",
+  "name": "@claritynexus/xtable",
   "version": "0.1.0",
   "description": "Clarity enterprise-grade Vue virtual table",
   "author": "niefz <fengzhao1.nie@midea.com>",
@@ -77,7 +77,7 @@
     "benchmark:check": "node ./benchmark.mjs check"
   },
   "peerDependencies": {
-    "@clarity/shared": "0.1.0",
+    "@claritynexus/shared": "0.1.0",
     "vue": "3.5.34"
   },
   "dependencies": {
@@ -88,19 +88,19 @@
   },
   "devDependencies": {
     "vue-i18n": "11.4.13",
-    "@clarity/shared": "workspace:*",
+    "@claritynexus/shared": "workspace:*",
     "@vue/test-utils": "2.4.6",
     "jsdom": "25.0.1",
     "rimraf": "5.0.5",
     "vitest": "2.1.9",
-    "@clarity/plugin-pivot": "workspace:*",
-    "@clarity/plugin-range": "workspace:*",
-    "@clarity/plugin-find": "workspace:*",
-    "@clarity/plugin-format": "workspace:*",
-    "@clarity/plugin-sparkline": "workspace:*",
-    "@clarity/plugin-export": "workspace:*",
-    "@clarity/plugin-master-detail": "workspace:*",
-    "@clarity/devkit": "workspace:*"
+    "@claritynexus/plugin-pivot": "workspace:*",
+    "@claritynexus/plugin-range": "workspace:*",
+    "@claritynexus/plugin-find": "workspace:*",
+    "@claritynexus/plugin-format": "workspace:*",
+    "@claritynexus/plugin-sparkline": "workspace:*",
+    "@claritynexus/plugin-export": "workspace:*",
+    "@claritynexus/plugin-master-detail": "workspace:*",
+    "@claritynexus/devkit": "workspace:*"
   },
   "publishConfig": {
     "access": "public"

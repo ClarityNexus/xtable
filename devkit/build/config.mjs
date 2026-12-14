@@ -25,33 +25,33 @@ export function createAliases(packages, internal = false) {
     const readme = new URL(`${name}/README.md`, root);
 
     if (existsSync(readme)) {
-      aliases[`@clarity/${name}/README.md`] = fileURLToPath(readme);
+      aliases[`@claritynexus/${name}/README.md`] = fileURLToPath(readme);
     }
 
     if (name === 'shared')
-      aliases['@clarity/shared/services/row-feature-meta'] = fileURLToPath(
+      aliases['@claritynexus/shared/services/row-feature-meta'] = fileURLToPath(
         new URL('services/row-feature-meta.js', source),
       );
 
     if (existsSync(new URL('index.scss', source))) {
-      aliases[`@clarity/${name}/theme/index.css`] = fileURLToPath(
+      aliases[`@claritynexus/${name}/theme/index.css`] = fileURLToPath(
         new URL('index.scss', source),
       );
-      aliases[`@clarity/${name}/theme/src`] = fileURLToPath(source).replace(
+      aliases[`@claritynexus/${name}/theme/src`] = fileURLToPath(source).replace(
         /\/$/,
         '',
       );
     }
 
     if (internal) {
-      aliases[`@clarity/${name}/internal`] = fileURLToPath(source).replace(
+      aliases[`@claritynexus/${name}/internal`] = fileURLToPath(source).replace(
         /\/$/,
         '',
       );
       const testing = new URL(`${name}/__tests__/unit/`, root);
 
       if (existsSync(testing)) {
-        aliases[`@clarity/${name}/testing`] = fileURLToPath(testing).replace(
+        aliases[`@claritynexus/${name}/testing`] = fileURLToPath(testing).replace(
           /\/$/,
           '',
         );
@@ -75,7 +75,7 @@ export function createAliases(packages, internal = false) {
 
       assert.ok(existsSync(target), `Missing alias target: ${target}`);
 
-      aliases[`@clarity/${name}/${path}`] = target;
+      aliases[`@claritynexus/${name}/${path}`] = target;
     }
 
     const entry = new URL('index.jsx', source);
@@ -86,7 +86,7 @@ export function createAliases(packages, internal = false) {
 
     assert.ok(existsSync(target), `Missing package entry: ${target}`);
 
-    aliases[`@clarity/${name}`] = target;
+    aliases[`@claritynexus/${name}`] = target;
   }
 
   return Object.entries(aliases).map(([find, replacement]) => ({

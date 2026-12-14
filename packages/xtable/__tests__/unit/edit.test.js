@@ -5,7 +5,7 @@ import {
   createGroupFooterRow,
   createGroupRow,
   setGroupAggregates,
-} from '@clarity/shared';
+} from '@claritynexus/shared';
 import { useValidate } from '../../src/hooks/use-validate';
 import { ERROR_KEY_SEP } from '../../src/utils/row';
 import { flush, drainTimers } from './helpers/async';

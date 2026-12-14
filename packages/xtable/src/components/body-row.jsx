@@ -5,7 +5,7 @@ import {
   getRowLevel,
   isGroupRow,
   isGroupFooter,
-} from '@clarity/shared';
+} from '@claritynexus/shared';
 import { getRowId, rowStyleWithHeight } from '../utils/row';
 import { treeExpanded } from '../utils/tree';
 import { gridRowAttrs } from '../utils/grid-aria';

@@ -1,6 +1,6 @@
 # 制造业场景配置契约 v1
 
-实现位于 `packages/manufacturing-scenes/src/index.js`，已抽为 `@clarity/manufacturing-scenes` 私有工作区包，不依赖 Vue 页面或任何表格运行时代码。已提供 ESM/CJS 与声明产物，尚未获批或发布 npm 包。
+实现位于 `packages/manufacturing-scenes/src/index.js`，已抽为 `@claritynexus/manufacturing-scenes` 私有工作区包，不依赖 Vue 页面或任何表格运行时代码。已提供 ESM/CJS 与声明产物，尚未获批或发布 npm 包。
 
 ## API 与版本
 
@@ -9,7 +9,7 @@ import {
   createScene,
   createSceneContract,
   validateSceneConfig,
-} from '@clarity/manufacturing-scenes';
+} from '@claritynexus/manufacturing-scenes';
 
 const scene = createScene('doc-line');
 const contract = createSceneContract('doc-line');
@@ -50,7 +50,7 @@ const restored = validateSceneConfig(JSON.parse(JSON.stringify(scene)));
 
 ## 宿主与提取边界
 
-包根入口声明产物 `dist/index.d.ts` 提供公开类型：四场景按 `id` 缩窄，工厂按标识推断业务行与专属配置；外部输入使用 `unknown` 校验后返回配置联合。JSON 列描述不接受函数，不冒充完整 XTable 列类型。运行 `pnpm --filter @clarity/site verify:scene-types` 检查正向消费与编译期拒绝用例。类型只约束编译期形状，不能证明有限数字、唯一标识或业务权限。
+包根入口声明产物 `dist/index.d.ts` 提供公开类型：四场景按 `id` 缩窄，工厂按标识推断业务行与专属配置；外部输入使用 `unknown` 校验后返回配置联合。JSON 列描述不接受函数，不冒充完整 XTable 列类型。运行 `pnpm --filter @claritynexus/site verify:scene-types` 检查正向消费与编译期拒绝用例。类型只约束编译期形状，不能证明有限数字、唯一标识或业务权限。
 
 根入口同时提供例外派生/视图计划、单据只读/校验/本地快照、已加载 BOM 选择和登记透视问题辅助函数。`LoadedMasterTreeRow` 描述运行中已加载节点，不放宽初始配置禁止 `children` 的格式边界；`SceneTemplatePlan` 仅生成配置动作，不直接执行表格操作。页面、编辑器、模型和连接器不在包内。
 
@@ -60,7 +60,7 @@ const restored = validateSceneConfig(JSON.parse(JSON.stringify(scene)));
 const requirements = createSceneRequirements('master-tree');
 // requirements 供宿主评估，不能直接复制成“已经装配”的证明。
 assertSceneHost('master-tree', {
-  packages: ['@clarity/shared', '@clarity/xtable'],
+  packages: ['@claritynexus/shared', '@claritynexus/xtable'],
   plugins: [],
   actions: [],
   capabilities: ['lazy-tree', 'controlled-selection'],

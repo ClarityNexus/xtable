@@ -1,5 +1,5 @@
 import { ref } from 'vue';
-import { RangePlugin } from '@clarity/plugin-range';
+import { RangePlugin } from '@claritynexus/plugin-range';
 import { createPluginBindContext } from '../../src/plugins/plugin-bind-context';
 import { mountTable, autoCleanupDom } from './helpers/mount-table';
 import { flush } from './helpers/async';

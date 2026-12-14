@@ -1,25 +1,25 @@
 import { nextTick } from 'vue';
 import { mount, flushPromises } from '@vue/test-utils';
 import Remote from '../../src/components/pivot-remote.vue';
-import { saveBlob } from '@clarity/plugin-export/internal/utils/download';
-import ClarityTable from '@clarity/xtable/internal/main';
-import { UI_ADAPTER_KEY } from '@clarity/shared';
-import { testUiAdapter } from '@clarity/xtable/testing/helpers/stubs';
+import { saveBlob } from '@claritynexus/plugin-export/internal/utils/download';
+import ClarityTable from '@claritynexus/xtable/internal/main';
+import { UI_ADAPTER_KEY } from '@claritynexus/shared';
+import { testUiAdapter } from '@claritynexus/xtable/testing/helpers/stubs';
 import {
   isPivotTotal,
   isPivotSubtotal,
   getPivotId,
-} from '@clarity/plugin-pivot/utils/pivot-row-meta';
+} from '@claritynexus/plugin-pivot/utils/pivot-row-meta';
 
-vi.mock('@clarity/plugin-export/internal/utils/download', () => ({
+vi.mock('@claritynexus/plugin-export/internal/utils/download', () => ({
   saveBlob: vi.fn(),
 }));
-vi.mock('@clarity/plugin-pivot', async () => {
+vi.mock('@claritynexus/plugin-pivot', async () => {
   const remote = await import(
-    '@clarity/plugin-pivot/internal/utils/pivot-remote'
+    '@claritynexus/plugin-pivot/internal/utils/pivot-remote'
   );
   const local = await import(
-    '@clarity/plugin-pivot/internal/utils/pivot-remote-local'
+    '@claritynexus/plugin-pivot/internal/utils/pivot-remote-local'
   );
   return {
     ...remote,
@@ -38,7 +38,7 @@ vi.mock('@clarity/plugin-pivot', async () => {
     },
   };
 });
-vi.mock('@clarity/xtable', () => ({
+vi.mock('@claritynexus/xtable', () => ({
   ClarityXTable: {
     name: 'ClarityXTable',
     props: ['data', 'columns', 'pivot', 'pagination', 'pager', 'loading'],
@@ -136,7 +136,7 @@ describe('remote Pivot example workflow', () => {
     const state = wrapper.vm;
     state.mode = 'http';
     const local = await import(
-      '@clarity/plugin-pivot/internal/utils/pivot-remote-local'
+      '@claritynexus/plugin-pivot/internal/utils/pivot-remote-local'
     );
     const adapter = local.createLocalPivotRemoteAdapter(() => ({
       data: [
@@ -235,7 +235,7 @@ describe('remote Pivot example workflow', () => {
     );
     vi.stubGlobal('fetch', fetchMock);
     const local = await import(
-      '@clarity/plugin-pivot/internal/utils/pivot-remote-local'
+      '@claritynexus/plugin-pivot/internal/utils/pivot-remote-local'
     );
     const adapter = local.createLocalPivotRemoteAdapter(() => ({
       data: [{ region: '华东', category: '空调', quarter: 'Q1', amount: 10 }],

@@ -1,5 +1,5 @@
-import { FindPlugin } from '@clarity/plugin-find';
-import { RangePlugin } from '@clarity/plugin-range';
+import { FindPlugin } from '@claritynexus/plugin-find';
+import { RangePlugin } from '@claritynexus/plugin-range';
 import { mountTable, autoCleanupDom } from './helpers/mount-table';
 import { flush } from './helpers/async';
 

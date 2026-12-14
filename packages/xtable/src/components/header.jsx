@@ -1,5 +1,5 @@
 import { computed } from 'vue';
-import { A11yTag, getColumnKey, getPropValue } from '@clarity/shared';
+import { A11yTag, getColumnKey, getPropValue } from '@claritynexus/shared';
 import { toHeaderRowScope } from '../utils/header';
 import { VIRTUAL_SPACER_WIDTH } from '../constants/column';
 import { useRootSurfaceSlice } from '../hooks/use-pipeline-context';

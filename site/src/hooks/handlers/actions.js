@@ -1,4 +1,4 @@
-import { collectTreeKeys } from '@clarity/xtable/utils/tree';
+import { collectTreeKeys } from '@claritynexus/xtable/utils/tree';
 import { COL_KEYS } from '../../constants/column-keys';
 import { makeRow } from '../state/data-generator';
 

@@ -8,7 +8,7 @@ const blocks = [
     title: '安装',
     label: 'pnpm',
     desc: '用包管理器安装组件与样式依赖，一条命令即可接入。',
-    code: 'pnpm add @clarity/xtable',
+    code: 'pnpm add @claritynexus/xtable',
   },
   {
     id: 'register',
@@ -16,8 +16,8 @@ const blocks = [
     label: 'main.js',
     desc: '在应用入口引入样式，并注册 ClarityXTable 插件。',
     code: `import { createApp } from 'vue';
-import ClarityXTable from '@clarity/xtable';
-import '@clarity/xtable/es/index.css';
+import ClarityXTable from '@claritynexus/xtable';
+import '@claritynexus/xtable/es/index.css';
 
 const app = createApp(App);
 

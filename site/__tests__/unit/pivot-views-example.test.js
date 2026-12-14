@@ -1,8 +1,8 @@
 import { nextTick } from 'vue';
 import { shallowMount } from '@vue/test-utils';
 import PivotViews from '../../src/components/pivot-views.vue';
-import { serializePivotView } from '@clarity/plugin-pivot';
-import { testUiAdapter } from '@clarity/xtable/testing/helpers/stubs';
+import { serializePivotView } from '@claritynexus/plugin-pivot';
+import { testUiAdapter } from '@claritynexus/xtable/testing/helpers/stubs';
 
 const { confirm } = testUiAdapter.MessageBox;
 const key = 'clarity-xtable:pivot-views:sales:v1';

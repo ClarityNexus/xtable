@@ -1,5 +1,5 @@
 import { shallowReactive, watch } from 'vue';
-import { getColumnKey } from '@clarity/shared';
+import { getColumnKey } from '@claritynexus/shared';
 import {
   filterByControlledValues,
   filterRecordSignature,

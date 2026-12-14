@@ -1,5 +1,5 @@
 import { ref, computed } from 'vue';
-import { getColumnKey } from '@clarity/shared';
+import { getColumnKey } from '@claritynexus/shared';
 import {
   cellCoversSpanPosition,
   closestTableCell,

@@ -5,7 +5,7 @@ import { performance } from 'node:perf_hooks';
 import assert from 'node:assert/strict';
 import { shallowRef, createSSRApp } from 'vue';
 import { renderToString } from 'vue/server-renderer';
-import { loadBenchmarkSource } from '@clarity/devkit/benchmark-source';
+import { loadBenchmarkSource } from '@claritynexus/devkit/benchmark-source';
 
 const { FenwickTree } = await loadBenchmarkSource(
   new URL('./src/utils/fenwick-tree.js', import.meta.url),

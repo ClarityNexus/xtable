@@ -1,5 +1,5 @@
 import { ref, reactive, effectScope } from 'vue';
-import { COLUMN_INDEX } from '@clarity/shared';
+import { COLUMN_INDEX } from '@claritynexus/shared';
 import {
   FIXED_DIR,
   IS_FIXED,

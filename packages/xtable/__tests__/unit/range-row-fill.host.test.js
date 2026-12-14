@@ -1,6 +1,6 @@
 import { defineComponent, computed, h } from 'vue';
 import { mount } from '@vue/test-utils';
-import { createRangeRowFill } from '@clarity/plugin-range/internal/hooks/create-range-row-fill';
+import { createRangeRowFill } from '@claritynexus/plugin-range/internal/hooks/create-range-row-fill';
 import { useTableState } from '../../src/hooks/use-table-state';
 
 describe('Range opt-in structural fill', () => {

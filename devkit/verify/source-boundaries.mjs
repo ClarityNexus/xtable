@@ -13,7 +13,7 @@ const core = resolve(root, 'xtable');
  * @returns {boolean} 是否允许
  */
 export function isPublicPluginImport(id, packagesRoot = root) {
-  const match = /^@clarity\/(plugin-[^/]+)\/(utils|locales)\/(.+)$/.exec(id);
+  const match = /^@claritynexus\/(plugin-[^/]+)\/(utils|locales)\/(.+)$/.exec(id);
   if (!match) return false;
   const [, name, domain, subpath] = match;
   const directory = resolve(packagesRoot, name);
@@ -86,11 +86,11 @@ export function checkSources(directory, independent) {
 
       assert.ok(
         isPublicPluginImport(id) ||
-          !/@clarity\/plugin-|(?:^|\/)plugin-[^/]+\//.test(id),
+          !/@claritynexus\/plugin-|(?:^|\/)plugin-[^/]+\//.test(id),
         `${file}: forbidden plugin import ${id}`,
       );
       assert.ok(
-        !id.includes('plugin-support') && !id.includes('@clarity/table-shared'),
+        !id.includes('plugin-support') && !id.includes('@claritynexus/table-shared'),
         `${file}: obsolete shared bridge ${id}`,
       );
 
@@ -98,7 +98,7 @@ export function checkSources(directory, independent) {
 
       if (independent) {
         assert.ok(
-          !/^@clarity\/xtable(?:\/|$)/.test(id) &&
+          !/^@claritynexus\/xtable(?:\/|$)/.test(id) &&
             target !== core &&
             !target.startsWith(`${core}/`) &&
             !/(?:^|\/)xtable\//.test(id),
@@ -122,9 +122,9 @@ export function checkPackageDependencies(packageName, metadata) {
 
   for (const name of Object.keys(hard)) {
     assert.ok(
-      name !== '@clarity/xtable' &&
-        name !== '@clarity/table-shared' &&
-        !name.startsWith('@clarity/plugin-'),
+      name !== '@claritynexus/xtable' &&
+        name !== '@claritynexus/table-shared' &&
+        !name.startsWith('@claritynexus/plugin-'),
       `${packageName}: forbidden hard dependency ${name}`,
     );
   }
@@ -135,13 +135,13 @@ export function checkPackageDependencies(packageName, metadata) {
   ]) {
     for (const name of Object.keys(dependencies || {})) {
       assert.ok(
-        name !== '@clarity/xtable' && name !== '@clarity/table-shared',
+        name !== '@claritynexus/xtable' && name !== '@claritynexus/table-shared',
         `${packageName}: forbidden package dependency ${name}`,
       );
     }
   }
   for (const name of Object.keys(metadata.peerDependencies || {})) {
-    if (name.startsWith('@clarity/plugin-')) {
+    if (name.startsWith('@claritynexus/plugin-')) {
       assert.equal(
         metadata.peerDependenciesMeta?.[name]?.optional,
         true,

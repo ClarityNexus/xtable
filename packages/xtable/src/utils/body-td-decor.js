@@ -1,4 +1,4 @@
-import { COLUMN_INDEX, DRAG_KEY } from '@clarity/shared';
+import { COLUMN_INDEX, DRAG_KEY } from '@claritynexus/shared';
 import { fixedStickyVar } from './column-fixed';
 import { composeBodyCellClass } from './cell-attrs';
 import { resolveCellStyleAndClass } from './cell';

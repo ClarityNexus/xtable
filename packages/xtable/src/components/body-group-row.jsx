@@ -5,7 +5,7 @@ import {
   getGroupKey,
   getGroupAggregates,
   getRowLevel,
-} from '@clarity/shared';
+} from '@claritynexus/shared';
 import { IS_SPECIAL_TYPE, VIRTUAL_SPACER } from '../constants/column';
 import {
   gridSpacerAttrs,
