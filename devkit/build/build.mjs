@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
+import { isAbsolute, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { build as viteBuild } from 'vite';
 import vueJsx from '@vitejs/plugin-vue-jsx';
@@ -94,7 +95,7 @@ export function createBuildConfig(url, publicEntries, format) {
               id !== '@vueuse/core' &&
               !id.startsWith('@vueuse/'))) &&
           !id.startsWith('.') &&
-          !id.startsWith('/') &&
+          !isAbsolute(id) &&
           !id.startsWith('\0'),
         output: {
           format,
@@ -202,8 +203,8 @@ async function verifyPackageArtifacts(url, publicEntries, artifacts) {
     }
 
     assert.equal(
-      require.resolve(`${metadata.name}/${name}`),
-      `${root}${entry.require.slice(2)}`,
+      resolve(require.resolve(`${metadata.name}/${name}`)),
+      resolve(root, entry.require),
     );
 
     const esm = await import(new URL(entry.import, url).href);
