@@ -122,12 +122,11 @@ export function createVitestConfig(name) {
   ]);
 }
 
-export default createConfig(testPackages, [
-  fileURLToPath(new URL('./workspace/**/*.test.js', import.meta.url)),
-  fileURLToPath(
-    new URL('../../packages/*/__tests__/unit/**/*.test.js', import.meta.url),
-  ),
-  fileURLToPath(
-    new URL('../../site/__tests__/unit/**/*.test.js', import.meta.url),
-  ),
-]);
+export default {
+  ...createConfig(testPackages, [
+    'devkit/vitest/workspace/**/*.test.js',
+    'packages/*/__tests__/unit/**/*.test.js',
+    'site/__tests__/unit/**/*.test.js',
+  ]),
+  root: fileURLToPath(new URL('../..', import.meta.url)),
+};
