@@ -4,7 +4,7 @@ test('header supports GitHub hover and keyboard focus without a duplicate demo a
   page,
 }, testInfo) => {
   await page.route(
-    'https://api.github.com/repos/ClarityNexus/vtable',
+    'https://api.github.com/repos/ClarityNexus/xtable',
     (route) => route.fulfill({ json: { stargazers_count: 5933 } }),
   );
   await page.goto('/');
@@ -18,7 +18,7 @@ test('header supports GitHub hover and keyboard focus without a duplicate demo a
   ).toHaveCount(0);
   await expect(github).toHaveAttribute(
     'href',
-    'https://github.com/ClarityNexus/vtable',
+    'https://github.com/ClarityNexus/xtable',
   );
   await expect(github).toHaveAttribute('rel', 'noopener noreferrer');
   await expect(header).toHaveCSS('background-color', 'rgba(0, 0, 0, 0)');
@@ -56,7 +56,7 @@ test('header keeps a usable GitHub link when star loading fails', async ({
   page,
 }) => {
   await page.route(
-    'https://api.github.com/repos/ClarityNexus/vtable',
+    'https://api.github.com/repos/ClarityNexus/xtable',
     (route) =>
       route.fulfill({ status: 403, json: { message: 'rate limited' } }),
   );
@@ -67,7 +67,7 @@ test('header keeps a usable GitHub link when star loading fails', async ({
   await expect(github).toBeVisible();
   await expect(github).toHaveAttribute(
     'href',
-    'https://github.com/ClarityNexus/vtable',
+    'https://github.com/ClarityNexus/xtable',
   );
 });
 

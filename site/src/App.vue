@@ -208,7 +208,7 @@ const demos = [
 const { integration, setIntegration } = useUiIntegration();
 
 /** GitHub 仓库地址与 star 数展示 */
-const GH_REPO = 'ClarityNexus/vtable';
+const GH_REPO = 'ClarityNexus/xtable';
 
 const GH_URL = `https://github.com/${GH_REPO}`;
 

@@ -3,7 +3,7 @@ import { navigateSite, siteHref } from '../hooks/site-route';
 import SiteMarkIcon from './site-mark-icon.vue';
 import SiteFootMark from './site-foot-mark.vue';
 
-const GH_URL = 'https://github.com/ClarityNexus/vtable';
+const GH_URL = 'https://github.com/ClarityNexus/xtable';
 
 /**
  * 站内 #start 滚到接入区；当前页无接入区时回首页
