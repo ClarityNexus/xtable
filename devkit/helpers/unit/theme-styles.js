@@ -1,10 +1,10 @@
 import { createRequire } from 'node:module';
-import { fileURLToPath } from 'node:url';
+import { fileURLToPath, URL as FileURL } from 'node:url';
 import { renderSync } from 'sass';
 import postcss from 'postcss';
 
 /**
- * 编译指定源码样式或主题 mixin，通过包导出解析公共 Sass 依赖。
+ * 编译指定源码样式或主题 mixin，通过工作区源码解析公共 Sass 依赖。
  * @param {URL} url - 样式文件地址
  * @param {string} [mixin] - 可选主题 mixin 名称
  * @returns {import('postcss').Root} 编译后的 CSS 语法树
@@ -15,9 +15,22 @@ export function stylesheet(url, mixin) {
   return postcss.parse(
     renderSync({
       ...(mixin
-        ? { data: `@use '${file}' as theme; @include theme.${mixin};` }
+        ? {
+            data: `@use ${JSON.stringify(url.href)} as theme; @include theme.${mixin};`,
+          }
         : { file }),
       importer(path) {
+        const sharedTheme = '@claritynexus/shared/theme/src/';
+        if (path.startsWith(sharedTheme)) {
+          return {
+            file: fileURLToPath(
+              new FileURL(
+                `../../../packages/shared/src/${path.slice(sharedTheme.length)}`,
+                import.meta.url,
+              ),
+            ),
+          };
+        }
         if (!path.startsWith('@claritynexus/')) return null;
 
         return { file: createRequire(import.meta.url).resolve(path) };

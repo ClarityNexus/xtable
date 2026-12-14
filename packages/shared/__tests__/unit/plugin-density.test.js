@@ -1,15 +1,15 @@
-import { fileURLToPath, URL as FileURL } from 'node:url';
+import { URL as FileURL } from 'node:url';
 import { renderSync } from 'sass';
 import postcss from 'postcss';
 
-const source = fileURLToPath(
-  new FileURL('../../src/styles/var.scss', import.meta.url),
-);
+const source = new FileURL('../../src/styles/var.scss', import.meta.url).href;
 
 describe('shared plugin density', () => {
   it('does not emit CSS when importing the density module', () => {
     expect(
-      renderSync({ data: `@use '${source}' as density;` }).css.toString(),
+      renderSync({
+        data: `@use ${JSON.stringify(source)} as density;`,
+      }).css.toString(),
     ).toBe('');
   });
 
@@ -22,7 +22,7 @@ describe('shared plugin density', () => {
       for (const [index, size] of ['small', 'default', 'large'].entries()) {
         const css = postcss.parse(
           renderSync({
-            data: `@use '${source}' as density; .plugin { @include density.tokens(${theme}, ${size}); }`,
+            data: `@use ${JSON.stringify(source)} as density; .plugin { @include density.tokens(${theme}, ${size}); }`,
           }).css.toString(),
         );
         const tokens = {};

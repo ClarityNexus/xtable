@@ -56,7 +56,11 @@ describe('runtime peer contract', () => {
 
     try {
       for (const manifest of packages) {
-        const directory = resolve(root, 'packages', manifest.name.slice(9));
+        const directory = resolve(
+          root,
+          'packages',
+          manifest.name.slice('@claritynexus/'.length),
+        );
 
         mkdirSync(directory, { recursive: true });
         writeFileSync(
