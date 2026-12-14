@@ -1,4 +1,5 @@
 import { readdirSync } from 'node:fs';
+import { isAbsolute } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { build } from 'vite';
 import vueJsx from '@vitejs/plugin-vue-jsx';
@@ -44,7 +45,7 @@ for (const format of ['es', 'cjs']) {
               !id.startsWith('@vueuse/'))) &&
           id !== '@vue/shared' &&
           !id.startsWith('.') &&
-          !id.startsWith('/') &&
+          !isAbsolute(id) &&
           !id.startsWith('\0'),
         output: {
           format,
