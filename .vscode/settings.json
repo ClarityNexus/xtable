@@ -1,4 +1,12 @@
 {
   "git.autoRepositoryDetection": "subFolders",
-  "git.repositoryScanMaxDepth": 2
+  "git.repositoryScanMaxDepth": 2,
+  "terminal.integrated.automationProfile.osx": {
+    "path": "/bin/zsh",
+    "args": ["-l", "-i"]
+  },
+  "terminal.integrated.automationProfile.windows": {
+    "path": "powershell.exe",
+    "args": ["-NoLogo"]
+  }
 }
