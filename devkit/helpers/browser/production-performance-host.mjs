@@ -9,7 +9,12 @@ const output = new URL(
   import.meta.url,
 );
 
-/** 从独立 Vite 构建产物挂载宿主，拦截静态资源以复用现有测试服务。 */
+/**
+ * 从独立 Vite 构建产物挂载宿主，拦截静态资源以复用现有测试服务。
+ * @param {import('@playwright/test').Page} page - 浏览器页面
+ * @param {string} [engine] - 对比引擎标识；缺省 `xtable`
+ * @returns {Promise<void>} 宿主就绪后结束
+ */
 export async function openProductionPerformanceHost(page, engine = 'xtable') {
   // 构建缺失时直接报文件错误，避免导航超时掩盖前置条件。
   await readFile(new URL('index.html', output));

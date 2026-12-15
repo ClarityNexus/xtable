@@ -20,6 +20,12 @@ import exportZh from '@claritynexus/plugin-export/locales/zh-cn';
 import exportEn from '@claritynexus/plugin-export/locales/en-us';
 import exportIt from '@claritynexus/plugin-export/locales/it-it';
 
+/**
+ * 将嵌套 locale 消息表展平为点分键路径。
+ * @param {Record<string, unknown>} messages - 嵌套文案对象
+ * @param {string} [prefix] - 当前键前缀
+ * @returns {Record<string, string>} 扁平键到文案的映射
+ */
 function flatten(messages, prefix = '') {
   return Object.fromEntries(
     Object.entries(messages).flatMap(([key, value]) => {

@@ -3,7 +3,11 @@ import { expect } from '@playwright/test';
 
 const packagesUrl = `/@fs${fileURLToPath(new URL('../../../packages/', import.meta.url))}`;
 
-/** 加载没有站点应用的页面，并提供真实表格的原生挂载入口。 */
+/**
+ * 加载没有站点应用的页面，并提供真实表格的原生挂载入口。
+ * @param {import('@playwright/test').Page} page - 浏览器页面
+ * @returns {Promise<void>} 宿主就绪后结束
+ */
 export async function openNativeHost(page) {
   await page.route('**/__native-table-host', (route) =>
     route.fulfill({
@@ -48,13 +52,21 @@ export async function openNativeHost(page) {
   }, packagesUrl);
 }
 
-/** 卸载原生宿主并验证表格节点消失。 */
+/**
+ * 卸载原生宿主并验证表格节点消失。
+ * @param {import('@playwright/test').Page} page - 浏览器页面
+ * @returns {Promise<void>} 卸载并断言完成后结束
+ */
 export async function unmountNativeHost(page) {
   await page.evaluate(() => window.nativeHost.app.unmount());
   await expect(page.locator('#native-host .clarity-xtable')).toHaveCount(0);
 }
 
-/** 以确定的五十行数据和原生 API 控件挂载 Find 插件。 */
+/**
+ * 以确定的五十行数据和原生 API 控件挂载 Find 插件。
+ * @param {import('@playwright/test').Page} page - 浏览器页面
+ * @returns {Promise<void>} 挂载完成后结束
+ */
 export async function mountFindHost(page) {
   await openNativeHost(page);
   await page.evaluate(async () => {

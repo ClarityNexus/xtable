@@ -12,7 +12,7 @@ const subpaths = {
 /**
  * 生成包入口、README 资源及指定公开子路径的源码别名，供工作区开发和测试使用
  * @param {Record<string, Array<'locales' | 'utils'>>} packages - 包名与所需子路径
- * @param {boolean} [internal=false] - 是否同时暴露测试专用的内部源码别名
+ * @param {boolean} [internal] - 是否同时暴露测试专用的内部源码别名；缺省为 `false`
  * @returns {import('vite').Alias[]} 模块标识符到绝对源码路径的映射
  * @throws {import('node:assert').AssertionError} 子路径未知或目标路径不存在时抛出
  */

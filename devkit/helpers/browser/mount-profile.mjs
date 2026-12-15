@@ -6,7 +6,12 @@ const output = new URL(
   import.meta.url,
 );
 
-/** 映射生产采样栈的位置，保留生成代码坐标供原始 profile 交叉核对。 */
+/**
+ * 映射生产采样栈的位置，保留生成代码坐标供原始 profile 交叉核对。
+ * @param {Array<object>} frames - CDP/性能采样调用帧列表
+ * @param {(url: URL | string, encoding?: string) => Promise<string | Buffer>} [loadFile] - 读取 sourcemap 的文件加载器；缺省为 `fs/promises.readFile`
+ * @returns {Promise<Array<object>>} 附带 `original` / `source` 映射信息的调用帧
+ */
 export async function mapProductionFrames(frames, loadFile = readFile) {
   const maps = new Map();
   const result = [];
@@ -68,7 +73,11 @@ export async function mapProductionFrames(frames, loadFile = readFile) {
   return result;
 }
 
-/** 汇总各调用树节点的自身及包含子调用的采样时间，包含时间不可相加。 */
+/**
+ * 汇总各调用树节点的自身及包含子调用的采样时间，包含时间不可相加。
+ * @param {{ nodes: Array<object>, samples?: number[], timeDeltas?: number[] }} profile - CPU profile
+ * @returns {Array<object>} 按 `selfUs` 降序的节点摘要（含 callFrame 与耗时）
+ */
 export function summarizeProfile(profile) {
   const nodes = new Map(profile.nodes.map((node) => [node.id, node]));
   const parents = new Map();

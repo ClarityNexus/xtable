@@ -65,24 +65,27 @@ const MIDEA_PLUGIN_FOLDERS = [
 ];
 
 const folders = [...PUBLISHABLE_FOLDERS, ...MIDEA_PLUGIN_FOLDERS];
+
 const REGISTRY_KEYS = /** @type {const} */ (['midea', 'npm']);
+
 const VERIFY = 'node ../../devkit/verify/release-approval.mjs';
+
 /** 发布压缩包不得包含 sourcemap */
 const NO_SOURCEMAP = '!**/*.map';
 
 /**
- * @param {{ required?: boolean }} [options] - required 时缺省或非法 registry 直接断言失败
- * @returns {'midea' | 'npm' | null}
+ * 从 `process.argv` 解析 `--registry=midea|npm`。
+ * @param {{ required?: boolean }} [options] - `required` 为真时缺省或非法 registry 直接断言失败
+ * @returns {'midea' | 'npm' | null} 合法 registry 键；`required` 为假且未传时返回 `null`
  */
 function resolveRegistryKey({ required = true } = {}) {
   const arg = process.argv.find((value) => value.startsWith('--registry='));
+
   const key = arg?.slice('--registry='.length);
 
   if (!key || !Object.hasOwn(REGISTRIES, key)) {
-    assert.ok(
-      !required,
-      `缺少或未知 --registry；期望 --registry=midea|npm`,
-    );
+    assert.ok(!required, `缺少或未知 --registry；期望 --registry=midea|npm`);
+
     return null;
   }
 
@@ -90,7 +93,9 @@ function resolveRegistryKey({ required = true } = {}) {
 }
 
 /**
- * @param {string} folder
+ * 由 packages 子目录名推导 scoped 包名。
+ * @param {string} folder - 如 `xtable`、`plugin-pivot`
+ * @returns {string} `@claritynexus/${folder}`
  */
 function expectedPackageName(folder) {
   return `@claritynexus/${folder}`;
@@ -107,8 +112,17 @@ assert.ok(['pending', 'approved'].includes(policy.status));
 for (const key of approvals) assert.ok(Object.hasOwn(policy.approvals, key));
 
 const corePublishableNames = new Set();
+
 const mideaPluginNames = new Set();
 
+/**
+ * 断言单条 `release:*` 脚本：门禁前缀、pnpm publish、目标 registry 与 tag。
+ * @param {string} script - `package.json` 中的 release 脚本全文
+ * @param {'--trial' | '--release'} mode - 传给 release-approval 的模式
+ * @param {'midea' | 'npm'} registryKey - 目标 registry
+ * @param {string} [tag] - 期望的 npm dist-tag（如 `trial` / `beta`）；缺省则不检查
+ * @returns {void}
+ */
 function assertPublishScript(script, mode, registryKey, tag) {
   assert.ok(typeof script === 'string' && script.length > 0);
   assert.ok(
@@ -124,14 +138,16 @@ function assertPublishScript(script, mode, registryKey, tag) {
     'release scripts must use pnpm publish --no-git-checks to rewrite workspace:*',
   );
   assert.ok(
-    !/(?<![p])npm publish/.test(script),
+    !/(?<!p)npm publish/.test(script),
     'release scripts must not use bare npm publish',
   );
   if (tag) assert.ok(script.includes(`--tag ${tag}`));
 }
 
 /**
- * @param {string[]} files
+ * 断言 `package.json` 的 `files` 排除 sourcemap。
+ * @param {string[]} files - `package.json` 的 `files` 字段
+ * @returns {void}
  */
 function assertNoSourcemapFiles(files) {
   assert.ok(
@@ -140,13 +156,44 @@ function assertNoSourcemapFiles(files) {
   );
 }
 
+const SOFT_PUSH = 'node ../../devkit/verify/git-push-soft.mjs';
+
 /**
- * @param {Record<string, string>} scripts
- * @param {'midea' | 'npm'} registryKey
- * @param {{ trialMode?: '--trial' | '--release' }} [options]
+ * 断言 release 脚本的 git push 策略：核心硬推送，插件软推送。
+ * @param {string} script - `package.json` 中的 release 脚本全文
+ * @param {{ softPush?: boolean }} [options] - `softPush: true` 时要求接 `git-push-soft.mjs` 且禁止 bumpp `--push`
+ * @returns {void}
+ */
+function assertPushPolicy(script, options = {}) {
+  if (options.softPush) {
+    assert.ok(
+      script.includes(SOFT_PUSH),
+      'plugin release must soft-push after bumpp so git remote failures do not block the pack chain',
+    );
+    assert.ok(
+      !script.includes('--push'),
+      'plugin release must not use bumpp --push (hard-fail on git remote)',
+    );
+
+    return;
+  }
+
+  assert.ok(
+    script.includes('--push'),
+    'core release scripts must keep bumpp --push',
+  );
+}
+
+/**
+ * 断言某 registry 下 trial / beta / alpha / rc / dry-run 的整套 release 脚本。
+ * @param {Record<string, string>} scripts - `package.json` 的 `scripts`
+ * @param {'midea' | 'npm'} registryKey - 目标 registry
+ * @param {{ trialMode?: '--trial' | '--release'; softPush?: boolean }} [options] - trial 门禁模式；是否要求软推送
+ * @returns {void}
  */
 function assertRegistryReleaseScripts(scripts, registryKey, options = {}) {
   const trialMode = options.trialMode ?? '--trial';
+
   assert.equal(
     scripts[`prerelease:${registryKey}`],
     `${VERIFY} ${trialMode} --registry=${registryKey}`,
@@ -157,6 +204,7 @@ function assertRegistryReleaseScripts(scripts, registryKey, options = {}) {
     registryKey,
     'trial',
   );
+  assertPushPolicy(scripts[`release:${registryKey}`], options);
 
   for (const channel of ['beta', 'alpha', 'rc']) {
     assert.equal(
@@ -169,6 +217,7 @@ function assertRegistryReleaseScripts(scripts, registryKey, options = {}) {
       registryKey,
       channel,
     );
+    assertPushPolicy(scripts[`release:${channel}:${registryKey}`], options);
   }
 
   assert.equal(
@@ -182,12 +231,14 @@ function assertRegistryReleaseScripts(scripts, registryKey, options = {}) {
 }
 
 /**
- * @param {Record<string, string>} scripts
+ * 断言商业插件未定义面向公共 npm 的 release 脚本。
+ * @param {Record<string, string>} scripts - `package.json` 的 `scripts`
+ * @returns {void}
  */
 function assertNoNpmReleaseScripts(scripts) {
   for (const name of Object.keys(scripts)) {
     assert.ok(
-      !/(^|:)npm$/.test(name) &&
+      !/(?:^|:)npm$/.test(name) &&
         !name.includes(':npm:') &&
         !name.endsWith(':npm'),
       `plugin must not define public-npm release script: ${name}`,
@@ -201,6 +252,7 @@ for (const folder of PUBLISHABLE_FOLDERS) {
   const metadata = JSON.parse(
     readFileSync(new URL(`${folder}/package.json`, root), 'utf8'),
   );
+
   const expectedName = expectedPackageName(folder);
 
   assert.equal(metadata.name, expectedName);
@@ -227,6 +279,7 @@ for (const folder of MIDEA_PLUGIN_FOLDERS) {
   const metadata = JSON.parse(
     readFileSync(new URL(`${folder}/package.json`, root), 'utf8'),
   );
+
   const expectedName = expectedPackageName(folder);
 
   assert.equal(metadata.name, expectedName);
@@ -243,10 +296,15 @@ for (const folder of MIDEA_PLUGIN_FOLDERS) {
   assertNoSourcemapFiles(metadata.files);
 
   for (const file of ['LICENSE', 'NOTICE.md']) {
-    const text = readFileSync(new URL(`${folder}/${file}`, root), 'utf8').trim();
+    const text = readFileSync(
+      new URL(`${folder}/${file}`, root),
+      'utf8',
+    ).trim();
+
     assert.ok(text);
   }
   const shortLicense = readFileSync(new URL(`${folder}/LICENSE`, root), 'utf8');
+
   assert.ok(
     shortLicense.includes('Clarity XTable 商业插件许可（CXCPL）') ||
       shortLicense.includes('CXCPL'),
@@ -259,7 +317,7 @@ for (const folder of MIDEA_PLUGIN_FOLDERS) {
     `${folder} prepublishOnly must require midea registry`,
   );
   assertNoNpmReleaseScripts(metadata.scripts);
-  assertRegistryReleaseScripts(metadata.scripts, 'midea');
+  assertRegistryReleaseScripts(metadata.scripts, 'midea', { softPush: true });
 }
 
 assert.deepEqual(
@@ -270,46 +328,65 @@ assert.deepEqual(
 
 const isTrial =
   process.argv.includes('--trial') || process.argv.includes('--infra');
+
 const isRelease = process.argv.includes('--release');
 
 assert.ok(!(isTrial && isRelease), 'Use either --trial or --release, not both');
+
+/**
+ * trial 发布时校验 cwd 的 `package.json`：仅允许核心或 midea 插件，插件必须指向 midea。
+ * @param {'midea' | 'npm' | null} registryKey - 当前解析到的 registry；插件路径必须为 `midea`
+ * @returns {void}
+ */
+function assertTrialCwdPackage(registryKey) {
+  const cwdPackagePath = join(process.cwd(), 'package.json');
+
+  if (!existsSync(cwdPackagePath)) {
+    return;
+  }
+
+  const cwdPackage = JSON.parse(readFileSync(cwdPackagePath, 'utf8'));
+
+  const name = String(cwdPackage.name || '');
+
+  if (!name.startsWith('@claritynexus/')) {
+    return;
+  }
+
+  const isCore = corePublishableNames.has(name);
+
+  const isPlugin = mideaPluginNames.has(name);
+
+  assert.ok(
+    isCore || isPlugin,
+    `Trial publish is limited to core [${[...corePublishableNames].join(', ')}] or midea plugins [${[...mideaPluginNames].join(', ')}]`,
+  );
+  assert.equal(cwdPackage.private, undefined);
+  assert.deepEqual(cwdPackage.publishConfig, { access: 'public' });
+  assertNoSourcemapFiles(cwdPackage.files || []);
+
+  if (!isPlugin) {
+    return;
+  }
+
+  assert.equal(
+    registryKey,
+    'midea',
+    `Commercial plugin ${name} may only trial-publish to midea (got ${registryKey ?? 'none'})`,
+  );
+  assert.equal(cwdPackage.license, 'SEE LICENSE IN LICENSE');
+}
 
 if (isTrial || isRelease) {
   const registryKey = resolveRegistryKey({
     required:
       isRelease || process.argv.some((a) => a.startsWith('--registry=')),
   });
+
   const registryUrl = registryKey ? REGISTRIES[registryKey] : null;
 
   if (isTrial) {
-    const cwdPackagePath = join(process.cwd(), 'package.json');
-
-    if (existsSync(cwdPackagePath)) {
-      const cwdPackage = JSON.parse(readFileSync(cwdPackagePath, 'utf8'));
-      const name = String(cwdPackage.name || '');
-
-      if (name.startsWith('@claritynexus/')) {
-        const isCore = corePublishableNames.has(name);
-        const isPlugin = mideaPluginNames.has(name);
-
-        assert.ok(
-          isCore || isPlugin,
-          `Trial publish is limited to core [${[...corePublishableNames].join(', ')}] or midea plugins [${[...mideaPluginNames].join(', ')}]`,
-        );
-        assert.equal(cwdPackage.private, undefined);
-        assert.deepEqual(cwdPackage.publishConfig, { access: 'public' });
-        assertNoSourcemapFiles(cwdPackage.files || []);
-
-        if (isPlugin) {
-          assert.equal(
-            registryKey,
-            'midea',
-            `Commercial plugin ${name} may only trial-publish to midea (got ${registryKey ?? 'none'})`,
-          );
-          assert.equal(cwdPackage.license, 'SEE LICENSE IN LICENSE');
-        }
-      }
-    }
+    assertTrialCwdPackage(registryKey);
 
     console.log(
       registryUrl

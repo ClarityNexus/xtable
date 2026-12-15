@@ -9,8 +9,8 @@ import ts from 'typescript';
 import { buildTheme } from './theme.mjs';
 
 /**
- * @typedef {Object} PublicEntryExport
- * @property {string} import ESM 运行时入口模式
+ * @typedef {object} PublicEntryExport
+ * @property {string} ["import"] ESM 运行时入口模式
  * @property {string} require CJS 运行时入口模式
  */
 
@@ -242,7 +242,7 @@ async function verifyPackageArtifacts(url, publicEntries, artifacts) {
 /**
  * 校验包的公开子路径配置，构建 ESM/CJS 产物并检查公开入口契约
  * @param {string | URL} url - 包构建脚本的模块地址
- * @param {Record<string, string>} [publicEntries={}] - 显式公开入口与包内相对源码路径的映射
+ * @param {Record<string, string>} [publicEntries] - 显式公开入口与包内相对源码路径的映射；缺省为空对象
  * @returns {Promise<void>} 构建及产物核验完成后兑现，任一步骤失败时拒绝
  */
 export async function build(url, publicEntries = {}) {

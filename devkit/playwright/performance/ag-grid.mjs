@@ -5,7 +5,11 @@ import {
   themeQuartz,
 } from 'ag-grid-community';
 
-/** AG Grid 使用客户端行模型及公开行高回调，不启用企业模块。 */
+/**
+ * AG Grid 使用客户端行模型及公开行高回调，不启用企业模块。
+ * @param {{ data: Array<object>, columns: Array<{ key: string }>, dynamic?: boolean }} props - 行数据、列定义与是否动态行高
+ * @returns {{ unmount: () => void }} 卸载句柄
+ */
 export function mount(props) {
   ModuleRegistry.registerModules([AllCommunityModule]);
   const root = document.createElement('div');

@@ -12,6 +12,9 @@ export function skipNarrow(testInfo) {
 /**
  * 在文档加载前注入 Worker / 定时器 / 监听代理探针
  * @param {import('@playwright/test').Page} page - 浏览器页面
+ * @param {object} [options] - 选择器覆盖
+ * @param {string} [options.tableSelector] - 表格根选择器；缺省 `.clarity-xtable`
+ * @param {string} [options.homeTableSelector] - 首页表格选择器；缺省带 `data-memory-home`
  * @returns {Promise<void>} 注入完成后结束
  */
 export async function installMemoryProbes(
@@ -145,7 +148,7 @@ export async function readProbe(page) {
  * @param {import('@playwright/test').Page} page - 浏览器页面
  * @param {(snapshot: object) => boolean} predicate - 快照谓词
  * @param {object} [options] - 轮询选项
- * @param {number} [options.timeout=5000] - 超时毫秒
+ * @param {number} [options.timeout] - 超时毫秒；缺省 `5000`
  * @returns {Promise<object>} 最终快照
  */
 export async function waitProbe(page, predicate, { timeout = 5000 } = {}) {

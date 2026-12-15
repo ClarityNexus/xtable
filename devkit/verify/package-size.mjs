@@ -5,7 +5,7 @@ import { resolve } from 'node:path';
 import { gzipSync } from 'node:zlib';
 
 /**
- * @typedef {Object} ConsumerBundleSize
+ * @typedef {object} ConsumerBundleSize
  * @property {number} jsBytes 所有 JavaScript 产物的总字节数
  * @property {number} gzipBytes 各 JavaScript 文件分别 gzip 压缩后的总字节数
  * @property {number} cssBytes 所有 CSS 产物的总字节数

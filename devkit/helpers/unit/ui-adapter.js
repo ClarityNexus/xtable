@@ -77,12 +77,20 @@ export const globalConfig = {
   },
 };
 
+/**
+ * 构造单元测试用的轻量 UI 适配器组件集（Input / Select / Checkbox 等）。
+ * @returns {Record<string, object>} 可挂到 Vue app 的组件映射
+ */
 export function createUiAdapterFixture() {
   const checkboxGroupKey = Symbol('fixture-checkbox-group');
   const Input = {
     props: ['modelValue', 'type', 'disabled', 'size'],
     emits: ['update:modelValue', 'change'],
     setup(props, { emit }) {
+      /**
+       * @param {Event} event - 原生 input/change 事件
+       * @returns {void}
+       */
       function update(event) {
         const text = event.target.value;
         const value =
@@ -111,6 +119,10 @@ export function createUiAdapterFixture() {
     ],
     emits: ['update:modelValue', 'change'],
     setup(props, { emit }) {
+      /**
+       * @param {Event} event - 原生 change 事件
+       * @returns {void}
+       */
       function update(event) {
         const options = choices();
         const values = [...event.target.selectedOptions].map(
@@ -120,6 +132,9 @@ export function createUiAdapterFixture() {
         emit('update:modelValue', value);
         emit('change', value);
       }
+      /**
+       * @returns {Array<{ value: *, label?: string, disabled?: boolean }>} 含可选 placeholder 的选项列表
+       */
       function choices() {
         const options = props.options || [];
         return props.placeholder &&
@@ -156,6 +171,10 @@ export function createUiAdapterFixture() {
     emits: ['update:modelValue', 'change'],
     setup(props, { emit, slots }) {
       const group = inject(checkboxGroupKey, null);
+      /**
+       * @param {Event} event - 原生 change 事件
+       * @returns {void}
+       */
       function update(event) {
         const checked = event.target.checked;
         if (group)

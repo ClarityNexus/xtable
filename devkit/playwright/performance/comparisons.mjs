@@ -1,7 +1,11 @@
 import { createApp, ref, computed, h } from 'vue';
 import { useVirtualizer } from '@tanstack/vue-virtual';
 
-/** 轻量二维虚拟器宿主，不模拟完整表格功能。 */
+/**
+ * 轻量二维虚拟器宿主，不模拟完整表格功能。
+ * @param {{ data: Array<object>, columns: Array<object>, dynamic?: boolean }} props - 行数据、列定义与是否动态行高
+ * @returns {{ unmount: () => void }} 卸载句柄
+ */
 export function mount(props) {
   const app = createApp({
     setup() {
