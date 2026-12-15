@@ -334,7 +334,7 @@ function handleResetWidths() {
 | `onReset()` | 重置页码、虚拟滚动和列宽 |
 | `resetAll()` | 清空数据、选择和差异比较并重置虚拟滚动；不是无损重置 |
 
-Worker 路径的 `sort` / `clearSort` 可返回 Promise；`filter` 不返回异步任务。`filter-change` 可枚举键为筛选条件 `Record<field, values[]>`，并附带非枚举结果行：`rows`（推荐）与历史别名 `datas` 指向同一数组，勿分叉赋值；不要只靠该事件当作最终视图提交完成通知。`clearSort` 静默不发 `sort-change`。插件方法仅在启用相应插件时存在。Hooks / 工厂命名见仓库 [`docs/hooks-naming-contract.md`](../../docs/hooks-naming-contract.md)。
+Worker 路径的 `sort` / `clearSort` 可返回 Promise；`filter` 不返回异步任务。`filter-change` 可枚举键为筛选条件 `Record<field, values[]>`，并附带非枚举结果行：`rows`（推荐）与历史别名 `datas` 指向同一数组，勿分叉赋值；不要只靠该事件当作最终视图提交完成通知。`clearSort` 静默不发 `sort-change`。插件方法仅在启用相应插件时存在。实例方法与事件契约以 `createPublicApi*` 返回键及 `packages/shared` 的 `TableInstance` 为准。
 
 ### 事件与插槽
 
