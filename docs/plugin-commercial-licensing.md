@@ -50,4 +50,11 @@
 
 ## 交付
 
-插件不通过公共 npm 随核心一并安装；授权后按约定私有源或其它交付方式获取。License Key 的签发与校验见 [plugin-license-ops.md](./plugin-license-ops.md)。
+插件不通过公共 npm 随核心一并安装。七个 `@claritynexus/plugin-*` 可发布到 midea 私有源（`https://npm.midea.com/repository/infra`，`trial` 标签），供有权限方 `pnpm add`；根脚本 `pnpm release:plugins:midea`（先 pivot，最后 export）。`manufacturing-scenes` 仍不走该通道。亦可按约定 submodule / tarball 交付。License Key（授权）与装包相互独立，签发见 [plugin-license-ops.md](./plugin-license-ops.md)。
+
+消费方（需已登录该 registry）示例：
+
+```bash
+pnpm add @claritynexus/plugin-pivot@trial \
+  --registry=https://npm.midea.com/repository/infra
+```

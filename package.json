@@ -28,6 +28,7 @@
     "lint:stylelint": "stylelint --fix --cache \"./packages/*/src/**/*.{vue,scss}\" \"./site/src/**/*.{vue,scss}\"",
     "lint:prettier": "prettier --write .",
     "release:midea": "pnpm --filter @claritynexus/shared release:midea && pnpm --filter @claritynexus/xtable release:midea",
+    "release:plugins:midea": "pnpm --filter @claritynexus/plugin-pivot release:midea && pnpm --filter @claritynexus/plugin-find release:midea && pnpm --filter @claritynexus/plugin-format release:midea && pnpm --filter @claritynexus/plugin-sparkline release:midea && pnpm --filter @claritynexus/plugin-range release:midea && pnpm --filter @claritynexus/plugin-master-detail release:midea && pnpm --filter @claritynexus/plugin-export release:midea",
     "release:npm": "pnpm --filter @claritynexus/shared release:npm && pnpm --filter @claritynexus/xtable release:npm",
     "release:beta:midea": "pnpm --filter @claritynexus/shared release:beta:midea && pnpm --filter @claritynexus/xtable release:beta:midea",
     "release:beta:npm": "pnpm --filter @claritynexus/shared release:beta:npm && pnpm --filter @claritynexus/xtable release:beta:npm",

@@ -85,7 +85,7 @@ The repository includes a [core benchmark script](packages/xtable/benchmark.mjs)
 - [UI adapter and shared utilities (Chinese)](packages/shared/README.md#主要-api)
 - [Release status (Chinese)](README.md#发行状态)
 
-The `@claritynexus/xtable` and `@claritynexus/shared` packages are available under MIT as a public npm trial. Formal release approval is still pending. The optional plugins and the manufacturing-scenes add-on are private, licensed under **CXCPL v1**, and are not installable from public npm. List prices and SKUs are documented in [plugin commercial licensing](docs/plugin-commercial-licensing.md); the full license text is [CXCPL v1](docs/licenses/COMMERCIAL-PLUGIN-LICENSE.md). Suggested prices are list prices only and do not approve public plugin publication.
+The `@claritynexus/xtable` and `@claritynexus/shared` packages are available under MIT as a public npm trial. Formal release approval is still pending. The seven optional plugins are **CXCPL v1**: not on public npm; after commercial entitlement they are obtained via the agreed private channel (ops: `pnpm release:plugins:midea`). manufacturing-scenes stays unpublished. Pricing and install details: [plugin commercial licensing](docs/plugin-commercial-licensing.md); full text: [CXCPL v1](docs/licenses/COMMERCIAL-PLUGIN-LICENSE.md).
 
 - [XTable license](packages/xtable/LICENSE)
 - [Shared package license](packages/shared/LICENSE)

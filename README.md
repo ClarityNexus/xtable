@@ -25,7 +25,7 @@ Vue 3 高性能表格组件库，提供社区核心、共享基础设施与七�
 
 ## 安装
 
-当前公共 npm 试发布范围仅限 MIT 核心包 `@claritynexus/shared` 与 `@claritynexus/xtable`（`trial` 标签，发布压缩包不含 sourcemap）。七个插件仍为工作区私有包（CXCPL 商业授权），不能从公共 npm 安装。试发布与正式审批的区别见下文；插件价目与授权见 [docs/plugin-commercial-licensing.md](docs/plugin-commercial-licensing.md)。安装示例中的版本号与当前仓库锁定一致，精确 peer 范围以各包 `package.json` 为准。
+当前公共 npm 试发布范围仅限 MIT 核心包 `@claritynexus/shared` 与 `@claritynexus/xtable`（`trial` 标签，发布压缩包不含 sourcemap）。七个插件适用 CXCPL，**不能**从公共 npm 安装；授权后按约定私有渠道获取。试发布与正式审批见下文「发行状态」；价目与授权见 [docs/plugin-commercial-licensing.md](docs/plugin-commercial-licensing.md)。安装示例中的版本号与当前仓库锁定一致，精确 peer 范围以各包 `package.json` 为准。
 
 ```bash
 pnpm add @claritynexus/xtable@trial @claritynexus/shared@trial vue@3.5.34 vue-i18n@11.4.13
@@ -121,7 +121,7 @@ pnpm benchmark:pivot   # 各包另有 benchmark / benchmark:save / benchmark:che
 
 ## 发行状态
 
-仓库根包仍为私有 monorepo。当前仅 `@claritynexus/shared` 与 `@claritynexus/xtable` 可走 `release:midea` / `release:npm`（`trial` 标签试发布），目标分别为 `https://npm.midea.com/repository/infra` 和 `https://registry.npmjs.org/`；七个插件保持 `private`，不进入根发布脚本。脚本配置不证明已经发布或具备 registry 权限。发布压缩包通过 `files` 排除 `**/*.map`。
+仓库根包仍为私有 monorepo。`@claritynexus/shared` 与 `@claritynexus/xtable` 可走 `release:midea` / `release:npm`（`trial`），目标分别为 midea 私有源与 `https://registry.npmjs.org/`。七个商业插件仅可 `pnpm release:plugins:midea`（或各包 `release:midea`）发往 midea 私有源的 `trial` 标签，**禁止**公共 npm；`manufacturing-scenes` 仍不发布。消费方安装命令与 registry URL 见 [docs/plugin-commercial-licensing.md](docs/plugin-commercial-licensing.md)。脚本配置不证明已经发布或具备 registry 权限。发布压缩包通过 `files` 排除 `**/*.map`。
 
 正式审批状态仍为 `pending`，beta、alpha、rc 和 release dry-run 脚本走正式审批校验，当前会被阻止。试发布不授予商业使用许可；不要绕过 [`devkit/verify/release-approval.mjs`](devkit/verify/release-approval.mjs)，也不要把裸 `pnpm publish` / `npm publish` 当作已验证的发布流程。发行脚本使用 `pnpm publish` 以改写 `workspace:*`，并涉及版本、提交、标签和推送，执行前需另行确认授权。
 

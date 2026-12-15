@@ -7,9 +7,10 @@
  * 可选 CI 校验（无运行时 DRM）：`pnpm verify:license`
  *
  * 注意：落地价目或 CXCPL 正文不等于已填写 approvals.commercialLicense，
- * 也不会把 policy.status 改为 approved。公共 npm 不得发布 PRIVATE_PLUGIN_FOLDERS；
- * 插件将来仅可在 commercialLicense 证据齐全后经约定私有源发布。
- * 根目录 release:* 脚本目前故意不发布插件。
+ * 也不会把 policy.status 改为 approved。
+ * MIT 核心（shared / xtable）可 trial → midea | npm；
+ * 商业插件（MIDEA_PLUGIN_FOLDERS）仅可 trial → midea，禁止公共 npm。
+ * 正式 --release / beta|alpha|rc 仍要求 policy 全量审批（当前 pending 会挡）。
  */
 import assert from 'node:assert/strict';
 import { readFileSync, existsSync } from 'node:fs';
@@ -31,7 +32,7 @@ const policy = {
     ownership: null,
     historicalLicenses: null,
     communityLicense: null,
-    /** CXCPL / 价目落地 ≠ 本项已批；正式插件发布前须补 reviewer/date/evidence */
+    /** CXCPL / 价目落地 ≠ 本项已批；正式插件渠道（beta/rc 等）发布前须补 reviewer/date/evidence */
     commercialLicense: null,
     dependencyLicenses: null,
     brandAndScope: null,
@@ -49,11 +50,11 @@ const approvals = [
   'registryPermissions',
 ];
 
-/** 当前允许 trial 发布的 MIT 核心包 */
+/** 当前允许 trial 发布的 MIT 核心包（midea | npm） */
 const PUBLISHABLE_FOLDERS = ['shared', 'xtable'];
 
-/** 工作区保留、暂不公开发布的插件包 */
-const PRIVATE_PLUGIN_FOLDERS = [
+/** 允许仅向 midea 做 trial 发布的商业插件（禁止公共 npm） */
+const MIDEA_PLUGIN_FOLDERS = [
   'plugin-pivot',
   'plugin-range',
   'plugin-find',
@@ -63,7 +64,7 @@ const PRIVATE_PLUGIN_FOLDERS = [
   'plugin-master-detail',
 ];
 
-const folders = [...PUBLISHABLE_FOLDERS, ...PRIVATE_PLUGIN_FOLDERS];
+const folders = [...PUBLISHABLE_FOLDERS, ...MIDEA_PLUGIN_FOLDERS];
 const REGISTRY_KEYS = /** @type {const} */ (['midea', 'npm']);
 const VERIFY = 'node ../../devkit/verify/release-approval.mjs';
 /** 发布压缩包不得包含 sourcemap */
@@ -88,6 +89,13 @@ function resolveRegistryKey({ required = true } = {}) {
   return /** @type {'midea' | 'npm'} */ (key);
 }
 
+/**
+ * @param {string} folder
+ */
+function expectedPackageName(folder) {
+  return `@claritynexus/${folder}`;
+}
+
 if (process.argv.includes('--print-registry')) {
   process.stdout.write(`${REGISTRIES[resolveRegistryKey()]}\n`);
   process.exit(0);
@@ -98,7 +106,8 @@ assert.ok(['pending', 'approved'].includes(policy.status));
 
 for (const key of approvals) assert.ok(Object.hasOwn(policy.approvals, key));
 
-const publishableNames = new Set();
+const corePublishableNames = new Set();
+const mideaPluginNames = new Set();
 
 function assertPublishScript(script, mode, registryKey, tag) {
   assert.ok(typeof script === 'string' && script.length > 0);
@@ -131,14 +140,71 @@ function assertNoSourcemapFiles(files) {
   );
 }
 
+/**
+ * @param {Record<string, string>} scripts
+ * @param {'midea' | 'npm'} registryKey
+ * @param {{ trialMode?: '--trial' | '--release' }} [options]
+ */
+function assertRegistryReleaseScripts(scripts, registryKey, options = {}) {
+  const trialMode = options.trialMode ?? '--trial';
+  assert.equal(
+    scripts[`prerelease:${registryKey}`],
+    `${VERIFY} ${trialMode} --registry=${registryKey}`,
+  );
+  assertPublishScript(
+    scripts[`release:${registryKey}`],
+    trialMode,
+    registryKey,
+    'trial',
+  );
+
+  for (const channel of ['beta', 'alpha', 'rc']) {
+    assert.equal(
+      scripts[`prerelease:${channel}:${registryKey}`],
+      `${VERIFY} --release --registry=${registryKey}`,
+    );
+    assertPublishScript(
+      scripts[`release:${channel}:${registryKey}`],
+      '--release',
+      registryKey,
+      channel,
+    );
+  }
+
+  assert.equal(
+    scripts[`prerelease:dry-run:${registryKey}`],
+    `${VERIFY} --release --registry=${registryKey}`,
+  );
+  assert.equal(
+    scripts[`release:dry-run:${registryKey}`],
+    `${VERIFY} --release --registry=${registryKey} && bumpp --dry-run`,
+  );
+}
+
+/**
+ * @param {Record<string, string>} scripts
+ */
+function assertNoNpmReleaseScripts(scripts) {
+  for (const name of Object.keys(scripts)) {
+    assert.ok(
+      !/(^|:)npm$/.test(name) &&
+        !name.includes(':npm:') &&
+        !name.endsWith(':npm'),
+      `plugin must not define public-npm release script: ${name}`,
+    );
+  }
+  assert.equal(scripts['release:npm'], undefined);
+  assert.equal(scripts['prerelease:npm'], undefined);
+}
+
 for (const folder of PUBLISHABLE_FOLDERS) {
   const metadata = JSON.parse(
     readFileSync(new URL(`${folder}/package.json`, root), 'utf8'),
   );
-  const expectedName = `@claritynexus/${folder}`;
+  const expectedName = expectedPackageName(folder);
 
   assert.equal(metadata.name, expectedName);
-  publishableNames.add(metadata.name);
+  corePublishableNames.add(metadata.name);
   assert.equal(metadata.private, undefined);
   assert.equal(metadata.license, 'MIT');
   assert.deepEqual(metadata.publishConfig, { access: 'public' });
@@ -153,53 +219,25 @@ for (const folder of PUBLISHABLE_FOLDERS) {
   assert.equal(metadata.scripts.prepublishOnly, `${VERIFY} --trial`);
 
   for (const registryKey of REGISTRY_KEYS) {
-    assert.equal(
-      metadata.scripts[`prerelease:${registryKey}`],
-      `${VERIFY} --trial --registry=${registryKey}`,
-    );
-    assertPublishScript(
-      metadata.scripts[`release:${registryKey}`],
-      '--trial',
-      registryKey,
-      'trial',
-    );
-
-    for (const channel of ['beta', 'alpha', 'rc']) {
-      assert.equal(
-        metadata.scripts[`prerelease:${channel}:${registryKey}`],
-        `${VERIFY} --release --registry=${registryKey}`,
-      );
-      assertPublishScript(
-        metadata.scripts[`release:${channel}:${registryKey}`],
-        '--release',
-        registryKey,
-        channel,
-      );
-    }
-
-    assert.equal(
-      metadata.scripts[`prerelease:dry-run:${registryKey}`],
-      `${VERIFY} --release --registry=${registryKey}`,
-    );
-    assert.equal(
-      metadata.scripts[`release:dry-run:${registryKey}`],
-      `${VERIFY} --release --registry=${registryKey} && bumpp --dry-run`,
-    );
+    assertRegistryReleaseScripts(metadata.scripts, registryKey);
   }
 }
 
-for (const folder of PRIVATE_PLUGIN_FOLDERS) {
+for (const folder of MIDEA_PLUGIN_FOLDERS) {
   const metadata = JSON.parse(
     readFileSync(new URL(`${folder}/package.json`, root), 'utf8'),
   );
-  const expectedName =
-    folder === 'plugin-master-detail'
-      ? '@claritynexus/plugin-master-detail'
-      : `@claritynexus/${folder}`;
+  const expectedName = expectedPackageName(folder);
 
   assert.equal(metadata.name, expectedName);
-  assert.equal(metadata.private, true);
+  mideaPluginNames.add(metadata.name);
+  assert.equal(
+    metadata.private,
+    undefined,
+    `${folder} must not set private (midea trial publish)`,
+  );
   assert.equal(metadata.license, 'SEE LICENSE IN LICENSE');
+  assert.deepEqual(metadata.publishConfig, { access: 'public' });
   assert.ok(metadata.files.includes('LICENSE'));
   assert.ok(metadata.files.includes('NOTICE.md'));
   assertNoSourcemapFiles(metadata.files);
@@ -214,11 +252,19 @@ for (const folder of PRIVATE_PLUGIN_FOLDERS) {
       shortLicense.includes('CXCPL'),
     `${folder} LICENSE must reference CXCPL`,
   );
+
+  assert.equal(
+    metadata.scripts.prepublishOnly,
+    `${VERIFY} --trial --registry=midea`,
+    `${folder} prepublishOnly must require midea registry`,
+  );
+  assertNoNpmReleaseScripts(metadata.scripts);
+  assertRegistryReleaseScripts(metadata.scripts, 'midea');
 }
 
 assert.deepEqual(
   folders,
-  [...PUBLISHABLE_FOLDERS, ...PRIVATE_PLUGIN_FOLDERS],
+  [...PUBLISHABLE_FOLDERS, ...MIDEA_PLUGIN_FOLDERS],
   'folder inventory drifted',
 );
 
@@ -229,8 +275,10 @@ const isRelease = process.argv.includes('--release');
 assert.ok(!(isTrial && isRelease), 'Use either --trial or --release, not both');
 
 if (isTrial || isRelease) {
-  // prepublishOnly 仅传 --trial；带 --registry 的路径用于 release:* 脚本
-  const registryKey = resolveRegistryKey({ required: isRelease });
+  const registryKey = resolveRegistryKey({
+    required:
+      isRelease || process.argv.some((a) => a.startsWith('--registry=')),
+  });
   const registryUrl = registryKey ? REGISTRIES[registryKey] : null;
 
   if (isTrial) {
@@ -238,22 +286,35 @@ if (isTrial || isRelease) {
 
     if (existsSync(cwdPackagePath)) {
       const cwdPackage = JSON.parse(readFileSync(cwdPackagePath, 'utf8'));
+      const name = String(cwdPackage.name || '');
 
-      if (String(cwdPackage.name || '').startsWith('@claritynexus/')) {
+      if (name.startsWith('@claritynexus/')) {
+        const isCore = corePublishableNames.has(name);
+        const isPlugin = mideaPluginNames.has(name);
+
         assert.ok(
-          publishableNames.has(cwdPackage.name),
-          `Trial publish is limited to: ${[...publishableNames].join(', ')}`,
+          isCore || isPlugin,
+          `Trial publish is limited to core [${[...corePublishableNames].join(', ')}] or midea plugins [${[...mideaPluginNames].join(', ')}]`,
         );
         assert.equal(cwdPackage.private, undefined);
         assert.deepEqual(cwdPackage.publishConfig, { access: 'public' });
         assertNoSourcemapFiles(cwdPackage.files || []);
+
+        if (isPlugin) {
+          assert.equal(
+            registryKey,
+            'midea',
+            `Commercial plugin ${name} may only trial-publish to midea (got ${registryKey ?? 'none'})`,
+          );
+          assert.equal(cwdPackage.license, 'SEE LICENSE IN LICENSE');
+        }
       }
     }
 
     console.log(
       registryUrl
         ? `[release-approval] Trial publish allowed → ${registryKey} (${registryUrl}); formal approval still pending (${policy.status}); policy: ${fileURLToPath(import.meta.url)}`
-        : `[release-approval] Trial publish allowed (prepublishOnly); formal approval still pending (${policy.status}); policy: ${fileURLToPath(import.meta.url)}`,
+        : `[release-approval] Trial publish allowed (core prepublishOnly); formal approval still pending (${policy.status}); policy: ${fileURLToPath(import.meta.url)}`,
     );
   } else {
     assert.equal(
@@ -271,13 +332,12 @@ if (isTrial || isRelease) {
         `Missing approval evidence: ${key}`,
       );
     }
-    // 商业包发布配置仍需有权人员在正式审批后单独调整
     throw new Error(
       'Release blocked: initialized policy is audit-only; an approved publication workflow is required',
     );
   }
 } else {
   console.log(
-    `[release-approval] 初始化校验通过；可发布: ${[...publishableNames].join(', ')}；审批状态: ${policy.status}；使用 release:midea | release:npm；策略: ${fileURLToPath(import.meta.url)}`,
+    `[release-approval] 初始化校验通过；核心 trial: ${[...corePublishableNames].join(', ')}（midea|npm）；插件 trial: ${[...mideaPluginNames].join(', ')}（仅 midea）；审批状态: ${policy.status}；策略: ${fileURLToPath(import.meta.url)}`,
   );
 }
