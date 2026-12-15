@@ -1,5 +1,5 @@
-# License Initialization
+# 许可初始化说明
 
-This package retains its existing MIT license declaration. The generic copyright attribution in LICENSE is not an ownership determination. Original copyright notices and historical grants must be preserved; the confirmed holder names and required third-party notices remain pending review.
+本包保留既有 MIT 许可声明。LICENSE 中的通用版权归属不构成权属认定。须保留原版权声明与历史授权；经确认的权利人名称及所需第三方声明仍待复核。
 
-No ownership, brand, registry or distribution approval is implied by this initialization.
+本初始化不意味着权属、品牌、registry 或分发已获批准。

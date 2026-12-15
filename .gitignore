@@ -142,3 +142,10 @@ node_modules
 # Sibling plugin / scenes repos (clone into packages/; not tracked here)
 packages/plugin-*/
 packages/manufacturing-scenes/
+
+# Plugin License Key private material (public key stays in repo)
+devkit/verify/secrets/**
+!devkit/verify/secrets/README.md
+
+# Local promotion assets (not versioned)
+promotion/

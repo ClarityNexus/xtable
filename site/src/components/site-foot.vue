@@ -73,6 +73,7 @@ const columns = [
       { label: '文档', href: siteHref('/docs/overview') },
       { label: '核心表格', href: siteHref('/docs/table') },
       { label: '共享能力', href: siteHref('/docs/shared') },
+      { label: '许可与商业', href: siteHref('/docs/licensing') },
       { label: '专业插件', href: siteHref('/plugins') },
       { label: '透视插件', href: siteHref('/docs/pivot') },
     ],
@@ -168,8 +169,8 @@ const columns = [
     <div class="site-foot-page site-foot-bottom">
       <div class="site-foot-legal">
         <span>© {{ new Date().getFullYear() }} CLARITY. 保留所有权利。</span>
-        <a :href="siteHref('/docs/overview')">发行说明</a>
-        <a :href="siteHref('/docs/overview')">许可</a>
+        <a :href="siteHref('/docs/overview#发行与许可')">发行说明</a>
+        <a :href="siteHref('/docs/licensing')">许可</a>
       </div>
       <div class="site-foot-tools">
         <span class="site-foot-lang">

@@ -461,4 +461,4 @@ pnpm --filter @claritynexus/xtable test
 
 ## 许可
 
-MIT，见 [LICENSE](./LICENSE) 和 [NOTICE.md](./NOTICE.md)。可选插件按各自许可使用，安装插件不会改变核心包许可。
+MIT，见 [LICENSE](./LICENSE) 和 [NOTICE.md](./NOTICE.md)。可选插件适用 CXCPL 商业授权（见仓库 [docs/plugin-commercial-licensing.md](../../docs/plugin-commercial-licensing.md)），安装插件不会改变核心包许可。

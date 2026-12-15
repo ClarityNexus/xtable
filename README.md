@@ -8,13 +8,13 @@ Vue 3 高性能表格组件库，提供社区核心、共享基础设施与七�
 | --- | --- | --- |
 | `@claritynexus/shared` | 共享基础设施（虚拟滚动、DOM 工具、国际化、类型协议） | MIT |
 | `@claritynexus/xtable` | 社区核心表格（双向虚拟滚动、树形、分组、编辑、排序筛选、列管理、键盘导航） | MIT |
-| `@claritynexus/plugin-pivot` | 透视分析（十四聚合、派生分析、图表、下钻、远程协议） | UNLICENSED |
-| `@claritynexus/plugin-export` | CSV 下载、XLSX 导入导出、打印 | UNLICENSED |
-| `@claritynexus/plugin-range` | 区域框选（复制粘贴、填充、统计、图表） | UNLICENSED |
-| `@claritynexus/plugin-find` | 查找替换 | UNLICENSED |
-| `@claritynexus/plugin-format` | 条件格式（规则、数据条、色阶、图标集） | UNLICENSED |
-| `@claritynexus/plugin-sparkline` | 单元格迷你图 | UNLICENSED |
-| `@claritynexus/plugin-master-detail` | 主从表格（懒加载子表、实例内缓存） | UNLICENSED |
+| `@claritynexus/plugin-pivot` | 透视分析（十四聚合、派生分析、图表、下钻、远程协议） | CXCPL |
+| `@claritynexus/plugin-export` | CSV 下载、XLSX 导入导出、打印 | CXCPL |
+| `@claritynexus/plugin-range` | 区域框选（复制粘贴、填充、统计、图表） | CXCPL |
+| `@claritynexus/plugin-find` | 查找替换 | CXCPL |
+| `@claritynexus/plugin-format` | 条件格式（规则、数据条、色阶、图标集） | CXCPL |
+| `@claritynexus/plugin-sparkline` | 单元格迷你图 | CXCPL |
+| `@claritynexus/plugin-master-detail` | 主从表格（懒加载子表、实例内缓存） | CXCPL |
 
 仓库另含私有工作区包，不发布到 npm：
 
@@ -25,7 +25,7 @@ Vue 3 高性能表格组件库，提供社区核心、共享基础设施与七�
 
 ## 安装
 
-当前公共 npm 试发布范围仅限 MIT 核心包 `@claritynexus/shared` 与 `@claritynexus/xtable`（`trial` 标签，发布压缩包不含 sourcemap）。七个插件仍为工作区私有包，不能从公共 npm 安装。试发布与正式审批的区别见下文。安装示例中的版本号与当前仓库锁定一致，精确 peer 范围以各包 `package.json` 为准。
+当前公共 npm 试发布范围仅限 MIT 核心包 `@claritynexus/shared` 与 `@claritynexus/xtable`（`trial` 标签，发布压缩包不含 sourcemap）。七个插件仍为工作区私有包（CXCPL 商业授权），不能从公共 npm 安装。试发布与正式审批的区别见下文；插件价目与授权见 [docs/plugin-commercial-licensing.md](docs/plugin-commercial-licensing.md)。安装示例中的版本号与当前仓库锁定一致，精确 peer 范围以各包 `package.json` 为准。
 
 ```bash
 pnpm add @claritynexus/xtable@trial @claritynexus/shared@trial vue@3.5.34 vue-i18n@11.4.13
@@ -129,4 +129,4 @@ pnpm benchmark:pivot   # 各包另有 benchmark / benchmark:save / benchmark:che
 
 - `@claritynexus/shared` — MIT，见 [packages/shared/LICENSE](packages/shared/LICENSE)
 - `@claritynexus/xtable` — MIT，见 [packages/xtable/LICENSE](packages/xtable/LICENSE)
-- 七个插件均为 UNLICENSED；许可与权属说明见各包的 `LICENSE` 和 `NOTICE.md`，例如 [export LICENSE](packages/plugin-export/LICENSE) 与 [NOTICE.md](packages/plugin-export/NOTICE.md)。
+- 七个插件与制造场景附加包适用 **CXCPL v1**；全文见 [docs/licenses/COMMERCIAL-PLUGIN-LICENSE.md](docs/licenses/COMMERCIAL-PLUGIN-LICENSE.md)，价目见 [docs/plugin-commercial-licensing.md](docs/plugin-commercial-licensing.md)，订单 / 部署加购见 [docs/sales/](docs/sales/README.md)，密钥操作见 [docs/plugin-license-ops.md](docs/plugin-license-ops.md)。各包短许可与权属见例如 [export LICENSE](packages/plugin-export/LICENSE) 与 [NOTICE.md](packages/plugin-export/NOTICE.md)。建议价为上市价，正式以订单或约定为准；不构成已批准的公共 npm 发布。

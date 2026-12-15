@@ -51,6 +51,7 @@ export default defineConfig({
     open: true,
     hmr: process.env.CLARITY_BROWSER_TEST ? false : undefined,
     watch: { ignored: ['**/__tests__/**', '**/test-results/**'] },
+    fs: { allow: [resolve(__dirname, '..')] },
     proxy: {
       '/web': {
         target: 'https://ibs-sit.midea.com/',

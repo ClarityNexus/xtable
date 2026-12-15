@@ -632,7 +632,8 @@ const stageDrillRows = [
           <h1>按业务装配专业能力</h1>
           <p class="site-plugins-lead">
             核心表格 MIT
-            开源。透视、框选、导出等以独立插件交付——先接引擎，再按场景选型。
+            开源。透视、框选、导出等以独立插件交付——先接引擎，再按场景选型。许可与价目见
+            <a :href="siteHref('/docs/licensing')">许可与商业授权</a>。
           </p>
           <div class="site-plugins-hero-actions">
             <a

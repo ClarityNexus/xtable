@@ -2,7 +2,7 @@
 
 面向 Vue 3 业务应用的表格组件。先接入社区核心，再按业务需求装配透视、导出、框选等独立插件。
 
-选型与包装分档见[专业插件](/plugins)；具体安装与 API 见侧栏「专业插件」各篇。
+选型与包装分档见[专业插件](/plugins)；具体安装与 API 见侧栏「专业插件」各篇。插件许可见[许可与商业授权](/docs/licensing)。
 
 ## 接入路线
 
@@ -43,4 +43,4 @@
 
 ## 发行与许可
 
-试发布不代表正式发行，也不授予商业使用许可。请以仓库的[发行状态](../../../README.md#发行状态)和各包的[许可说明](../../../README.md#许可)为准。
+试发布不代表正式发行，也不授予商业插件许可。MIT 核心与 CXCPL 插件分轨说明见站内[许可与商业授权](/docs/licensing)；仓库原文以[发行状态](https://github.com/ClarityNexus/xtable/blob/main/README.md#发行状态)与[许可](https://github.com/ClarityNexus/xtable/blob/main/README.md#许可)为准。

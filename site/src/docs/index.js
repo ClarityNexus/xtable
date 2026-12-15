@@ -9,6 +9,8 @@ import sparkline from '@claritynexus/plugin-sparkline/README.md?raw';
 import masterDetail from '@claritynexus/plugin-master-detail/README.md?raw';
 import manufacturing from '@claritynexus/manufacturing-scenes/README.md?raw';
 import overview from './overview.md?raw';
+import licensing from './licensing.md?raw';
+import cxcpl from './cxcpl.md?raw';
 
 const repository = 'https://github.com/ClarityNexus/xtable/blob/main/';
 
@@ -19,6 +21,20 @@ export const docPages = [
     group: '开始使用',
     content: overview,
     source: 'site/src/docs/overview.md',
+  },
+  {
+    id: 'licensing',
+    title: '许可与商业授权',
+    group: '许可与商业',
+    content: licensing,
+    source: 'site/src/docs/licensing.md',
+  },
+  {
+    id: 'cxcpl',
+    title: 'CXCPL 全文',
+    group: '许可与商业',
+    content: cxcpl,
+    source: 'docs/licenses/COMMERCIAL-PLUGIN-LICENSE.md',
   },
   {
     id: 'table',

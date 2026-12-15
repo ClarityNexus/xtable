@@ -1,3 +1,16 @@
+/**
+ * Clarity 包试发布 / 正式发布门禁。
+ *
+ * 插件商业授权（CXCPL、价目、License Key）见：
+ *   docs/plugin-commercial-licensing.md
+ *   docs/licenses/COMMERCIAL-PLUGIN-LICENSE.md
+ * 可选 CI 校验（无运行时 DRM）：`pnpm verify:license`
+ *
+ * 注意：落地价目或 CXCPL 正文不等于已填写 approvals.commercialLicense，
+ * 也不会把 policy.status 改为 approved。公共 npm 不得发布 PRIVATE_PLUGIN_FOLDERS；
+ * 插件将来仅可在 commercialLicense 证据齐全后经约定私有源发布。
+ * 根目录 release:* 脚本目前故意不发布插件。
+ */
 import assert from 'node:assert/strict';
 import { readFileSync, existsSync } from 'node:fs';
 import { join } from 'node:path';
@@ -18,6 +31,7 @@ const policy = {
     ownership: null,
     historicalLicenses: null,
     communityLicense: null,
+    /** CXCPL / 价目落地 ≠ 本项已批；正式插件发布前须补 reviewer/date/evidence */
     commercialLicense: null,
     dependencyLicenses: null,
     brandAndScope: null,
@@ -66,7 +80,7 @@ function resolveRegistryKey({ required = true } = {}) {
   if (!key || !Object.hasOwn(REGISTRIES, key)) {
     assert.ok(
       !required,
-      `Missing or unknown --registry; expected --registry=midea|npm`,
+      `缺少或未知 --registry；期望 --registry=midea|npm`,
     );
     return null;
   }
@@ -185,14 +199,21 @@ for (const folder of PRIVATE_PLUGIN_FOLDERS) {
 
   assert.equal(metadata.name, expectedName);
   assert.equal(metadata.private, true);
-  assert.equal(metadata.license, 'UNLICENSED');
+  assert.equal(metadata.license, 'SEE LICENSE IN LICENSE');
   assert.ok(metadata.files.includes('LICENSE'));
   assert.ok(metadata.files.includes('NOTICE.md'));
   assertNoSourcemapFiles(metadata.files);
 
   for (const file of ['LICENSE', 'NOTICE.md']) {
-    assert.ok(readFileSync(new URL(`${folder}/${file}`, root), 'utf8').trim());
+    const text = readFileSync(new URL(`${folder}/${file}`, root), 'utf8').trim();
+    assert.ok(text);
   }
+  const shortLicense = readFileSync(new URL(`${folder}/LICENSE`, root), 'utf8');
+  assert.ok(
+    shortLicense.includes('Clarity XTable 商业插件许可（CXCPL）') ||
+      shortLicense.includes('CXCPL'),
+    `${folder} LICENSE must reference CXCPL`,
+  );
 }
 
 assert.deepEqual(
@@ -257,6 +278,6 @@ if (isTrial || isRelease) {
   }
 } else {
   console.log(
-    `[release-approval] Initialization verified; publishable: ${[...publishableNames].join(', ')}; approval status: ${policy.status}; use release:midea | release:npm; policy: ${fileURLToPath(import.meta.url)}`,
+    `[release-approval] 初始化校验通过；可发布: ${[...publishableNames].join(', ')}；审批状态: ${policy.status}；使用 release:midea | release:npm；策略: ${fileURLToPath(import.meta.url)}`,
   );
 }

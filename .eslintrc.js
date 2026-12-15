@@ -135,6 +135,17 @@ module.exports = {
                     'site/src/docs/overview.md',
                   ),
                 ],
+                [
+                  './licensing.md?raw',
+                  require('path').resolve(
+                    __dirname,
+                    'site/src/docs/licensing.md',
+                  ),
+                ],
+                [
+                  './cxcpl.md?raw',
+                  require('path').resolve(__dirname, 'site/src/docs/cxcpl.md'),
+                ],
                 ...[...packageNames, 'manufacturing-scenes'].map((name) => [
                   `@claritynexus/${name}/README.md?raw`,
                   resolve(`${name}/README.md`),

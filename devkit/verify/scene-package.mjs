@@ -16,7 +16,7 @@ const metadata = JSON.parse(
 const consumer = mkdtempSync(resolve(tmpdir(), 'clarity-scene-consumer-'));
 
 assert.equal(metadata.private, true, 'Scene release approval is still pending');
-assert.equal(metadata.license, 'UNLICENSED');
+assert.equal(metadata.license, 'SEE LICENSE IN LICENSE');
 assert.deepEqual(Object.keys(metadata.exports), ['.']);
 for (const field of [
   'dependencies',

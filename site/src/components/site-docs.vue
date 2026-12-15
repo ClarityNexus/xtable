@@ -524,9 +524,6 @@ onBeforeUnmount(() => {
         @click="handleArticleClick"
         v-html="document.html"
       />
-      <footer class="docs-footer">
-        文档来源：<code>{{ current.source }}</code>
-      </footer>
     </div>
     <template v-if="document.headings.length">
       <aside class="docs-toc">

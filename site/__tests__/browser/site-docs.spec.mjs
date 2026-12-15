@@ -376,7 +376,8 @@ test('search focus stays inside the sidebar without a clipped outer ring', async
   await search.fill('@claritynexus/plugin-pivot');
   await expect(search).toHaveValue('@claritynexus/plugin-pivot');
   await search.fill('');
-  await expect(page.locator('.docs-sidebar nav a')).toHaveCount(11);
+  // 11 核心/插件页 + 2 许可页 + 专业插件组「包装分档」入口
+  await expect(page.locator('.docs-sidebar nav a')).toHaveCount(14);
 });
 
 test('all documentation pages render with working local chapter links', async ({

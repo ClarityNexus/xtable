@@ -1,5 +1,5 @@
-# Shared Infrastructure Notice
+# 共享基础设施声明
 
-This package contains infrastructure moved from the MIT-licensed table core. Original copyright notices and historical grants are retained; the generic LICENSE attribution is not an ownership determination.
+本包含自 MIT 核心表格迁出的基础设施。原版权声明与历史授权予以保留；LICENSE 中的通用归属不构成权属认定。
 
-Required third-party notices and distribution approval remain subject to the repository release policy. No new publication approval is implied by this extraction.
+所需第三方声明与分发审批仍以仓库发布策略为准。本次拆分不意味着已获新的发布批准。
