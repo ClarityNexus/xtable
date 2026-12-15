@@ -28,7 +28,7 @@ Vue 3 高性能表格组件库，提供社区核心、共享基础设施与七�
 当前公共 npm 试发布范围仅限 MIT 核心包 `@claritynexus/shared` 与 `@claritynexus/xtable`（`trial` 标签，发布压缩包不含 sourcemap）。七个插件适用 CXCPL，**不能**从公共 npm 安装；授权后按约定私有渠道获取。试发布与正式审批见下文「发行状态」；价目与授权见 [docs/plugin-commercial-licensing.md](docs/plugin-commercial-licensing.md)。安装示例中的版本号与当前仓库锁定一致，精确 peer 范围以各包 `package.json` 为准。
 
 ```bash
-pnpm add @claritynexus/xtable@trial @claritynexus/shared@trial vue@3.5.34 vue-i18n@11.4.13
+pnpm add @claritynexus/xtable@trial @claritynexus/shared@trial vue@^3.5.42 vue-i18n@^11.4.22
 ```
 
 ## 快速开始

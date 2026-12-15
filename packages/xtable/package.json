@@ -78,7 +78,7 @@
   },
   "peerDependencies": {
     "@claritynexus/shared": "0.1.0",
-    "vue": "3.5.34"
+    "vue": "^3.5.42"
   },
   "dependencies": {
     "@vueuse/core": "14.4.0",
@@ -87,12 +87,12 @@
     "sortablejs": "1.15.0"
   },
   "devDependencies": {
-    "vue-i18n": "11.4.13",
+    "vue-i18n": "11.5.1",
     "@claritynexus/shared": "workspace:*",
     "@vue/test-utils": "2.4.6",
     "jsdom": "25.0.1",
     "rimraf": "5.0.5",
-    "vitest": "2.1.9",
+    "vitest": "4.1.12",
     "@claritynexus/plugin-pivot": "workspace:*",
     "@claritynexus/plugin-range": "workspace:*",
     "@claritynexus/plugin-find": "workspace:*",

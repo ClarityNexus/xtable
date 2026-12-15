@@ -34,13 +34,13 @@
     "antdv-next": "1.8.5",
     "dayjs": "1.11.23",
     "element-plus": "2.14.7",
-    "markdown-it": "14.1.0",
-    "vue": "3.5.34",
-    "vue-i18n": "11.4.13"
+    "markdown-it": "14.3.4",
+    "vue": "3.5.47",
+    "vue-i18n": "11.5.1"
   },
   "devDependencies": {
     "@claritynexus/devkit": "workspace:*",
     "vite-plugin-mkcert": "1.17.8",
-    "vitest": "2.1.9"
+    "vitest": "4.1.12"
   }
 }

@@ -13,7 +13,7 @@ The demo site is currently in Chinese. Start with the [basic table (基础)](htt
 From an existing Vue 3 app, install the trial packages and Element Plus:
 
 ```bash
-pnpm add @claritynexus/xtable@trial @claritynexus/shared@trial vue@3.5.34 vue-i18n@11.4.13 element-plus@2.14.7
+pnpm add @claritynexus/xtable@trial @claritynexus/shared@trial vue@^3.5.42 vue-i18n@^11.4.22 element-plus@2.14.7
 ```
 
 ### 2. Set up the adapter
