@@ -4,7 +4,7 @@
 
 | 文档 | 用途 |
 | --- | --- |
-| [order-form-commercial.md](./order-form-commercial.md) | 商业订单（席位 / 应用 / SKU） |
+| [order-form-commercial.md](./order-form-commercial.md) | 商业订单（SKU；席位 / 应用可选） |
 | [deployment-add-on.md](./deployment-add-on.md) | 部署加购范围与说明 |
 
 签发 Key 后把订单上的 `jti` / `exp` 与 [plugin-license-ops.md](../plugin-license-ops.md) 对齐。

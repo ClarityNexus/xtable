@@ -10,7 +10,7 @@
 2. **被许可方**：订单或权益证书上载明的个人或组织。  
 3. **许可包**：订单或权益证书列明的 `@claritynexus/plugin-*` 及（如购买）`@claritynexus/manufacturing-scenes` 的指定版本。  
 4. **SKU**：产品分层标识，包括但不限于 `essentials`、`spreadsheet`、`analytics`、单插件标识及 `manufacturing-scenes` 附加包。  
-5. **商业授权**：以订单或权益证书载明的 SKU、席位与应用范围为限。
+5. **商业授权**：以订单或权益证书载明的 SKU 及（如有）席位、应用、期限等范围为限。
 
 ### 2. 授权范围
 

@@ -1,14 +1,14 @@
-# License signing secrets (local only)
+# License 签发密钥（仅本地）
 
-This directory is **gitignored** except this README.
+本目录除本 README 外均被 **gitignore**。
 
-- `license-private.pem` — Ed25519 PKCS8 private key (mode 600). Never commit.
-- `license-public.spki.b64` — local copy of the public key after ceremony.
+- `license-private.pem` — Ed25519 PKCS8 私钥（权限建议 600）。禁止提交。
+- `license-public.spki.b64` — ceremony 后的本地公钥副本。
 
-Generate with:
+生成：
 
 ```bash
 pnpm license:ceremony -- --write-public
 ```
 
-Store the private PEM in the team secrets manager after backup; delete local copies when done if policy requires.
+私钥备份到团队密钥库后再视策略删除本地副本。

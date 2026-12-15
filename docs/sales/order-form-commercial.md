@@ -5,7 +5,7 @@
 **价目：** [plugin-commercial-licensing.md](../plugin-commercial-licensing.md)  
 **联系：** 见 [销售说明](./README.md)
 
-每笔成交复制本文件填写。标 `*` 的字段为签发 License Key 所必需。
+每笔成交复制本文件填写。标 `*`：合同建议必填。签发 Key 时载荷至少需要 `org`、`SKU`；`seats` / `apps` / 天数按成交选择填写（见 §2、§3）。
 
 ---
 
@@ -25,13 +25,13 @@
 | --- | --- | --- |
 | 轨道 | `commercial` | 本表固定 |
 | org * | | Key 载荷中的稳定标识（如 `acme-inc`） |
-| 应用名称 * | | 默认单一应用；在合同正文绑定 |
-| 应用类型 * | 内部 □ / 面向客户 □ / SaaS □ | 面向客户 / SaaS / 多应用 / OEM → 需 [部署加购](./deployment-add-on.md) |
-| seats * | | 项目上全部前端开发席位 |
+| 应用名称 | | 合同正文可绑定；Key 的 `apps` 可选，不填则不限应用 |
+| 应用类型 | 内部 □ / 面向客户 □ / SaaS □ | 面向客户 / SaaS / 多应用 / OEM → 需 [部署加购](./deployment-add-on.md) |
+| seats | | 对外建议填写（项目全部 FE 席位）；仅组织限时授权时可空，Key 不带 `seats` |
 | SKU * | Essentials □ / Spreadsheet □ / Analytics □ / 单插件：______ | 优先套装而非单购 |
 | manufacturing-scenes | 是 □ / 否 □ | 单独企业场景附加包 |
 | 部署加购 | 是 □ / 否 □ | 见加购说明 |
-| 期限 | 已获版本永久使用 + 首年更新 | 次年及以后维护费 = 标价的 **20%**（或另行约定） |
+| 期限 | 已获版本永久使用 + 首年更新 □ / 仅 Key 天数：____ 天 □ | 选「仅 Key 天数」时签发加 `--days=`；维护费规则见价目 |
 | 维护起算日 | | 通常为订单生效日 |
 | 报价币种 | USD | |
 | 标价 / 成交单价 | | |
@@ -53,12 +53,19 @@
 签发命令参考（仅签发人）：
 
 ```bash
+# 对外（建议带席位）
 pnpm license:issue -- \
   --org=<org> \
-  --track=commercial \
   --skus=<sku> \
   --seats=<n> \
   --days=365 \
+  --jti=<jti>
+
+# 仅组织 + SKU + 天数（不限席位 / 应用）
+pnpm license:issue -- \
+  --org=<org> \
+  --skus=<sku> \
+  --days=<n> \
   --jti=<jti>
 ```
 

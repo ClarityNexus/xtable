@@ -4,7 +4,10 @@
  * 用法：
  *   CLARITYNEXUS_LICENSE_PRIVATE_KEY_PATH=devkit/verify/secrets/license-private.pem \
  *     node devkit/verify/license-key-issue.mjs \
- *       --org=acme-inc --track=commercial --skus=spreadsheet --seats=5 --days=365
+ *       --org=acme-inc --skus=spreadsheet --seats=5 --days=365
+ *
+ *   # 仅 org + SKU + 天数（不限席位 / 应用）
+ *   ... --org=internal-bu --skus=analytics --days=365
  *
  *   ... --jti=custom-id --exp=1893456000 --apps=inventory-app
  */
@@ -48,7 +51,7 @@ if (!org || !skusRaw) {
     '[license-issue] 必填: --org= --skus=analytics[,plugin-export]；可选 --track=commercial（默认）',
   );
   console.error(
-    '[license-issue] 可选: --seats=N --apps=应用1,应用2 --days=365 --exp=unix --jti=id',
+    '[license-issue] 可选: --seats=N --apps=应用1,应用2 --days=365 --exp=unix --jti=id（seats/apps 均可省略）',
   );
   process.exit(1);
 }
@@ -81,11 +84,6 @@ if (expRaw) {
   payload.exp = now + Number(daysRaw) * 24 * 60 * 60;
 }
 
-if (payload.seats == null) {
-  console.error('[license-issue] 商业授权须指定 --seats=');
-  process.exit(1);
-}
-
 const privateKey = loadPrivateKey(privatePath);
 const token = issueToken(payload, privateKey);
 
@@ -98,6 +96,8 @@ if (publicKey) {
 
 process.stdout.write(`${token}\n`);
 console.error(
-  `[license-issue] 完成: org=${org} track=${track} skus=${payload.skus.join(',')} jti=${jti}` +
+  `[license-issue] 完成: org=${org} track=${track} skus=${payload.skus.join(',')}` +
+    (payload.seats != null ? ` seats=${payload.seats}` : ' seats=无') +
+    ` jti=${jti}` +
     (payload.exp != null ? ` exp=${payload.exp}` : ' exp=无'),
 );

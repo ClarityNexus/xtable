@@ -39,7 +39,9 @@ pnpm license:ceremony -- --write-public --force
 
 ## 2. 签发示例
 
-须指定席位（`--seats`）。`track` 仅支持 `commercial`（可省略，默认即为商业轨）：
+`track` 仅支持 `commercial`（可省略，默认即为商业轨）。`--seats` / `--apps` 均为可选：对外成交建议带席位；仅按组织 + SKU + 天数授权时可不传席位与应用。
+
+对外（含席位）：
 
 ```bash
 export CLARITYNEXUS_LICENSE_PRIVATE_KEY_PATH=devkit/verify/secrets/license-private.pem
@@ -51,6 +53,15 @@ pnpm license:issue -- \
   --days=365
 ```
 
+按组织限时授权（不限席位 / 应用）：
+
+```bash
+pnpm license:issue -- \
+  --org=internal-bu \
+  --skus=analytics \
+  --days=365
+```
+
 stdout 为一整行 token；stderr 为摘要。将 token 交给使用方，配置：
 
 ```bash
@@ -58,7 +69,7 @@ export CLARITYNEXUS_LICENSE_KEY='<token>'
 pnpm verify:license -- --require
 ```
 
-建议在订单上记录：`org`、`track`、`skus`、`seats`、`jti`、`exp`。
+建议在订单上记录：`org`、`track`、`skus`、`seats`（如有）、`apps`（如有）、`jti`、`exp`。
 
 ## 3. 吊销
 
