@@ -14,6 +14,7 @@
 <br />
 
 <a href="https://claritynexus.github.io/xtable/"><img src="https://img.shields.io/badge/%F0%9F%8C%90_Website_%26_Live_Demos-1A4BE0?style=for-the-badge" alt="Website and live demos" /></a>
+<a href="https://claritynexus.github.io/xtable/stackblitz/"><img src="https://img.shields.io/badge/%E2%9A%A1_Try_on_StackBlitz-1389FD?style=for-the-badge" alt="Try on StackBlitz" /></a>
 <a href="#-quick-start"><img src="https://img.shields.io/badge/%F0%9F%9A%80_Quick_Start-0A0A0A?style=for-the-badge" alt="Quick start" /></a>
 
 <br />
@@ -41,7 +42,7 @@ An MIT community core plus seven optional commercial capability packs. UI-librar
 <br />
 
 > [!TIP]
-> **See it before you install it**: open **[claritynexus.github.io/xtable](https://claritynexus.github.io/xtable/)** — the homepage ships a live interactive table, and every demo (virtual scrolling, tree, editing & drag, pivot analytics…) runs in the browser. Nothing to install. The demo site UI is currently in Chinese.
+> **See it before you install it**: open the **[live demo](https://claritynexus.github.io/xtable/)** to interact, or the **[StackBlitz starter](https://claritynexus.github.io/xtable/stackblitz/)** to edit code against public npm (no monorepo clone). The demo site UI is currently in Chinese.
 
 ## ✨ Features
 
@@ -70,7 +71,7 @@ An MIT community core plus seven optional commercial capability packs. UI-librar
 | [✎ Editing & drag](https://claritynexus.github.io/xtable/demos/edit/) | [📊 Pivot analytics](https://claritynexus.github.io/xtable/demos/pivot/) |
 | [![Editing and drag demo](.github/assets/demo-edit.png)](https://claritynexus.github.io/xtable/demos/edit/) | [![Pivot analytics demo](.github/assets/demo-pivot.png)](https://claritynexus.github.io/xtable/demos/pivot/) |
 
-More: [range selection](https://claritynexus.github.io/xtable/demos/range/) · [basic table](https://claritynexus.github.io/xtable/demos/data/) · [all demos](https://claritynexus.github.io/xtable/demos/data/)
+More: [range selection](https://claritynexus.github.io/xtable/demos/range/) · [basic table](https://claritynexus.github.io/xtable/demos/data/) · [all demos](https://claritynexus.github.io/xtable/demos/data/) · [StackBlitz](https://claritynexus.github.io/xtable/stackblitz/)
 
 ## 📦 Packages
 
@@ -116,6 +117,8 @@ If a paged list with basic sort is enough, keep your UI kit’s Table. If you wa
 ```bash
 pnpm add @claritynexus/xtable@trial @claritynexus/shared@trial vue@^3.5.42 vue-i18n@^11.4.22 element-plus@2.14.7
 ```
+
+Prefer not to install locally? Open the [StackBlitz starter](https://claritynexus.github.io/xtable/stackblitz/).
 
 > [!NOTE]
 > The public npm trial covers the MIT core packages only (`trial` tag; published tarballs exclude sourcemaps). The seven plugins are CXCPL-licensed and **cannot** be installed from public npm — after commercial entitlement they come via the agreed private channel. See [Commercial plugins](#-commercial-plugins) and [Release status](#-release-status).

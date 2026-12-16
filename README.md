@@ -14,6 +14,7 @@
 <br />
 
 <a href="https://claritynexus.github.io/xtable/"><img src="https://img.shields.io/badge/%F0%9F%8C%90_%E5%AE%98%E7%BD%91_%26_%E5%9C%A8%E7%BA%BF%E7%A4%BA%E4%BE%8B-1A4BE0?style=for-the-badge" alt="官网与在线示例" /></a>
+<a href="https://claritynexus.github.io/xtable/stackblitz/"><img src="https://img.shields.io/badge/%E2%9A%A1_StackBlitz_%E5%9C%A8%E7%BA%BF%E8%AF%95%E7%8E%A9-1389FD?style=for-the-badge" alt="StackBlitz 在线试玩" /></a>
 <a href="#-快速开始"><img src="https://img.shields.io/badge/%F0%9F%9A%80_%E5%BF%AB%E9%80%9F%E5%BC%80%E5%A7%8B-0A0A0A?style=for-the-badge" alt="快速开始" /></a>
 
 <br />
@@ -41,7 +42,7 @@ MIT 社区核心 + 七个可选商业能力包，UI 库无关，随应用一起�
 <br />
 
 > [!TIP]
-> **先看效果再决定**：打开 **[claritynexus.github.io/xtable](https://claritynexus.github.io/xtable/)**，首页即有可交互的实时表格，虚拟滚动、树形、编辑拖拽、透视分析等示例全部在线可玩，无需安装任何东西。
+> **先看效果再决定**：打开 **[官网演示](https://claritynexus.github.io/xtable/)** 即可交互体验；想改代码马上跑，用 **[StackBlitz 最小示例](https://claritynexus.github.io/xtable/stackblitz/)**（公共 npm，无需 clone 本仓）。
 
 ## ✨ 功能特性
 
@@ -70,7 +71,7 @@ MIT 社区核心 + 七个可选商业能力包，UI 库无关，随应用一起�
 | [✎ 编辑与拖拽](https://claritynexus.github.io/xtable/demos/edit/) | [📊 透视分析](https://claritynexus.github.io/xtable/demos/pivot/) |
 | [![编辑与拖拽示例](.github/assets/demo-edit.png)](https://claritynexus.github.io/xtable/demos/edit/) | [![透视分析示例](.github/assets/demo-pivot.png)](https://claritynexus.github.io/xtable/demos/pivot/) |
 
-更多：[区域框选](https://claritynexus.github.io/xtable/demos/range/) · [基础表格](https://claritynexus.github.io/xtable/demos/data/) · [全部示例](https://claritynexus.github.io/xtable/demos/data/)
+更多：[区域框选](https://claritynexus.github.io/xtable/demos/range/) · [基础表格](https://claritynexus.github.io/xtable/demos/data/) · [全部示例](https://claritynexus.github.io/xtable/demos/data/) · [StackBlitz 试玩](https://claritynexus.github.io/xtable/stackblitz/)
 
 ## 📦 包结构
 
@@ -104,6 +105,8 @@ MIT 社区核心 + 七个可选商业能力包，UI 库无关，随应用一起�
 ```bash
 pnpm add @claritynexus/xtable@trial @claritynexus/shared@trial vue@^3.5.42 vue-i18n@^11.4.22 element-plus@2.14.7
 ```
+
+不想本地安装？打开 [StackBlitz 最小示例](https://claritynexus.github.io/xtable/stackblitz/)。
 
 > [!NOTE]
 > 公共 npm 试发布范围仅限 MIT 核心包（`trial` 标签，发布压缩包不含 sourcemap）。七个插件适用 CXCPL，**不能**从公共 npm 安装，授权后按约定私有渠道获取，详见[商业插件](#-商业插件)与[发行状态](#-发行状态)。
