@@ -41,6 +41,6 @@
   "devDependencies": {
     "@claritynexus/devkit": "workspace:*",
     "vite-plugin-mkcert": "1.17.8",
-    "vitest": "4.1.12"
+    "vitest": "catalog:"
   }
 }
