@@ -35,10 +35,10 @@ describe('documentation', () => {
     ).toBe('/docs/shared#主要-api');
     expect(
       decodeURI(
-        resolveDocLink('../../README.md#发行状态', 'packages/xtable/README.md'),
+        resolveDocLink('../../README.md#-快速开始', 'packages/xtable/README.md'),
       ),
     ).toBe(
-      'https://github.com/ClarityNexus/xtable/blob/main/README.md#发行状态',
+      'https://github.com/ClarityNexus/xtable/blob/main/README.md#-快速开始',
     );
     expect(
       resolveDocLink('javascript:alert(1)', 'packages/xtable/README.md'),

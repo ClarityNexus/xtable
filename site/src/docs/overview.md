@@ -43,4 +43,4 @@
 
 ## 发行与许可
 
-试发布不代表正式发行，也不授予商业插件许可。MIT 核心与 CXCPL 插件分轨说明见站内[许可与商业授权](/docs/licensing)；仓库原文以[发行状态](https://github.com/ClarityNexus/xtable/blob/main/README.md#发行状态)与[许可](https://github.com/ClarityNexus/xtable/blob/main/README.md#许可)为准。
+试发布不代表正式发行，也不授予商业插件许可。MIT 核心与 CXCPL 插件分轨说明见站内[许可与商业授权](/docs/licensing)；仓库原文以[快速开始 · 发行说明](https://github.com/ClarityNexus/xtable/blob/main/README.md#-快速开始)与[许可与商业插件](https://github.com/ClarityNexus/xtable/blob/main/README.md#-许可与商业插件)为准。
