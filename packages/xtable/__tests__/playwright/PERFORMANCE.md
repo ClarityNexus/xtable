@@ -58,7 +58,7 @@ A subsequent same-environment xtable run removed the undecorated cell Fragment a
 After building the packages and production fixture, run this opt-in diagnostic separately from timing measurements:
 
 ```sh
-CLARITY_MOUNT_PROFILE=1 CLARITY_PERFORMANCE_ENTRY=production pnpm exec playwright test --config devkit/playwright/config.mjs packages/xtable/__tests__/browser/performance-mount-profile.spec.mjs --project=chrome-desktop-performance --workers=1 --output=playwright-report/mount-profile-production
+CLARITY_MOUNT_PROFILE=1 CLARITY_PERFORMANCE_ENTRY=production pnpm exec playwright test --config devkit/playwright/config.mjs packages/xtable/__tests__/playwright/performance-mount-profile.spec.mjs --project=chrome-desktop-performance --workers=1 --output=playwright-report/mount-profile-production
 ```
 
 Remove `CLARITY_PERFORMANCE_ENTRY=production` to inspect development source instead. Each tall/wide scenario excludes one warmup and saves three raw `.cpuprofile` files and JSON summaries as attachments. Import raw files into Chrome DevTools Performance. Data generation and module imports occur before profiling; unmount and assertions occur after it stops. Sampling runs through mount, Vue flush and two RAF callbacks at a requested 100us interval.

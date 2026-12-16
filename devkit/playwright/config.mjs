@@ -17,8 +17,8 @@ export default defineConfig({
   testDir: '../..',
   testIgnore: ['**/.recovery-bak/**'],
   testMatch: [
-    'packages/*/__tests__/browser/*.spec.mjs',
-    'site/__tests__/browser/*.spec.mjs',
+    'packages/*/__tests__/playwright/*.spec.mjs',
+    'site/__tests__/playwright/*.spec.mjs',
   ],
   fullyParallel: true,
   workers: process.env.CI ? 2 : undefined,
@@ -58,8 +58,8 @@ export default defineConfig({
       name: 'chrome-desktop-memory',
       testIgnore: ['**/.recovery-bak/**'],
       testMatch: [
-        'packages/*/__tests__/browser/memory-*.spec.mjs',
-        'site/__tests__/browser/memory-*.spec.mjs',
+        'packages/*/__tests__/playwright/memory-*.spec.mjs',
+        'site/__tests__/playwright/memory-*.spec.mjs',
       ],
       fullyParallel: false,
       workers: 1,
@@ -77,7 +77,7 @@ export default defineConfig({
     {
       name: 'chrome-desktop-performance',
       testIgnore: ['**/.recovery-bak/**'],
-      testMatch: 'packages/*/__tests__/browser/performance-*.spec.mjs',
+      testMatch: 'packages/*/__tests__/playwright/performance-*.spec.mjs',
       fullyParallel: false,
       workers: 1,
       use: desktopUse,

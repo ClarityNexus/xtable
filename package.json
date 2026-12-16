@@ -40,7 +40,7 @@
     "release:dry-run:npm": "pnpm --filter @claritynexus/shared release:dry-run:npm && pnpm --filter @claritynexus/xtable release:dry-run:npm",
     "benchmark:shared": "pnpm --filter @claritynexus/shared benchmark",
     "benchmark:xtable": "pnpm --filter @claritynexus/xtable benchmark",
-    "benchmark:actions": "pnpm --filter @claritynexus/shared build && pnpm --filter @claritynexus/xtable build && pnpm --filter @claritynexus/plugin-pivot build && vite build --config devkit/playwright/performance.config.mjs && playwright test --config devkit/playwright/config.mjs packages/xtable/__tests__/browser/performance-table-actions.spec.mjs packages/xtable/__tests__/browser/performance-pivot-actions.spec.mjs --project=chrome-desktop-performance --workers=1",
+    "benchmark:actions": "pnpm --filter @claritynexus/shared build && pnpm --filter @claritynexus/xtable build && pnpm --filter @claritynexus/plugin-pivot build && vite build --config devkit/playwright/performance.config.mjs && playwright test --config devkit/playwright/config.mjs packages/xtable/__tests__/playwright/performance-table-actions.spec.mjs packages/xtable/__tests__/playwright/performance-pivot-actions.spec.mjs --project=chrome-desktop-performance --workers=1",
     "benchmark:export": "pnpm --filter @claritynexus/plugin-export benchmark",
     "benchmark:find": "pnpm --filter @claritynexus/plugin-find benchmark",
     "benchmark:format": "pnpm --filter @claritynexus/plugin-format benchmark",

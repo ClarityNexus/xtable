@@ -1,5 +1,5 @@
 import { test, expect } from '@playwright/test';
-import { choose } from '../../../../site/__tests__/browser/memory-helpers.mjs';
+import { choose } from '../../../../site/__tests__/playwright/memory-helpers.mjs';
 
 /**
  * 打开指定示例并等待表格可见

@@ -2,7 +2,7 @@ import { describe, it, expect } from 'vitest';
 import {
   analyzeHeapSnapshot,
   HEAP_TARGET_PROPERTY,
-} from '../browser/heap-graph.mjs';
+} from '../playwright/heap-graph.mjs';
 
 function snapshot(graph) {
   const strings = [''];

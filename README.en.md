@@ -227,7 +227,7 @@ pnpm benchmark:pivot   # each package also has benchmark / benchmark:save / benc
 - `pnpm verify:consumer` checks actual tarball contents, standalone plugin installs, ESM/CJS loading, styles and Worker execution — it does not include TypeScript type checking.
 - Workspace tooling is centralized in the private `@claritynexus/devkit` package ([`devkit/`](devkit/README.md)): product packages consume `@claritynexus/devkit/build`, `@claritynexus/devkit/config`, `@claritynexus/devkit/vitest/config` subpaths; root scripts call verification tools via `node devkit/...`.
 - `verify:delivery` covers package builds, unit tests, packaged consumers, demo builds, browser tests and the delivery audit. **Passing engineering verification is not release approval.**
-- Benchmarks: the repo ships a [core benchmark script](packages/xtable/benchmark.mjs) — run `pnpm benchmark:xtable` in a configured workspace and record the commit, Node version and hardware with your results. Browser virtual-scroll measurements live in the [Playwright performance scenarios](packages/xtable/__tests__/browser/performance-virtual-scroll.spec.mjs). Benchmarks are separate from the live demos and imply no capacity guarantee for your application.
+- Benchmarks: the repo ships a [core benchmark script](packages/xtable/benchmark.mjs) — run `pnpm benchmark:xtable` in a configured workspace and record the commit, Node version and hardware with your results. Browser virtual-scroll measurements live in the [Playwright performance scenarios](packages/xtable/__tests__/playwright/performance-virtual-scroll.spec.mjs). Benchmarks are separate from the live demos and imply no capacity guarantee for your application.
 
 </details>
 
