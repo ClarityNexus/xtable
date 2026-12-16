@@ -1,5 +1,8 @@
 <script setup>
 import { computed, onBeforeUnmount, ref } from 'vue';
+import { siteHref } from '../hooks/site-route';
+
+const stackblitzHref = siteHref('/stackblitz/');
 
 /** 入门步骤：点击切换，右侧展示对应代码 */
 const blocks = [
@@ -84,7 +87,17 @@ onBeforeUnmount(() => {
       <div class="site-start-side">
         <header class="site-start-head">
           <h2 id="site-guide-title">开始使用</h2>
-          <p>核心表格 + 可选插件。几分钟即可上手。</p>
+          <p>
+            核心表格 + 可选插件。几分钟即可上手。也可在
+            <a
+              :href="stackblitzHref"
+              target="_blank"
+              rel="noreferrer"
+            >
+              StackBlitz
+            </a>
+            直接试 MIT 包。
+          </p>
         </header>
 
         <ol

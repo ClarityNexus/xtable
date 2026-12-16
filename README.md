@@ -189,18 +189,15 @@ const columns = [
 
 <br />
 
-```bash
-cd packages
-git clone https://github.com/ClarityNexus/plugin-export.git
-git clone https://github.com/ClarityNexus/plugin-find.git
-git clone https://github.com/ClarityNexus/plugin-format.git
-git clone https://github.com/ClarityNexus/plugin-master-detail.git
-git clone https://github.com/ClarityNexus/plugin-pivot.git
-git clone https://github.com/ClarityNexus/plugin-range.git
-git clone https://github.com/ClarityNexus/plugin-sparkline.git
-git clone https://github.com/ClarityNexus/manufacturing-scenes.git
-cd ..
-```
+| 场景 | 插件 |
+| --- | --- |
+| 多维汇总 / 下钻 | `@claritynexus/plugin-pivot` |
+| CSV / XLSX / 打印 | `@claritynexus/plugin-export` |
+| 复制粘贴、填充、选区统计 | `@claritynexus/plugin-range` |
+| 表内查找替换 | `@claritynexus/plugin-find` |
+| 色阶、数据条、图标集 | `@claritynexus/plugin-format` |
+| 单元格迷你图 | `@claritynexus/plugin-sparkline` |
+| 主表展开子表 | `@claritynexus/plugin-master-detail` |
 
 ```bash
 pnpm install           # 安装依赖

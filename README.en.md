@@ -97,9 +97,21 @@ The repo also holds private workspace packages (never published to npm): [`devki
 
 ## 🚀 Quick start
 
-### 1. Install
+The demo site UI is currently Chinese.
 
-From an existing Vue 3 app, install the trial packages and Element Plus:
+## Who it is for
+
+- You already standardized on Element Plus / Ant Design Vue and refuse a full grid reskin  
+- Lists outgrew “display only” — you need edit, tree, and wide/tall virtualization  
+- You want an open core in production first, then add analytics / export / collaboration by module  
+
+If a paged list with basic sort is enough, keep your UI kit’s Table. If you want an Excel-like suite and accept a dedicated skin, look at vxe-table. XTable is the middle path: **a high-performance editable grid that stays visually native to your stack**.
+
+## See it first
+
+[Virtual scroll](https://claritynexus.github.io/xtable/demos/virtual/) · [Tree](https://claritynexus.github.io/xtable/demos/tree/) · [Edit & drag](https://claritynexus.github.io/xtable/demos/edit/) · [Basic table](https://claritynexus.github.io/xtable/demos/data/) · [Try on StackBlitz](https://claritynexus.github.io/xtable/stackblitz/)
+
+## Integrate in minutes
 
 ```bash
 pnpm add @claritynexus/xtable@trial @claritynexus/shared@trial vue@^3.5.42 vue-i18n@^11.4.22 element-plus@2.14.7
@@ -134,10 +146,6 @@ app.directive('loading', ElLoadingDirective);
 app.use(i18n);
 app.mount('#app');
 ```
-
-### 3. Render a table
-
-In `App.vue`:
 
 ```vue
 <script setup>
