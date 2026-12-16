@@ -55,11 +55,38 @@
         flex: 1;
         min-height: 0;
       }
-      .fallback {
+      .panel {
+        flex: 1;
+        display: grid;
+        place-content: center;
+        gap: 16px;
+        padding: 32px 16px;
+        text-align: center;
+      }
+      .panel p {
         margin: 0;
-        padding: 24px 16px;
-        color: #fca5a5;
+        max-width: 36rem;
+        color: #94a3b8;
         font-size: 0.95rem;
+        line-height: 1.55;
+      }
+      .panel .error {
+        color: #fca5a5;
+      }
+      .panel button {
+        justify-self: center;
+        appearance: none;
+        border: 0;
+        border-radius: 8px;
+        padding: 10px 18px;
+        background: #2563eb;
+        color: #fff;
+        font: inherit;
+        font-weight: 600;
+        cursor: pointer;
+      }
+      .panel button:hover {
+        background: #1d4ed8;
       }
     </style>
   </head>
@@ -78,34 +105,72 @@
         </a>
       </header>
       <div id="embed"></div>
-      <p
-        id="fallback"
-        class="fallback"
+      <div
+        id="panel"
+        class="panel"
         hidden
-      ></p>
+      >
+        <p id="panel-message"></p>
+        <button
+          id="open-stackblitz"
+          type="button"
+        >
+          在 StackBlitz 中打开
+        </button>
+      </div>
     </div>
     <script type="module">
-      import sdk from 'https://unpkg.com/@stackblitz/sdk@1.11.0/bundles/sdk.m.js';
+      // 1.11.1+：embed 的 /run 端点才正确下发 isolation headers
+      import sdk from 'https://unpkg.com/@stackblitz/sdk@1.11.1/bundles/sdk.m.js';
       import { stackblitzProject } from './project.js';
 
       const embed = document.getElementById('embed');
-      const fallback = document.getElementById('fallback');
+      const panel = document.getElementById('panel');
+      const panelMessage = document.getElementById('panel-message');
+      const openButton = document.getElementById('open-stackblitz');
 
-      try {
-        await sdk.embedProject('embed', stackblitzProject, {
-          openFile: 'src/App.vue',
-          view: 'preview',
-          hideNavigation: false,
-          forceEmbedLayout: true,
-          height: '100%',
-          terminalHeight: 28,
-        });
-      } catch (error) {
+      const openOptions = {
+        openFile: 'src/App.vue',
+        newWindow: false,
+      };
+
+      function openOnStackBlitz() {
+        sdk.openProject(stackblitzProject, openOptions);
+      }
+
+      function showOpenPanel(message, { error = false } = {}) {
         embed.remove();
-        fallback.hidden = false;
-        fallback.textContent =
-          '无法嵌入 StackBlitz。请检查网络，或稍后重试。' +
-          (error && error.message ? ` (${error.message})` : '');
+        panel.hidden = false;
+        panelMessage.textContent = message;
+        panelMessage.classList.toggle('error', error);
+        openButton.addEventListener('click', openOnStackBlitz, { once: true });
+      }
+
+      // WebContainers 嵌入要求父页已 cross-origin isolated（COOP/COEP）。
+      // GitHub Pages 无法自定义响应头，生产环境走 openProject。
+      if (!window.crossOriginIsolated) {
+        showOpenPanel(
+          '当前站点未启用跨源隔离头，无法在页内嵌入 WebContainers。正在打开 StackBlitz…',
+        );
+        openOnStackBlitz();
+      } else {
+        try {
+          await sdk.embedProject('embed', stackblitzProject, {
+            openFile: 'src/App.vue',
+            view: 'preview',
+            hideNavigation: false,
+            forceEmbedLayout: true,
+            height: '100%',
+            terminalHeight: 28,
+            crossOriginIsolated: true,
+          });
+        } catch (error) {
+          showOpenPanel(
+            '无法嵌入 StackBlitz。请点击下方按钮在新环境中打开。' +
+              (error && error.message ? ` (${error.message})` : ''),
+            { error: true },
+          );
+        }
       }
     </script>
   </body>
