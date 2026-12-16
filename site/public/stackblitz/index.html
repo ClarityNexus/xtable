@@ -1,0 +1,112 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Clarity XTable · StackBlitz</title>
+    <style>
+      :root {
+        color-scheme: light;
+        font-family:
+          'Segoe UI',
+          system-ui,
+          -apple-system,
+          sans-serif;
+      }
+      * {
+        box-sizing: border-box;
+      }
+      html,
+      body {
+        margin: 0;
+        height: 100%;
+        background: #0f172a;
+        color: #e2e8f0;
+      }
+      .shell {
+        display: flex;
+        flex-direction: column;
+        height: 100%;
+      }
+      .bar {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 12px 16px;
+        padding: 10px 16px;
+        border-bottom: 1px solid #1e293b;
+        background: #111827;
+      }
+      .bar strong {
+        font-size: 0.95rem;
+      }
+      .bar a {
+        color: #93c5fd;
+        text-decoration: none;
+      }
+      .bar a:hover {
+        text-decoration: underline;
+      }
+      .bar .muted {
+        color: #94a3b8;
+        font-size: 0.85rem;
+      }
+      #embed {
+        flex: 1;
+        min-height: 0;
+      }
+      .fallback {
+        margin: 0;
+        padding: 24px 16px;
+        color: #fca5a5;
+        font-size: 0.95rem;
+      }
+    </style>
+  </head>
+  <body>
+    <div class="shell">
+      <header class="bar">
+        <strong>Clarity XTable</strong>
+        <span class="muted">MIT 核心 · 公共 npm 最小可运行示例</span>
+        <a href="../">← 返回站点</a>
+        <a
+          href="https://github.com/ClarityNexus/xtable"
+          target="_blank"
+          rel="noreferrer"
+        >
+          GitHub
+        </a>
+      </header>
+      <div id="embed"></div>
+      <p
+        id="fallback"
+        class="fallback"
+        hidden
+      ></p>
+    </div>
+    <script type="module">
+      import sdk from 'https://unpkg.com/@stackblitz/sdk@1.11.0/bundles/sdk.m.js';
+      import { stackblitzProject } from './project.js';
+
+      const embed = document.getElementById('embed');
+      const fallback = document.getElementById('fallback');
+
+      try {
+        await sdk.embedProject('embed', stackblitzProject, {
+          openFile: 'src/App.vue',
+          view: 'preview',
+          hideNavigation: false,
+          forceEmbedLayout: true,
+          height: '100%',
+          terminalHeight: 28,
+        });
+      } catch (error) {
+        embed.remove();
+        fallback.hidden = false;
+        fallback.textContent =
+          '无法嵌入 StackBlitz。请检查网络，或稍后重试。' +
+          (error && error.message ? ` (${error.message})` : '');
+      }
+    </script>
+  </body>
+</html>

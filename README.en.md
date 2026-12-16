@@ -1,24 +1,39 @@
 # Clarity XTable
 
-[Website & demos](https://claritynexus.github.io/xtable/) | [Quick Start](#quick-start) | [中文文档](README.md)
+[Live demo](https://claritynexus.github.io/xtable/) · [StackBlitz](https://claritynexus.github.io/xtable/stackblitz/) · [中文文档](README.md)
 
-Clarity XTable is an editable data grid for Vue 3. It virtualizes rows and columns, supports tree rows and pinned columns, and integrates with your UI library through an adapter. Start with the MIT core; no plugin is needed for the demo or this guide.
+<p align="center">
+  <a href="https://www.npmjs.com/package/@claritynexus/xtable"><img alt="npm" src="https://img.shields.io/npm/v/@claritynexus/xtable/trial?label=npm%40trial" /></a>
+  <a href="packages/xtable/LICENSE"><img alt="license" src="https://img.shields.io/badge/license-MIT%20core-green" /></a>
+  <a href="https://claritynexus.github.io/xtable/"><img alt="demo" src="https://img.shields.io/badge/demo-live-blue" /></a>
+  <a href="https://github.com/ClarityNexus/xtable/stargazers"><img alt="stars" src="https://img.shields.io/github/stars/ClarityNexus/xtable?style=social" /></a>
+</p>
 
-The demo site is currently in Chinese. Start with the [basic table (基础)](https://claritynexus.github.io/xtable/demos/data/), or try [virtual scrolling (虚拟滚动)](https://claritynexus.github.io/xtable/demos/virtual/), [tree rows (树形)](https://claritynexus.github.io/xtable/demos/tree/), or [cell editing (编辑与拖拽)](https://claritynexus.github.io/xtable/demos/edit/).
+An editable Vue 3 data grid built for **forms, master data, and complex lists**.
 
-## Quick Start
+The hard part is rarely “another Table component.” It is keeping tall/wide, editable grids smooth while the UI still looks like the Element Plus or Ant Design Vue admin you already ship. XTable puts bidirectional virtualization, trees, grouping, editing, and column management in an **MIT core**. Pivot, export, range selection, and similar capabilities arrive as optional plugins — **the engine owns performance and editing; your UI kit keeps the look**.
 
-### 1. Install
+The demo site UI is currently Chinese.
 
-From an existing Vue 3 app, install the trial packages and Element Plus:
+## Who it is for
+
+- You already standardized on Element Plus / Ant Design Vue and refuse a full grid reskin  
+- Lists outgrew “display only” — you need edit, tree, and wide/tall virtualization  
+- You want an open core in production first, then add analytics / export / collaboration by module  
+
+If a paged list with basic sort is enough, keep your UI kit’s Table. If you want an Excel-like suite and accept a dedicated skin, look at vxe-table. XTable is the middle path: **a high-performance editable grid that stays visually native to your stack**.
+
+## See it first
+
+[Virtual scroll](https://claritynexus.github.io/xtable/demos/virtual/) · [Tree](https://claritynexus.github.io/xtable/demos/tree/) · [Edit & drag](https://claritynexus.github.io/xtable/demos/edit/) · [Basic table](https://claritynexus.github.io/xtable/demos/data/) · [Try on StackBlitz](https://claritynexus.github.io/xtable/stackblitz/)
+
+## Integrate in minutes
 
 ```bash
 pnpm add @claritynexus/xtable@trial @claritynexus/shared@trial vue@^3.5.42 vue-i18n@^11.4.22 element-plus@2.14.7
 ```
 
-### 2. Set up the adapter
-
-In `main.js`, register the UI adapter and `loading` directive before mounting the app. The adapter is required even with pagination disabled. Map more components as you enable features; see the [core adapter example (Chinese)](packages/xtable/README.md#快速开始) for additional mappings.
+Register the UI adapter and styles before `app.mount` (required even with pagination off):
 
 ```js
 import { createApp } from 'vue';
@@ -42,10 +57,6 @@ app.directive('loading', ElLoadingDirective);
 app.use(i18n);
 app.mount('#app');
 ```
-
-### 3. Render a table
-
-In `App.vue`:
 
 ```vue
 <script setup>
@@ -73,23 +84,65 @@ const columns = [
 </template>
 ```
 
-Use a stable `row-key` and constrain the table height for vertical virtualization. To add a tree, put child rows in `children`. To make a column editable, provide an editor through its `component` option and set the table's `editable` mode. The published trial package does not provide a TypeScript declaration entry.
+Use a stable `row-key` and an explicit height so vertical virtualization can engage. Fuller adapter mappings: [core quick start (Chinese)](packages/xtable/README.md#快速开始). The trial package does not yet ship TypeScript declarations.
 
-## Benchmarks
+## What the MIT core covers
 
-The repository includes a [core benchmark script](packages/xtable/benchmark.mjs). In a configured development workspace, run `pnpm benchmark:xtable` from the repository root and record the commit, Node version, and hardware with your results. For browser-based virtual scrolling measurements, see the [Playwright performance scenarios](packages/xtable/__tests__/browser/performance-virtual-scroll.spec.mjs). These tests are separate from the live demo and do not imply a capacity guarantee for your application.
+Built for production tables, not a feature checklist:
 
-## API and Release Status
+| Job to be done | How the core helps |
+| --- | --- |
+| Tall / wide data stays smooth | Bidirectional virtualization; off-screen rows/cols stay out of the DOM |
+| Forms, BOM, org trees | Tree rows, lazy load, grouping, expand rows |
+| Edit on the floor | Cell edit, validation, undo/redo, keyboard & context menu |
+| Columns change with the business | Visibility, order, width, freeze, row/column drag |
+| Talk to APIs | Local or remote paging, sort, filter; Worker path for large sets |
+| Ship internationally | `zh-cn` / `en-us` / `it-it` |
 
-- [Core API reference (Chinese)](packages/xtable/README.md#api)
-- [UI adapter and shared utilities (Chinese)](packages/shared/README.md#主要-api)
-- [Release status (Chinese)](README.md#发行状态)
+## Grow with plugins
 
-The `@claritynexus/xtable` and `@claritynexus/shared` packages are available under MIT as a public npm trial. Formal release approval is still pending. The seven optional plugins are **CXCPL v1**: not on public npm; after commercial entitlement they are obtained via the agreed private channel (ops: `pnpm release:plugins:midea`). manufacturing-scenes stays unpublished. Pricing and install details: [plugin commercial licensing](docs/plugin-commercial-licensing.md); full text: [CXCPL v1](docs/licenses/COMMERCIAL-PLUGIN-LICENSE.md).
+When you need pivot analytics, import/export, range selection, find/replace, conditional formatting, sparklines, or master-detail, add the matching **CXCPL** plugin — keep the MIT core lean. Plugins are not on public npm; see [commercial licensing](docs/plugin-commercial-licensing.md).
 
-- [XTable license](packages/xtable/LICENSE)
-- [Shared package license](packages/shared/LICENSE)
-- [Plugin commercial licensing](docs/plugin-commercial-licensing.md)
-- [Sales materials (order / deployment add-on)](docs/sales/README.md)
-- [License key ops (ceremony / issue / revoke)](docs/plugin-license-ops.md)
-- [CXCPL v1](docs/licenses/COMMERCIAL-PLUGIN-LICENSE.md)
+| Need | Package |
+| --- | --- |
+| Multi-dimensional rollups / drill-down | `@claritynexus/plugin-pivot` |
+| CSV / XLSX / print | `@claritynexus/plugin-export` |
+| Copy-paste, fill, selection stats | `@claritynexus/plugin-range` |
+| In-grid find & replace | `@claritynexus/plugin-find` |
+| Color scales, data bars, icon sets | `@claritynexus/plugin-format` |
+| In-cell sparklines | `@claritynexus/plugin-sparkline` |
+| Parent row → child grid | `@claritynexus/plugin-master-detail` |
+
+## License
+
+- `@claritynexus/shared`, `@claritynexus/xtable` — **MIT**, installable from public npm (`trial`)  
+- Plugins / manufacturing scenes — **CXCPL v1** ([text](docs/licenses/COMMERCIAL-PLUGIN-LICENSE.md) · [pricing](docs/plugin-commercial-licensing.md))
+
+Formal release approval is still `pending`; the trial does not grant plugin commercial rights. Contributor and release notes below.
+
+<details>
+<summary>Developers: layout, local workspace, release</summary>
+
+| Package | Role | License |
+| --- | --- | --- |
+| `@claritynexus/shared` | Virtualization, DOM helpers, i18n, type contracts | MIT |
+| `@claritynexus/xtable` | Community grid core | MIT |
+| `@claritynexus/plugin-*` | Optional capability packs | CXCPL |
+
+[`devkit/`](devkit/README.md) and [`site/`](site/README.md) stay unpublished.
+
+Clone plugins / manufacturing scenes into `packages/` as needed, then:
+
+```bash
+pnpm install && pnpm build && pnpm test && pnpm verify:delivery
+```
+
+Browser scenarios: [PERFORMANCE.md](packages/xtable/__tests__/browser/PERFORMANCE.md). `pnpm benchmark:xtable` needs a full workspace. Benchmarks are not a capacity guarantee.
+
+API references: [core (Chinese)](packages/xtable/README.md#api), [shared (Chinese)](packages/shared/README.md#主要-api). Release status and ceremony: [Chinese README](README.md#许可). Do not bypass [`devkit/verify/release-approval.mjs`](devkit/verify/release-approval.mjs).
+
+</details>
+
+---
+
+If XTable helps you, star the repo and tell us your use case in Issues.
