@@ -9,7 +9,7 @@ import {
   switchOn,
   readProbe,
   waitProbe,
-} from '../../../../site/__tests__/browser/memory-helpers.mjs';
+} from '../../../../site/__tests__/playwright/memory-helpers.mjs';
 
 test.describe('memory core structures', () => {
   test.beforeEach(async ({ page }, testInfo) => {

@@ -10,7 +10,7 @@ import {
   switchOn,
   readProbe,
   waitProbe,
-} from '../../../../site/__tests__/browser/memory-helpers.mjs';
+} from '../../../../site/__tests__/playwright/memory-helpers.mjs';
 
 test.describe('memory data lifecycle', () => {
   test.beforeEach(async ({ page }, testInfo) => {

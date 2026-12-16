@@ -29,7 +29,7 @@
 
 开启双向虚拟滚动后，表格只挂载视窗内的行与列，滚动时按缓冲回收与补齐 DOM；数据规模不应再线性放大整表节点数。行高测量、列宽解析、合并单元格与插件会叠加额外成本，这些路径由对应示例与单元 / 浏览器测试覆盖。
 
-[虚拟滚动示例](/demos/virtual)按可调行列规模展示上述行为，用来核对目标数量级下的滚动与交互。仓库用 Playwright 生产夹具对 tall / wide 等固定场景做挂载、滚动、卸载的版本回归；需要与其他虚拟化实现对照时，同一文档给出夹具边界与复现命令。方法、场景与样本见 [Virtual Scroll Baseline](../../../packages/xtable/__tests__/browser/PERFORMANCE.md)。
+[虚拟滚动示例](/demos/virtual)按可调行列规模展示上述行为，用来核对目标数量级下的滚动与交互。仓库用 Playwright 生产夹具对 tall / wide 等固定场景做挂载、滚动、卸载的版本回归；需要与其他虚拟化实现对照时，同一文档给出夹具边界与复现命令。方法、场景与样本见 [Virtual Scroll Baseline](../../../packages/xtable/__tests__/playwright/PERFORMANCE.md)。
 
 ## 常见接入问题
 

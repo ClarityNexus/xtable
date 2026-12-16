@@ -216,7 +216,7 @@ pnpm benchmark:pivot   # 各包另有 benchmark / benchmark:save / benchmark:che
 - `pnpm verify:consumer` 验证实际打包内容、插件独立安装、ESM/CJS 加载、样式及 Worker 执行，不包含 TypeScript 类型检查。
 - 工作区工具集中在私有包 `@claritynexus/devkit`（[`devkit/`](devkit/README.md)）：产品包通过 `@claritynexus/devkit/build`、`@claritynexus/devkit/config`、`@claritynexus/devkit/vitest/config` 等子路径接入；根脚本以 `node devkit/...` 调用校验工具。
 - `verify:delivery` 包含包构建、单元测试、打包消费者、示例构建、浏览器测试和交付审计；**工程验证通过不等于发布审批完成**。
-- 性能基准：仓库内置[核心 benchmark 脚本](packages/xtable/benchmark.mjs)，在配置好的开发工作区运行 `pnpm benchmark:xtable`，记录结果时附上 commit、Node 版本与硬件；浏览器虚拟滚动测量见 [Playwright 性能场景](packages/xtable/__tests__/browser/performance-virtual-scroll.spec.mjs)。基准与在线示例相互独立，不构成对应用容量的保证。
+- 性能基准：仓库内置[核心 benchmark 脚本](packages/xtable/benchmark.mjs)，在配置好的开发工作区运行 `pnpm benchmark:xtable`，记录结果时附上 commit、Node 版本与硬件；浏览器虚拟滚动测量见 [Playwright 性能场景](packages/xtable/__tests__/playwright/performance-virtual-scroll.spec.mjs)。基准与在线示例相互独立，不构成对应用容量的保证。
 
 </details>
 

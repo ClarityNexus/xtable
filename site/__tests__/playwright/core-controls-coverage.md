@@ -4,7 +4,7 @@
 
 ```sh
 pnpm exec vitest run --config devkit/vitest/config.mjs site/__tests__/unit/core-example-regression.test.js
-pnpm exec playwright test --config devkit/playwright/config.mjs site/__tests__/browser/core-controls.spec.mjs --project=chrome-desktop --workers=1 --output=/tmp/clarity-core-integrated
+pnpm exec playwright test --config devkit/playwright/config.mjs site/__tests__/playwright/core-controls.spec.mjs --project=chrome-desktop --workers=1 --output=/tmp/clarity-core-integrated
 ```
 
 The browser suite creates independent Playwright pages. Chrome DevTools MCP returned 404; an isolated CDP page confirmed the live site, then normal Playwright was used. Existing browser pages were not closed. Separate output paths avoid parallel suites deleting each other's traces.
