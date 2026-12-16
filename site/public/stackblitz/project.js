@@ -96,13 +96,9 @@ const columns = [
         <code>src/App.vue</code> and see changes instantly.
       </p>
       <p class="links">
-        <a href="https://claritynexus.github.io/xtable/" target="_blank" rel="noreferrer"
-          >Live demos</a
-        >
+        <a href="https://claritynexus.github.io/xtable/" target="_blank" rel="noreferrer">Live demos</a>
         ·
-        <a href="https://github.com/ClarityNexus/xtable" target="_blank" rel="noreferrer"
-          >GitHub</a
-        >
+        <a href="https://github.com/ClarityNexus/xtable" target="_blank" rel="noreferrer">GitHub</a>
       </p>
     </header>
     <XTable
