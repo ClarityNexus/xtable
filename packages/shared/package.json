@@ -93,7 +93,7 @@
     "rimraf": "5.0.5",
     "vue-i18n": "11.5.1",
     "@claritynexus/devkit": "workspace:*",
-    "vitest": "4.1.12"
+    "vitest": "catalog:"
   },
   "publishConfig": {
     "access": "public"

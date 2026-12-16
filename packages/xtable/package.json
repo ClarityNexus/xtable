@@ -92,7 +92,7 @@
     "@vue/test-utils": "2.4.6",
     "jsdom": "25.0.1",
     "rimraf": "5.0.5",
-    "vitest": "4.1.12",
+    "vitest": "catalog:",
     "@claritynexus/plugin-pivot": "workspace:*",
     "@claritynexus/plugin-range": "workspace:*",
     "@claritynexus/plugin-find": "workspace:*",

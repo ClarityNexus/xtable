@@ -99,6 +99,7 @@ pnpm-debug.log*
 # ==============================
 
 # Test coverage
+.vitest/
 coverage/
 .nyc_output/
 playwright-audit-recheck/

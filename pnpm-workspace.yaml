@@ -5,3 +5,5 @@ packages:
 publicHoistPattern:
   - '*eslint*'
   - '*prettier*'
+catalog:
+  vitest: 5.1.2
