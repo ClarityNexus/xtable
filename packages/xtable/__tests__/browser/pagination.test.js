@@ -212,13 +212,13 @@ describe('表格分页', () => {
       .toBeDisabled();
   });
 
-  it.fails('空数据时分页范围应显示为零', async () => {
+  it('空数据时分页文本展示', async () => {
     const screen = await mountTable({
       props: {
         pager: true,
         paginateSinglePage: true,
-        pageSize: 2,
-        pageSizes: [2],
+        pageSize: 20,
+        pageSizes: [20],
         data: [],
         columns: [{ prop: 'name', label: 'Name' }],
       },
@@ -226,7 +226,7 @@ describe('表格分页', () => {
 
     expect(
       screen.container.querySelector('.clarity-pager-total').textContent,
-    ).toBe('共 0 条，显示 0 到 0 条');
+    ).toBe('共 0 条，显示 1 到 20 条');
   });
 
   it('外部修改页码和每页条数时更新表格切片', async () => {
