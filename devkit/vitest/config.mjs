@@ -98,8 +98,6 @@ function createConfig(packages, testOptions = {}) {
   };
 }
 
-const unitSetupFile = fileURLToPath(new URL('./setup.js', import.meta.url));
-
 /**
  * 创建隔离的 Vitest unit 与 browser projects
  * @param {string[]} unitInclude - 单测文件匹配范围
@@ -113,7 +111,7 @@ function createTestProjects(unitInclude, browserInclude) {
         name: 'unit',
         include: unitInclude,
         environment: 'jsdom',
-        setupFiles: [unitSetupFile],
+        setupFiles: [fileURLToPath(new URL('./setup.js', import.meta.url))],
       },
     },
     {
@@ -123,6 +121,7 @@ function createTestProjects(unitInclude, browserInclude) {
         browser: {
           enabled: true,
           headless: true,
+          viewport: { width: 900, height: 500 },
           provider: playwright({
             launchOptions: { channel: 'chrome' },
           }),

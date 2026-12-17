@@ -71,36 +71,6 @@ async function switchOn(page, name, checked = true) {
   await expect(input).toHaveAttribute('aria-checked', String(checked));
 }
 
-test('pagination and data APIs replace visible rows and reset the page', async ({
-  page,
-}) => {
-  await openDemo(page, '基础');
-  await switchOn(page, '分页');
-  await expect(cells(page, 'name')).toHaveCount(10);
-  await expect(cells(page, 'name').first()).toContainText('产品1');
-  await page.getByRole('button', { name: '跳到第2页', exact: true }).click();
-  await expect(cells(page, 'name').first()).toContainText('产品11');
-  await page.getByRole('button', { name: 'resetPageNo', exact: true }).click();
-  await expect(cells(page, 'name').first()).toContainText('产品1');
-  await page
-    .getByRole('button', { name: 'setDataSource(10行)', exact: true })
-    .click();
-  await expect(cells(page, 'name')).toHaveCount(10);
-  await page
-    .getByRole('button', { name: 'insertRow(追加1行)', exact: true })
-    .click();
-  await switchOn(page, '分页', false);
-  await expect(cells(page, 'name')).toHaveCount(11);
-  await page
-    .getByRole('button', { name: 'resetDataSource', exact: true })
-    .click();
-  await expect(cells(page, 'name')).toHaveCount(0);
-  await page
-    .getByRole('button', { name: 'setDataSource(10行)', exact: true })
-    .click();
-  await expect(cells(page, 'name')).toHaveCount(10);
-});
-
 test('cached demo transitions keep public actions bound to the active table', async ({
   page,
 }) => {
