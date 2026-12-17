@@ -124,7 +124,7 @@ describe('表格分页', () => {
     }
   });
 
-  it('根据单页显示开关显示或隐藏分页器', async () => {
+  it('只有一页数据时按单页分页开关显示或隐藏分页器', async () => {
     const screen = await mountTable({
       props: {
         pager: true,
@@ -212,7 +212,7 @@ describe('表格分页', () => {
       .toBeDisabled();
   });
 
-  it('空数据时分页文本展示', async () => {
+  it('空数据时分页范围文本显示共 0 条及对应区间', async () => {
     const screen = await mountTable({
       props: {
         pager: true,
@@ -252,7 +252,7 @@ describe('表格分页', () => {
     await expect.poll(rangeText).toBe('共 5 条，显示 5 到 5 条');
   });
 
-  it('外部修改页码和每页条数时更新表格切片', async () => {
+  it('外部修改页码或每页条数时更新当前显示的数据', async () => {
     const screen = await mountTable({
       props: {
         pager: true,
@@ -289,7 +289,7 @@ describe('表格分页', () => {
     expect(screen.emitted('size-change')).toBeUndefined();
   });
 
-  it('通过每页条数选择器调整分页并派发数值事件', async () => {
+  it('切换每页条数时更新数据并派发页码和条数事件', async () => {
     const screen = await mountTable({
       props: {
         pager: true,
@@ -465,7 +465,7 @@ describe('分页与数据源公开 API', () => {
   it.each([
     ['first', ['产品1', '产品2']],
     ['current', ['产品3', '产品4']],
-  ])('受控筛选变化时 %s 策略使用对应页码切片', async (strategy, expected) => {
+  ])('受控筛选变化时 %s 策略显示对应的当前页数据', async (strategy, expected) => {
     const data = makeRows(8).map((row, index) => ({
       ...row,
       category: index < 6 ? '保留' : '排除',
@@ -503,7 +503,7 @@ describe('分页与数据源公开 API', () => {
   it.each([
     ['first', ['产品8', '产品7']],
     ['current', ['产品6', '产品5']],
-  ])('受控排序变化时 %s 策略使用对应页码切片', async (strategy, expected) => {
+  ])('受控排序变化时 %s 策略显示对应的当前页数据', async (strategy, expected) => {
     const data = makeRows(8).map((row, index) => ({
       ...row,
       rank: index + 1,
@@ -560,7 +560,7 @@ describe('分页与数据源公开 API', () => {
     expect(visibleNames(container)).toEqual(['产品3']);
   });
 
-  it('远程分页通知父组件且不对服务端当前页再次切片', async () => {
+  it('远程分页通知父组件且不对服务端当前页数据再次切片', async () => {
     const { container, state, table, getByRole, pageChange, updatePage } =
       await mountPagination({
         remote: true,

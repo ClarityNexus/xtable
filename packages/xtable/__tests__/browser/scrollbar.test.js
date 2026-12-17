@@ -62,7 +62,7 @@ async function waitForTracks(container) {
 }
 
 describe('表格滚动条', () => {
-  it('双轴溢出时显示滚动条并同步滑块与表头', async () => {
+  it('横向和纵向内容溢出时显示滚动条并同步滑块与表头', async () => {
     const { container } = await mountScrollableTable();
 
     const header = container.querySelector('.clarity-xtable--header-wrapper');
@@ -103,7 +103,7 @@ describe('表格滚动条', () => {
     expect(header.scrollLeft).toBe(120);
   });
 
-  it('拖动纵向和横向滑块时更新滚动偏移并切换拖动状态', async () => {
+  it('拖动纵向和横向滑块时更新滚动位置并切换拖动状态', async () => {
     const { container } = await mountScrollableTable();
 
     const header = container.querySelector('.clarity-xtable--header-wrapper');
@@ -151,7 +151,7 @@ describe('表格滚动条', () => {
       .toBe(false);
   });
 
-  it('点击纵向和横向轨道时按位置更新滚动偏移', async () => {
+  it('点击纵向和横向轨道时跳转到点击位置', async () => {
     const { container } = await mountScrollableTable();
 
     const header = container.querySelector('.clarity-xtable--header-wrapper');
@@ -195,7 +195,7 @@ describe('表格滚动条', () => {
     await expect.poll(() => Math.abs(header.scrollLeft)).toBeLessThanOrEqual(1);
   });
 
-  it('根据各轴溢出情况独立显示或隐藏滚动条', async () => {
+  it('仅在内容溢出的方向显示对应滚动条', async () => {
     const screen = await mountScrollableTable({
       data: makeRows(1),
       columns: narrowColumns(),
@@ -240,7 +240,7 @@ describe('表格滚动条', () => {
       .toBeNull();
   });
 
-  it('反置横向滚动条时调整轨道位置并切换根类名', async () => {
+  it('置顶横向滚动条时调整轨道位置并切换根类名', async () => {
     const screen = await mountScrollableTable({
       reverseHorizontalScrollbar: true,
     });
