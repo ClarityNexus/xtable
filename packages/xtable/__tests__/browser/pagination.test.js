@@ -229,6 +229,29 @@ describe('表格分页', () => {
     ).toBe('共 0 条，显示 1 到 20 条');
   });
 
+  it('展示当前页的分页范围文本', async () => {
+    const screen = await mountTable({
+      props: {
+        pager: true,
+        pageSize: 2,
+        pageSizes: [2],
+        data: Array.from({ length: 5 }, (_, index) => ({
+          id: `r${index + 1}`,
+          name: `Row ${index + 1}`,
+        })),
+        columns: [{ prop: 'name', label: 'Name' }],
+      },
+    });
+    const rangeText = () =>
+      screen.container.querySelector('.clarity-pager-total').textContent;
+
+    expect(rangeText()).toBe('共 5 条，显示 1 到 2 条');
+    await screen.getByRole('button', { name: '下一页' }).click();
+    await expect.poll(rangeText).toBe('共 5 条，显示 3 到 4 条');
+    await screen.getByRole('button', { name: '最后一页' }).click();
+    await expect.poll(rangeText).toBe('共 5 条，显示 5 到 5 条');
+  });
+
   it('外部修改页码和每页条数时更新表格切片', async () => {
     const screen = await mountTable({
       props: {
