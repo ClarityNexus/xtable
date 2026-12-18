@@ -76,7 +76,7 @@ describe('表格布局', () => {
     ).toBe('150px');
 
     tableElement.style.setProperty('--test-column-width', '50%');
-    screen.table.value.doLayout();
+    screen.tableRef.value.doLayout();
     await expect
       .poll(() => getWidth(screen.container, 'variable'))
       .toBe('200px');
@@ -88,7 +88,7 @@ describe('表格布局', () => {
 
     tableElement.style.setProperty('--test-column-width', '10px');
     tableElement.style.setProperty('--test-column-min', '120px');
-    screen.table.value.doLayout();
+    screen.tableRef.value.doLayout();
     await expect
       .poll(() => getWidth(screen.container, 'variable'))
       .toBe('120px');
@@ -130,7 +130,7 @@ describe('表格布局', () => {
 
     wrapper.style.display = 'none';
     wrapper.style.width = '800px';
-    screen.table.value.doLayout();
+    screen.tableRef.value.doLayout();
     wrapper.style.display = '';
 
     await expect
@@ -243,18 +243,18 @@ describe('表格布局', () => {
     await expect.element(screen.getByText('W'.repeat(40))).toBeVisible();
     expect(parseFloat(contentColumn.style.width)).toBe(initialWidth);
 
-    screen.table.value.doLayout();
+    screen.tableRef.value.doLayout();
     await expect
       .poll(() => parseFloat(contentColumn.style.width))
       .toBeGreaterThan(initialWidth + 100);
 
-    const contentColumnConfig = screen.table.value.getColumns()[1];
-    screen.table.value.onHeaderDragend(150, 400, contentColumnConfig);
+    const contentColumnConfig = screen.tableRef.value.getColumns()[1];
+    screen.tableRef.value.onHeaderDragend(150, 400, contentColumnConfig);
     content.value = 'W'.repeat(60);
-    screen.table.value.doLayout();
+    screen.tableRef.value.doLayout();
     await expect.poll(() => contentColumn.style.width).toBe('150px');
 
-    screen.table.value.resetColumnWidths();
+    screen.tableRef.value.resetColumnWidths();
     await expect
       .poll(() => parseFloat(contentColumn.style.width))
       .toBeGreaterThan(400);

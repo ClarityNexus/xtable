@@ -1,6 +1,6 @@
 import { describe, expect, it, vi } from 'vitest';
 import { userEvent } from 'vitest/browser';
-import { h, nextTick, reactive, ref } from 'vue';
+import { h, nextTick, reactive, ref, shallowRef } from 'vue';
 import { render } from 'vitest-browser-vue';
 import { UI_ADAPTER_KEY } from '@claritynexus/shared';
 import { XTable } from '@claritynexus/xtable';
@@ -195,9 +195,9 @@ describe('表格分页', () => {
       },
     });
 
-    expect(
-      screen.container.querySelector('.clarity-pager-total').textContent,
-    ).toContain('共 0 条');
+    await expect
+      .element(screen.getByText('共 0 条', { exact: false }))
+      .toBeVisible();
     await expect
       .element(screen.getByRole('button', { name: '第一页' }))
       .toBeDisabled();
@@ -224,9 +224,9 @@ describe('表格分页', () => {
       },
     });
 
-    expect(
-      screen.container.querySelector('.clarity-pager-total').textContent,
-    ).toBe('共 0 条，显示 1 到 20 条');
+    await expect
+      .element(screen.getByText('共 0 条，显示 1 到 20 条', { exact: true }))
+      .toBeVisible();
   });
 
   it('展示当前页的分页范围文本', async () => {
@@ -242,14 +242,17 @@ describe('表格分页', () => {
         columns: [{ prop: 'name', label: 'Name' }],
       },
     });
-    const rangeText = () =>
-      screen.container.querySelector('.clarity-pager-total').textContent;
-
-    expect(rangeText()).toBe('共 5 条，显示 1 到 2 条');
+    await expect
+      .element(screen.getByText('共 5 条，显示 1 到 2 条', { exact: true }))
+      .toBeVisible();
     await screen.getByRole('button', { name: '下一页' }).click();
-    await expect.poll(rangeText).toBe('共 5 条，显示 3 到 4 条');
+    await expect
+      .element(screen.getByText('共 5 条，显示 3 到 4 条', { exact: true }))
+      .toBeVisible();
     await screen.getByRole('button', { name: '最后一页' }).click();
-    await expect.poll(rangeText).toBe('共 5 条，显示 5 到 5 条');
+    await expect
+      .element(screen.getByText('共 5 条，显示 5 到 5 条', { exact: true }))
+      .toBeVisible();
   });
 
   it('外部修改页码或每页条数时更新当前显示的数据', async () => {
@@ -334,7 +337,7 @@ function makeRows(count, start = 1, prefix = '产品') {
 }
 
 async function mountPagination(props) {
-  const table = ref();
+  const tableRef = shallowRef(null);
   const state = reactive({
     pager: true,
     pageSize: 10,
@@ -353,7 +356,7 @@ async function mountPagination(props) {
         return () =>
           h(XTable, {
             ...state,
-            ref: table,
+            ref: tableRef,
             onPageChange: pageChange,
             'onUpdate:page': updatePage,
             onSizeChange: sizeChange,
@@ -371,7 +374,7 @@ async function mountPagination(props) {
 
   return {
     ...screen,
-    table,
+    tableRef,
     state,
     pageChange,
     updatePage,
@@ -389,46 +392,46 @@ function visibleNames(container) {
 
 describe('分页与数据源公开 API', () => {
   it('跳页、重置页码、替换、追加及清空数据均更新可见行', async () => {
-    const { container, table, state, pageChange } = await mountPagination({
+    const { container, tableRef, state, pageChange } = await mountPagination({
       data: makeRows(25),
     });
 
     await expect
       .poll(() => visibleNames(container))
       .toEqual(makeRows(10).map((row) => row.name));
-    table.value.page(2);
+    tableRef.value.page(2);
     await expect
       .poll(() => visibleNames(container))
       .toEqual(makeRows(10, 11).map((row) => row.name));
     expect(pageChange).not.toHaveBeenCalled();
-    table.value.resetPageNo();
+    tableRef.value.resetPageNo();
     await expect
       .poll(() => visibleNames(container))
       .toEqual(makeRows(10).map((row) => row.name));
 
     const replacement = makeRows(10, 1, '替换产品');
-    table.value.setDataSource({ data: replacement, total: 10 });
+    tableRef.value.setDataSource({ data: replacement, total: 10 });
     await expect
       .poll(() => visibleNames(container))
       .toEqual(replacement.map((row) => row.name));
-    table.value.insertRow(-1, { id: 'added', name: '追加产品' });
-    await expect.poll(() => table.value.dataSource.data.length).toBe(11);
+    tableRef.value.insertRow(-1, { id: 'added', name: '追加产品' });
+    await expect.poll(() => tableRef.value.dataSource.data.length).toBe(11);
     await expect.poll(() => visibleNames(container)).toHaveLength(10);
     state.pager = false;
     await expect
       .poll(() => visibleNames(container))
       .toEqual([...replacement.map((row) => row.name), '追加产品']);
-    table.value.resetDataSource();
+    tableRef.value.resetDataSource();
     await expect.poll(() => visibleNames(container)).toEqual([]);
-    expect(table.value.dataSource.total).toBe(0);
-    table.value.setDataSource({ data: replacement, total: 10 });
+    expect(tableRef.value.dataSource.total).toBe(0);
+    tableRef.value.setDataSource({ data: replacement, total: 10 });
     await expect
       .poll(() => visibleNames(container))
       .toEqual(replacement.map((row) => row.name));
   });
 
   it('自定义分页字段映射支持跳页、重置及属性更新', async () => {
-    const { container, table, state, getByRole } = await mountPagination({
+    const { container, tableRef, state, getByRole } = await mountPagination({
       data: makeRows(12),
       fields: { pageNo: 'currentPage', pageSize: 'perPage' },
       pageNo: 2,
@@ -443,7 +446,7 @@ describe('分页与数据源公开 API', () => {
     await expect
       .poll(() => visibleNames(container))
       .toEqual(makeRows(3, 7).map((row) => row.name));
-    table.value.resetPageNo();
+    tableRef.value.resetPageNo();
     await expect
       .poll(() => visibleNames(container))
       .toEqual(makeRows(3, 4).map((row) => row.name));
@@ -456,7 +459,7 @@ describe('分页与数据源公开 API', () => {
     await expect
       .poll(() => visibleNames(container))
       .toEqual(makeRows(4, 9).map((row) => row.name));
-    table.value.page(1);
+    tableRef.value.page(1);
     await expect
       .poll(() => visibleNames(container))
       .toEqual(makeRows(4).map((row) => row.name));
@@ -465,82 +468,94 @@ describe('分页与数据源公开 API', () => {
   it.each([
     ['first', ['产品1', '产品2']],
     ['current', ['产品3', '产品4']],
-  ])('受控筛选变化时 %s 策略显示对应的当前页数据', async (strategy, expected) => {
-    const data = makeRows(8).map((row, index) => ({
-      ...row,
-      category: index < 6 ? '保留' : '排除',
-    }));
-    const { container, table, state } = await mountPagination({
-      data,
-      pageSize: 2,
-      pageSizes: [2],
-      paginationBehaviorOnFilter: strategy,
-      filterOptionValues: {},
-    });
+  ])(
+    '受控筛选变化时 %s 策略显示对应的当前页数据',
+    async (strategy, expected) => {
+      const data = makeRows(8).map((row, index) => ({
+        ...row,
+        category: index < 6 ? '保留' : '排除',
+      }));
+      const { container, tableRef, state } = await mountPagination({
+        data,
+        pageSize: 2,
+        pageSizes: [2],
+        paginationBehaviorOnFilter: strategy,
+        filterOptionValues: {},
+      });
 
-    await expect
-      .poll(() => visibleNames(container))
-      .toEqual(['产品1', '产品2']);
-    table.value.page(2);
-    await expect
-      .poll(() => visibleNames(container))
-      .toEqual(['产品3', '产品4']);
-    state.filterOptionValues = { category: ['保留'] };
-    await expect
-      .poll(() => table.value.getFilteredAndSortedData().map((row) => row.name))
-      .toEqual(['产品1', '产品2', '产品3', '产品4', '产品5', '产品6']);
-    await nextTick();
-    await expect.poll(() => visibleNames(container)).toEqual(expected);
+      await expect
+        .poll(() => visibleNames(container))
+        .toEqual(['产品1', '产品2']);
+      tableRef.value.page(2);
+      await expect
+        .poll(() => visibleNames(container))
+        .toEqual(['产品3', '产品4']);
+      state.filterOptionValues = { category: ['保留'] };
+      await expect
+        .poll(() =>
+          tableRef.value.getFilteredAndSortedData().map((row) => row.name),
+        )
+        .toEqual(['产品1', '产品2', '产品3', '产品4', '产品5', '产品6']);
+      await nextTick();
+      await expect.poll(() => visibleNames(container)).toEqual(expected);
 
-    state.filterOptionValues = {};
-    await expect
-      .poll(() => table.value.getFilteredAndSortedData().map((row) => row.name))
-      .toEqual(data.map((row) => row.name));
-    await nextTick();
-    await expect.poll(() => visibleNames(container)).toEqual(expected);
-  });
+      state.filterOptionValues = {};
+      await expect
+        .poll(() =>
+          tableRef.value.getFilteredAndSortedData().map((row) => row.name),
+        )
+        .toEqual(data.map((row) => row.name));
+      await nextTick();
+      await expect.poll(() => visibleNames(container)).toEqual(expected);
+    },
+  );
 
   it.each([
     ['first', ['产品8', '产品7']],
     ['current', ['产品6', '产品5']],
-  ])('受控排序变化时 %s 策略显示对应的当前页数据', async (strategy, expected) => {
-    const data = makeRows(8).map((row, index) => ({
-      ...row,
-      rank: index + 1,
-    }));
-    const { container, table, state } = await mountPagination({
-      data,
-      columns: [
-        { prop: 'name', label: '名称' },
-        { prop: 'rank', label: '序号', sortable: true },
-      ],
-      pageSize: 2,
-      pageSizes: [2],
-      paginationBehaviorOnFilter: strategy,
-      sortOrders: { rank: 'ascending' },
-    });
+  ])(
+    '受控排序变化时 %s 策略显示对应的当前页数据',
+    async (strategy, expected) => {
+      const data = makeRows(8).map((row, index) => ({
+        ...row,
+        rank: index + 1,
+      }));
+      const { container, tableRef, state } = await mountPagination({
+        data,
+        columns: [
+          { prop: 'name', label: '名称' },
+          { prop: 'rank', label: '序号', sortable: true },
+        ],
+        pageSize: 2,
+        pageSizes: [2],
+        paginationBehaviorOnFilter: strategy,
+        sortOrders: { rank: 'ascending' },
+      });
 
-    await expect
-      .poll(() => visibleNames(container))
-      .toEqual(['产品1', '产品2']);
-    table.value.page(2);
-    await expect
-      .poll(() => visibleNames(container))
-      .toEqual(['产品3', '产品4']);
-    state.sortOrders = { rank: 'descending' };
-    await expect
-      .poll(() => table.value.getFilteredAndSortedData().map((row) => row.name))
-      .toEqual(data.map((row) => row.name).reverse());
-    await nextTick();
-    await expect.poll(() => visibleNames(container)).toEqual(expected);
-  });
+      await expect
+        .poll(() => visibleNames(container))
+        .toEqual(['产品1', '产品2']);
+      tableRef.value.page(2);
+      await expect
+        .poll(() => visibleNames(container))
+        .toEqual(['产品3', '产品4']);
+      state.sortOrders = { rank: 'descending' };
+      await expect
+        .poll(() =>
+          tableRef.value.getFilteredAndSortedData().map((row) => row.name),
+        )
+        .toEqual(data.map((row) => row.name).reverse());
+      await nextTick();
+      await expect.poll(() => visibleNames(container)).toEqual(expected);
+    },
+  );
 
   it.fails('当前页筛选后超过末页时回退到最后可用页', async () => {
     const data = makeRows(8).map((row, index) => ({
       ...row,
       category: index < 3 ? '保留' : '排除',
     }));
-    const { container, table, state } = await mountPagination({
+    const { container, tableRef, state } = await mountPagination({
       data,
       pageSize: 2,
       pageSizes: [2],
@@ -548,36 +563,43 @@ describe('分页与数据源公开 API', () => {
       filterOptionValues: {},
     });
 
-    table.value.page(4);
+    tableRef.value.page(4);
     await expect
       .poll(() => visibleNames(container))
       .toEqual(['产品7', '产品8']);
     state.filterOptionValues = { category: ['保留'] };
     await expect
-      .poll(() => table.value.getFilteredAndSortedData().map((row) => row.name))
+      .poll(() =>
+        tableRef.value.getFilteredAndSortedData().map((row) => row.name),
+      )
       .toEqual(['产品1', '产品2', '产品3']);
     await nextTick();
     expect(visibleNames(container)).toEqual(['产品3']);
   });
 
   it('远程分页通知父组件且不对服务端当前页数据再次切片', async () => {
-    const { container, state, table, getByRole, pageChange, updatePage } =
-      await mountPagination({
-        remote: true,
-        data: makeRows(2, 3),
-        pageNo: 2,
-        pageSize: 2,
-        pageSizes: [2],
-        total: 7,
-        fields: { pageNo: 'currentPage', pageSize: 'perPage' },
-      });
+    const {
+      container,
+      state,
+      tableRef,
+      getByRole,
+      getByText,
+      pageChange,
+      updatePage,
+    } = await mountPagination({
+      remote: true,
+      data: makeRows(2, 3),
+      pageNo: 2,
+      pageSize: 2,
+      pageSizes: [2],
+      total: 7,
+      fields: { pageNo: 'currentPage', pageSize: 'perPage' },
+    });
 
     await expect
       .poll(() => visibleNames(container))
       .toEqual(['产品3', '产品4']);
-    expect(
-      container.querySelector('.clarity-pager-total').textContent,
-    ).toContain('7');
+    await expect.element(getByText('共 7 条，显示 3 到 4 条')).toBeVisible();
     await getByRole('button', { name: '下一页' }).click();
     expect(pageChange).toHaveBeenCalledExactlyOnceWith(3);
     expect(updatePage).toHaveBeenCalledExactlyOnceWith(3);
@@ -591,7 +613,7 @@ describe('分页与数据源公开 API', () => {
     expect(updatePage).toHaveBeenLastCalledWith(4);
     state.data = makeRows(1, 7);
     await expect.poll(() => visibleNames(container)).toEqual(['产品7']);
-    table.value.page(2);
+    tableRef.value.page(2);
     await expect.poll(() => visibleNames(container)).toEqual(['产品7']);
     expect(pageChange).toHaveBeenCalledTimes(2);
     expect(updatePage).toHaveBeenCalledTimes(2);
@@ -648,13 +670,13 @@ describe('分页与数据源公开 API', () => {
 describe('自定义分页插槽', () => {
   it('通过插槽按钮翻页并遵守首末页边界', async () => {
     const rows = makeRows(50);
-    const table = ref();
+    const tableRef = shallowRef(null);
     const slotPage = ref(1);
     const ui = createAntdvNextAdapter();
 
     function changeSlotPage(page) {
       slotPage.value = page;
-      table.value?.page(page);
+      tableRef.value?.page(page);
     }
 
     const Demo = {
@@ -663,7 +685,7 @@ describe('自定义分页插槽', () => {
           h(
             XTable,
             {
-              ref: table,
+              ref: tableRef,
               pager: true,
               pageSize: 10,
               pageSizes: [10],
@@ -714,31 +736,36 @@ describe('自定义分页插槽', () => {
       exact: true,
     });
     const next = screen.getByRole('button', { name: '下一页', exact: true });
-    const pager = () => screen.container.querySelector('.test-custom-pager');
     const names = () => visibleNames(screen.container);
 
     expect(screen.container.querySelector('.clarity-pager')).toBeNull();
     await expect.poll(() => names().length).toBe(10);
     await expect.poll(() => names()[0]).toContain('产品1');
-    await expect.poll(() => pager()?.textContent).toContain('第 1 页');
+    await expect
+      .element(screen.getByText('自定义分页器，第 1 页'))
+      .toBeVisible();
     await expect.element(previous).toBeDisabled();
     await expect.element(next).toBeEnabled();
 
     await next.click();
     await expect.poll(() => names()[0]).toContain('产品11');
-    await expect.poll(() => pager()?.textContent).toContain('第 2 页');
+    await expect
+      .element(screen.getByText('自定义分页器，第 2 页'))
+      .toBeVisible();
     await expect.element(previous).toBeEnabled();
 
     await previous.click();
     await expect.poll(() => names()[0]).toContain('产品1');
-    await expect.poll(() => pager()?.textContent).toContain('第 1 页');
+    await expect
+      .element(screen.getByText('自定义分页器，第 1 页'))
+      .toBeVisible();
     await expect.element(previous).toBeDisabled();
 
     for (let index = 0; index < 4; index += 1) {
       await next.click();
       await expect
-        .poll(() => pager()?.textContent)
-        .toContain(`第 ${index + 2} 页`);
+        .element(screen.getByText(`自定义分页器，第 ${index + 2} 页`))
+        .toBeVisible();
     }
     await expect.poll(() => names().length).toBe(10);
     await expect.poll(() => names()[0]).toContain('产品41');

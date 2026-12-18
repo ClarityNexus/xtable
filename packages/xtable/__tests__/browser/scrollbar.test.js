@@ -203,7 +203,9 @@ describe('表格滚动条', () => {
     const { container } = screen;
     const body = container.querySelector('.clarity-xtable--body-wrapper');
 
-    await expect.poll(() => body.querySelector('tbody td')).not.toBeNull();
+    await expect
+      .element(screen.getByRole('gridcell', { name: 'Row 1' }))
+      .toBeVisible();
     await expect
       .poll(() => body.scrollWidth - body.clientWidth)
       .toBeLessThanOrEqual(1);

@@ -1,4 +1,4 @@
-import { h, shallowRef } from 'vue';
+import { h, reactive, shallowRef } from 'vue';
 import { render } from 'vitest-browser-vue';
 import { UI_ADAPTER_KEY } from '@claritynexus/shared';
 import { XTable } from '@claritynexus/xtable';
@@ -28,11 +28,12 @@ export function mountTable(options = {}) {
 
 export async function mountTableWithApi(options = {}) {
   const { props, attrs, slots, global, ...renderOptions } = options;
-  const table = shallowRef(null);
+  const tableRef = shallowRef(null);
+  const state = reactive({ ...props, ...attrs });
 
   const component = {
     setup() {
-      return () => h(XTable, { ...props, ...attrs, ref: table }, slots);
+      return () => h(XTable, { ...state, ref: tableRef }, slots);
     },
   };
 
@@ -41,5 +42,5 @@ export async function mountTableWithApi(options = {}) {
     global: withTableGlobals(global),
   });
 
-  return { ...screen, table };
+  return { ...screen, tableRef, state };
 }
