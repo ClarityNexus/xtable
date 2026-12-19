@@ -25,6 +25,7 @@ const {
   useColumnColSpan,
   useColumnRowSpan,
   useMaxWidthCol,
+  useIndexAutoWidth,
   useImportanceSorter,
   useSortByCol,
   useSortMethodCol,
@@ -52,6 +53,7 @@ const {
   'useColumnColSpan',
   'useColumnRowSpan',
   'useMaxWidthCol',
+  'useIndexAutoWidth',
   'useImportanceSorter',
   'useSortByCol',
   'useSortMethodCol',
@@ -101,6 +103,15 @@ watch(useSortOrderCol, (enabled) => {
           class="w-full"
         />
       </FieldBlock>
+      <SwitchRow
+        v-model="useIndexAutoWidth"
+        label="序号列按最大序号自适应宽度"
+      />
+      <template v-if="useIndexAutoWidth">
+        <div class="control-hint">
+          去掉固定 52px，按当前页最大序号位数估算列宽
+        </div>
+      </template>
     </PanelGroup>
     <PanelGroup title="排序">
       <SwitchRow

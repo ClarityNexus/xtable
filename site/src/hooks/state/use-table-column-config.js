@@ -64,6 +64,7 @@ export function useTableColumnConfig() {
  *   useColumnColSpan: import('vue').Ref<boolean>,
  *   useColumnRowSpan: import('vue').Ref<boolean>,
  *   useMaxWidthCol: import('vue').Ref<boolean>,
+ *   useIndexAutoWidth: import('vue').Ref<boolean>,
  *   demoIndexOffset: import('vue').Ref<number>,
  *   useGlobalFormatter: import('vue').Ref<boolean>,
  *   globalFormatterVal: import('vue').Ref<string>,
@@ -82,6 +83,8 @@ export function useTableColumnAdvanced() {
   const useColumnRowSpan = ref(false);
 
   const useMaxWidthCol = ref(false);
+
+  const useIndexAutoWidth = ref(false);
 
   const demoIndexOffset = ref(0);
 
@@ -115,6 +118,7 @@ export function useTableColumnAdvanced() {
     useColumnColSpan,
     useColumnRowSpan,
     useMaxWidthCol,
+    useIndexAutoWidth,
     demoIndexOffset,
     useGlobalFormatter,
     globalFormatterVal,

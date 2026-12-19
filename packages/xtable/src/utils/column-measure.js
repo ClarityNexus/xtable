@@ -2,6 +2,8 @@ import {
   INDEX_KEY,
   SPECIAL_TYPE_KEYS,
   getColumnKey,
+  getRowTreeIndex,
+  VIRTUAL_COL_KEY_ATTR,
 } from '@claritynexus/shared';
 import {
   AUTO_WIDTH_FALLBACK_MAX,
@@ -16,17 +18,21 @@ import { queryAllCached } from './dom-query-cache';
 const INDEX_DIGIT_ESTIMATE_PX = 8;
 
 /**
- * 默认序号可用总行数位数探针（非自定义函数、非树形文案序号）
+ * 默认序号与树形序号可按当前页数据同步估算（自定义 index 函数除外）
  * @param {object} col - 列配置
- * @param {boolean} [treeIndex] - 是否树形序号
- * @returns {boolean} 是否可用位数探针同步估算
+ * @returns {boolean} 是否可同步估算
  */
-export function canProbeIndexDigits(col, treeIndex) {
-  return (
-    col?.type === INDEX_KEY &&
-    typeof col.index !== 'function' &&
-    (!treeIndex || typeof col.index === 'number')
-  );
+export function canProbeIndexDigits(col) {
+  return col?.type === INDEX_KEY && typeof col.index !== 'function';
+}
+
+/**
+ * 把序号文案中的数字换成最宽字形 8，保留点号与负号
+ * @param {string|number} text - 原始序号文案
+ * @returns {string} 测宽探针文本
+ */
+function toIndexGlyphProbe(text) {
+  return String(text).replace(/\d/g, '8');
 }
 
 /**
@@ -49,6 +55,36 @@ export function buildIndexDigitProbeText(col, rowCount) {
 }
 
 /**
+ * 生成序号列测宽探针：普通序号按行数位数，树形序号取当前页最长层级文案
+ * @param {object} col - 序号列
+ * @param {number} rowCount - 行数
+ * @param {object} [options] - 树形序号与当前页行
+ * @param {boolean} [options.treeIndex] - 是否树形序号
+ * @param {Array<object>} [options.rows] - 当前页平铺行
+ * @returns {string} 用于测宽的探针文本
+ */
+export function buildIndexProbeText(col, rowCount, { treeIndex, rows } = {}) {
+  if (typeof col.index === 'number' || !treeIndex)
+    return buildIndexDigitProbeText(col, rowCount);
+
+  const list = Array.isArray(rows) ? rows : [];
+
+  let widest = '';
+
+  for (let i = 0; i < list.length; i += 1) {
+    const raw = getRowTreeIndex(list[i]);
+
+    const label = raw == null || raw === '' ? String(i + 1) : String(raw);
+
+    const probe = toIndexGlyphProbe(label);
+
+    if (probe.length > widest.length) widest = probe;
+  }
+
+  return widest || buildIndexDigitProbeText(col, rowCount);
+}
+
+/**
  * 与主题水平内边距总和对齐（var.scss / spreadsheet）
  * @param {string} [size] - 表格尺寸
  * @param {string} [theme] - 主题
@@ -68,13 +104,19 @@ export function resolveIndexEstimatePad(size, theme) {
  * 默认同步估算序号列宽（不读 DOM / 不依赖 canvas，避免首屏去抖跳动）
  * @param {object} col - 序号列
  * @param {number} rowCount - 行数
- * @param {object} [options] - 尺寸
+ * @param {object} [options] - 尺寸、树形序号与当前页行
  * @param {string} [options.size] - 表格尺寸
  * @param {string} [options.theme] - 主题
+ * @param {boolean} [options.treeIndex] - 是否树形序号
+ * @param {Array<object>} [options.rows] - 当前页平铺行
  * @returns {number} 估算的序号列像素宽度
  */
-export function estimateIndexColumnWidth(col, rowCount, { size, theme } = {}) {
-  const text = buildIndexDigitProbeText(col, rowCount);
+export function estimateIndexColumnWidth(
+  col,
+  rowCount,
+  { size, theme, treeIndex, rows } = {},
+) {
+  const text = buildIndexProbeText(col, rowCount, { treeIndex, rows });
 
   return (
     text.length * INDEX_DIGIT_ESTIMATE_PX + resolveIndexEstimatePad(size, theme)
@@ -111,10 +153,20 @@ function cloneCell(cell, host) {
  * @param {HTMLElement} root - 当前表格根元素
  * @param {Array<object>} columns - 叶子列配置
  * @param {number} rowCount - 当前分页数据范围的行数
- * @param {boolean} treeIndex - 是否使用树形序号
+ * @param {boolean|{treeIndex?: boolean, rows?: Array<object>}} [treeIndex] - 是否树形序号，或包含树形标记与当前页行的选项
  * @returns {Record<string, number>} 列标识到边界约束后内容宽度的映射
  */
 export function measureColumnWidths(root, columns, rowCount, treeIndex) {
+  const treeIndexEnabled =
+    treeIndex != null && typeof treeIndex === 'object'
+      ? !!treeIndex.treeIndex
+      : !!treeIndex;
+
+  const rows =
+    treeIndex != null && typeof treeIndex === 'object'
+      ? treeIndex.rows
+      : undefined;
+
   const widths = {};
 
   const samples = new Map();
@@ -134,60 +186,64 @@ export function measureColumnWidths(root, columns, rowCount, treeIndex) {
   root.appendChild(host);
 
   try {
-    queryAllCached(root, 'th[data-v-col-key],td[data-v-col-key]').forEach(
-      (cell) => {
-        const key = resolveColumnKey(cell);
+    queryAllCached(
+      root,
+      `th[${VIRTUAL_COL_KEY_ATTR}],td[${VIRTUAL_COL_KEY_ATTR}]`,
+    ).forEach((cell) => {
+      const key = resolveColumnKey(cell);
 
-        const col = eligible.get(key);
+      const col = eligible.get(key);
 
-        const parentTable = cell
-          .closest('table')
-          ?.parentElement?.closest('table');
+      const parentTable = cell
+        .closest('table')
+        ?.parentElement?.closest('table');
 
-        if (
-          !col ||
-          cell.closest('.clarity-xtable') !== root ||
-          root.contains(parentTable) ||
-          cell.colSpan > 1 ||
-          cell.rowSpan === 0
-        )
-          return;
+      if (
+        !col ||
+        cell.closest('.clarity-xtable') !== root ||
+        root.contains(parentTable) ||
+        cell.colSpan > 1 ||
+        cell.rowSpan === 0
+      )
+        return;
 
-        const count = samples.get(key) || 0;
+      const count = samples.get(key) || 0;
 
-        if (cell.tagName === 'TD' && count >= AUTO_WIDTH_SAMPLE_LIMIT) return;
+      if (cell.tagName === 'TD' && count >= AUTO_WIDTH_SAMPLE_LIMIT) return;
 
-        if (cell.tagName === 'TD') samples.set(key, count + 1);
+      if (cell.tagName === 'TD') samples.set(key, count + 1);
 
-        const style = getComputedStyle(cell);
+      const style = getComputedStyle(cell);
 
-        // 保存样式快照，所有样本收集结束后再集中写入测量 DOM。
-        const cellStyle = {
-          font: style.font,
-          padding: style.padding,
-          borderTop: style.borderTop,
-          borderRight: style.borderRight,
-          borderBottom: style.borderBottom,
-          borderLeft: style.borderLeft,
-        };
+      // 保存样式快照，所有样本收集结束后再集中写入测量 DOM。
+      const cellStyle = {
+        font: style.font,
+        padding: style.padding,
+        borderTop: style.borderTop,
+        borderRight: style.borderRight,
+        borderBottom: style.borderBottom,
+        borderLeft: style.borderLeft,
+      };
 
-        pending.push({ key, col, cell, cellStyle });
+      pending.push({ key, col, cell, cellStyle });
 
-        if (
-          cell.tagName === 'TD' &&
-          count === 0 &&
-          canProbeIndexDigits(col, treeIndex)
-        ) {
-          pending.push({
-            key,
-            col,
-            cell,
-            cellStyle,
-            text: buildIndexDigitProbeText(col, rowCount),
-          });
-        }
-      },
-    );
+      if (
+        cell.tagName === 'TD' &&
+        count === 0 &&
+        canProbeIndexDigits(col, treeIndexEnabled)
+      ) {
+        pending.push({
+          key,
+          col,
+          cell,
+          cellStyle,
+          text: buildIndexProbeText(col, rowCount, {
+            treeIndex: treeIndexEnabled,
+            rows,
+          }),
+        });
+      }
+    });
 
     pending.forEach((sample) => {
       const clone = cloneCell(sample.cell, host);

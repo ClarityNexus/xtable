@@ -16,9 +16,10 @@ export const MEASURE_DEBOUNCE_MS = 100;
  * 在视图更新后测量特殊列与自动布局内容列，依赖变化时取消旧测量任务，测量结果写入 autoWidths。
  *
  * 体验约定：
- * - 默认序号列按总行数位数同步估算，不走 DOM 去抖，也不订阅虚滚窗口；
+ * - 默认序号列按当前页行数位数同步估算，树形序号按当前页最长层级文案估算；
+ * - 估算在初始化与行数变化时执行，不走 DOM 去抖，也不订阅虚滚窗口；
  * - 显式像素 width 的特殊列不参与自动测宽（宽度配置优先）；
- * - 自定义 / 树形序号仍 DOM 取样，特殊列宽只增不减直至结构依赖重置；
+ * - 自定义 index 函数仍 DOM 取样，特殊列宽只增不减直至结构依赖重置；
  * - 内容自动列仍随横纵向窗口重测。
  * @param {object} options - 表格属性、元素、行列视图与自动宽度状态
  * @param {object} options.props - 表格布局与单元格渲染属性
@@ -78,7 +79,7 @@ export function useColumnAutoWidths({
     props.tableLayout === 'auto';
 
   /**
-   * 位数探针无法覆盖的序号列需要纵向窗口样本（自定义 index / 树形序号）
+   * 位数探针无法覆盖的序号列需要纵向窗口样本（自定义 index 函数）
    * @param {object} col - 叶子列
    * @returns {boolean} 是否需要订阅纵向虚滚窗口
    */
@@ -115,7 +116,9 @@ export function useColumnAutoWidths({
   const applyIndexEstimates = () => {
     const columns = eligibleColumns();
 
-    const rowCount = pagedData.value?.length || 0;
+    const rows = pagedData.value || [];
+
+    const rowCount = rows.length;
 
     const prevWidths = autoWidths.value;
 
@@ -129,6 +132,8 @@ export function useColumnAutoWidths({
       estimated[key] = estimateIndexColumnWidth(col, rowCount, {
         size: props.size,
         theme: props.theme,
+        treeIndex: props.treeIndex,
+        rows,
       });
     });
 
@@ -157,7 +162,7 @@ export function useColumnAutoWidths({
       tableElRef.value,
       columns,
       pagedData.value.length,
-      props.treeIndex,
+      { treeIndex: props.treeIndex, rows: pagedData.value },
     );
 
     const floor = buildSpecialFloorRevision();

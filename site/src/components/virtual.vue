@@ -37,6 +37,7 @@ const {
   handleScrollToRow,
   handleScrollToCell,
   handleScrollToCenter,
+  useIndexAutoWidth,
 } = usePanelState(pg, [
   'dataSize',
   'extraColumnCount',
@@ -65,6 +66,7 @@ const {
   'handleScrollToRow',
   'handleScrollToCell',
   'handleScrollToCenter',
+  'useIndexAutoWidth',
 ]);
 </script>
 
@@ -145,6 +147,15 @@ const {
           />
         </ui-select>
       </FieldBlock>
+      <SwitchRow
+        v-model="useIndexAutoWidth"
+        label="序号列按最大序号自适应宽度"
+      />
+      <template v-if="useIndexAutoWidth">
+        <div class="control-hint">
+          去掉固定 52px，按当前页最大序号位数估算列宽
+        </div>
+      </template>
       <FieldBlock
         label="额外列数"
         detail="横向虚拟滚动"

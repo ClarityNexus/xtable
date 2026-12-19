@@ -350,6 +350,7 @@ function applyColumnAdvancedOverrides(result, opts) {
  *   useColumnRowSpan: import('vue').Ref<boolean>,
  *   useMaxWidthCol: import('vue').Ref<boolean>,
  *   useUnstableColResize?: import('vue').Ref<boolean>,
+ *   useIndexAutoWidth?: import('vue').Ref<boolean>,
  *   demoIndexOffset: import('vue').Ref<number>,
  *   useImportanceSorter: import('vue').Ref<boolean>,
  *   useSortByCol: import('vue').Ref<boolean>,
@@ -509,6 +510,18 @@ function applyColumnStyleOverrides(result, opts) {
         return { ...c, index: opts.demoIndexOffset.value };
 
       return c;
+    });
+  }
+
+  if (opts.useIndexAutoWidth?.value) {
+    overridden = overridden.map((c) => {
+      if (c.type !== COL_TYPES.INDEX) return c;
+
+      const next = { ...c };
+
+      delete next.width;
+
+      return next;
     });
   }
 
@@ -863,6 +876,7 @@ function applyHeaderOverflowTooltip(result, opts) {
  *   useColumnRowSpan: import('vue').Ref<boolean>,
  *   useMaxWidthCol: import('vue').Ref<boolean>,
  *   useUnstableColResize?: import('vue').Ref<boolean>,
+ *   useIndexAutoWidth?: import('vue').Ref<boolean>,
  *   demoIndexOffset: import('vue').Ref<number>,
  *   showCustomFilterMenu: import('vue').Ref<boolean>,
  *   useFnFilterCol: import('vue').Ref<boolean>,
