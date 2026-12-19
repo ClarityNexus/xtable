@@ -325,7 +325,7 @@ describe('渲染效果（组件级）', () => {
     wrapper.unmount();
   });
 
-  it('滚动中多行 ellipsis 改走纯文本，停下后恢复 Typography', async () => {
+  it('滚动中多行 ellipsis 仍挂 Typography', async () => {
     const wrapper = mountTable({
       data: Array.from({ length: 40 }, (_, i) => ({
         id: String(i),
@@ -353,17 +353,12 @@ describe('渲染效果（组件级）', () => {
     expect(wrapper.find('.clarity-xtable--grid').classes()).toContain(
       'clarity-xtable--scrolling',
     );
-    expect(body.find('.clarity-typography').exists()).toBe(false);
-
-    await new Promise((resolve) => setTimeout(resolve, 160));
-    await flush();
-
     expect(body.find('.clarity-typography').exists()).toBe(true);
 
     wrapper.unmount();
   });
 
-  it('滚动中自定义 render 改走展示文本，停下后恢复节点', async () => {
+  it('滚动中自定义 render 仍显示原节点', async () => {
     const wrapper = mountTable({
       data: Array.from({ length: 40 }, (_, i) => ({
         id: String(i),
@@ -398,12 +393,6 @@ describe('渲染效果（组件级）', () => {
     expect(wrapper.find('.clarity-xtable--grid').classes()).toContain(
       'clarity-xtable--scrolling',
     );
-    expect(body.find('.status-tag').exists()).toBe(false);
-    expect(body.find('td[data-v-col-key="status"]').text()).toBe('on');
-
-    await new Promise((resolve) => setTimeout(resolve, 160));
-    await flush();
-
     expect(body.find('.status-tag').exists()).toBe(true);
     expect(body.find('td[data-v-col-key="status"]').text()).toBe('on-tag');
 

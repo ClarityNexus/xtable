@@ -86,18 +86,14 @@ function renderCellContent({
     return renderIndexCell({ ctx, row, column, rowIndex, dataIndex });
   }
 
-  const lite = ctx.layout.isScrolling?.value === true;
-
-  const prefix = lite
-    ? null
-    : ctx.shell.host?.runFirst?.('cell.prefix', {
-        row,
-        column,
-        rowIndex,
-        dataIndex,
-        columnIndex,
-        columnKey,
-      });
+  const prefix = ctx.shell.host?.runFirst?.('cell.prefix', {
+    row,
+    column,
+    rowIndex,
+    dataIndex,
+    columnIndex,
+    columnKey,
+  });
 
   const content = renderDataCell({
     ctx,

@@ -96,15 +96,6 @@ function renderPlainText(text) {
 }
 
 /**
- * 滚动中走轻量单元格：自定义渲染改回格式化文本，formatter 仍执行
- * @param {{layout?: {isScrolling?: {value?: boolean}}}} ctx - 表体布局上下文
- * @returns {boolean} 当前是否处于滚动轻量路径
- */
-function isLiteScrolling(ctx) {
-  return ctx.layout?.isScrolling?.value === true;
-}
-
-/**
  * 渲染需布局测量的文本，并将列级提示格式化结果合入省略配置
  * @param {{
  *   ellipsisPropsObj: {
@@ -229,9 +220,7 @@ function renderDisplayContent({
     tableFormatter: ctx.shell.props.formatter,
   });
 
-  const lite = isLiteScrolling(ctx);
-
-  if (!lite && typeof ctx.shell.props.renderCell === 'function') {
+  if (typeof ctx.shell.props.renderCell === 'function') {
     return ctx.shell.props.renderCell({ row, column, value: displayValue });
   }
 
@@ -240,20 +229,18 @@ function renderDisplayContent({
     column.cellEmptyText ?? ctx.shell.props.cellEmptyText,
   );
 
-  if (!lite) {
-    const content = ctx.shell.host?.run?.('cell.displayContent', textContent, {
-      row,
-      column,
-      value,
-      rowIndex: effectiveRowIndex,
-      dataIndex: effectiveRowIndex,
-      columnKey,
-    });
+  const content = ctx.shell.host?.run?.('cell.displayContent', textContent, {
+    row,
+    column,
+    value,
+    rowIndex: effectiveRowIndex,
+    dataIndex: effectiveRowIndex,
+    columnKey,
+  });
 
-    if (content !== undefined && content !== textContent) return content;
-  }
+  if (content !== undefined && content !== textContent) return content;
 
-  if (lite || !needsMeasureTypography(ellipsisPropsObj)) {
+  if (!needsMeasureTypography(ellipsisPropsObj)) {
     return textContent ?? '';
   }
 
@@ -284,77 +271,6 @@ export function renderDragCell(ctx, row, column) {
 }
 
 /**
- * 选择列级自定义渲染、插件渲染或格式化文本；滚动中跳过自定义节点
- * @param {{
- *   ctx: object,
- *   row: object,
- *   column: object,
- *   rowIndex: number,
- *   columnIndex: number,
- *   columnKey: *,
- *   dataIndex?: number,
- *   lite: boolean,
- *   effectiveRowIndex: number
- * }} options - 单元格作用域与是否处于滚动轻量路径
- * @returns {import('vue').VNodeChild} 自定义节点或格式化内容
- */
-function resolveDefaultCellContent({
-  ctx,
-  row,
-  column,
-  rowIndex,
-  columnIndex,
-  columnKey,
-  dataIndex,
-  lite,
-  effectiveRowIndex,
-}) {
-  if (!lite && typeof column.render === 'function') {
-    return (
-      <RenderCell
-        renderer={column.render}
-        row={row}
-        column={column}
-        index={effectiveRowIndex}
-      />
-    );
-  }
-
-  if (!lite && typeof column.renderCell === 'function') {
-    return (
-      <RenderCell
-        renderer={column.renderCell}
-        row={row}
-        column={column}
-        index={effectiveRowIndex}
-      />
-    );
-  }
-
-  if (!lite) {
-    const pluginContent = ctx.shell.host?.runFirst?.('cell.renderer', {
-      row,
-      column,
-      rowIndex: effectiveRowIndex,
-      dataIndex: effectiveRowIndex,
-      columnIndex,
-      columnKey,
-    });
-
-    if (pluginContent != null) return pluginContent;
-  }
-
-  return renderDisplayContent({
-    ctx,
-    row,
-    column,
-    rowIndex,
-    dataIndex,
-    columnKey,
-  });
-}
-
-/**
  * 组合拖拽手柄、树形装饰和列级或插件提供的数据内容
  * @param {{
  *   ctx: object,
@@ -377,10 +293,7 @@ function renderDefaultCell({
   columnKey,
   dataIndex,
 }) {
-  const lite = isLiteScrolling(ctx);
-
-  const dragHandle =
-    !lite && column.drag ? renderDragCell(ctx, row, column) : null;
+  const dragHandle = column.drag ? renderDragCell(ctx, row, column) : null;
 
   const effectiveColumnIndex = column[COLUMN_INDEX] ?? columnIndex;
 
@@ -392,17 +305,45 @@ function renderDefaultCell({
     effectiveColumnIndex,
   );
 
-  const content = resolveDefaultCellContent({
-    ctx,
-    row,
-    column,
-    rowIndex,
-    columnIndex,
-    columnKey,
-    dataIndex,
-    lite,
-    effectiveRowIndex,
-  });
+  let content;
+
+  if (typeof column.render === 'function') {
+    content = (
+      <RenderCell
+        renderer={column.render}
+        row={row}
+        column={column}
+        index={effectiveRowIndex}
+      />
+    );
+  } else if (typeof column.renderCell === 'function') {
+    content = (
+      <RenderCell
+        renderer={column.renderCell}
+        row={row}
+        column={column}
+        index={effectiveRowIndex}
+      />
+    );
+  } else {
+    content =
+      ctx.shell.host?.runFirst?.('cell.renderer', {
+        row,
+        column,
+        rowIndex: effectiveRowIndex,
+        dataIndex: effectiveRowIndex,
+        columnIndex,
+        columnKey,
+      }) ??
+      renderDisplayContent({
+        ctx,
+        row,
+        column,
+        rowIndex,
+        dataIndex,
+        columnKey,
+      });
+  }
 
   if (!dragHandle && !indentSpan && !treeIcon) return content;
 
