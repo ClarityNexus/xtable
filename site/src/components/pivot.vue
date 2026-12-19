@@ -17,25 +17,20 @@ import {
   clonePivotConfig,
   pivotColumnValueIds,
   pivotBaseOptions,
-} from '@claritynexus/plugin-pivot/utils/pivot';
-import {
   PivotChart as PivotSeriesChart,
   PivotWorkbench,
   PivotMemberSettings,
   PivotFilterSettings,
-} from '@claritynexus/plugin-pivot';
-import {
   createPivotReportStorage,
   filterPivotReportSource,
-} from '@claritynexus/plugin-pivot/utils/pivot-report';
+} from '@claritynexus/plugin-pivot';
 import {
   getPivotDimensions,
   isPivotTotal,
   isPivotSubtotal,
   isPivotParent,
 } from '@claritynexus/plugin-pivot/utils/pivot-row-meta';
-import { generatePivotChartCsv } from '@claritynexus/plugin-export/utils/pivot-chart-csv';
-import { saveBlob } from '@claritynexus/plugin-export/utils/download';
+import { generatePivotChartCsv, saveBlob } from '@claritynexus/plugin-export';
 import { generateRows } from '../utils/data-generator';
 import { createDataTask } from '../hooks/state/create-data-task';
 import Layout from './layout.vue';

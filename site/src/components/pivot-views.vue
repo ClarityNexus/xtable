@@ -4,7 +4,7 @@ import { useUI } from '@claritynexus/shared';
 import {
   serializePivotView,
   deserializePivotView,
-} from '@claritynexus/plugin-pivot/utils/pivot-view';
+} from '@claritynexus/plugin-pivot';
 import PanelGroup from './panel-group.vue';
 import FieldBlock from './field-block.vue';
 import ButtonGroup from './button-group.vue';
