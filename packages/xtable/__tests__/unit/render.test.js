@@ -1,7 +1,9 @@
+import { ref, h, Fragment } from 'vue';
 import {
   resolveDisplayValue,
   resolveCellStyleAndClass,
 } from '../../src/utils/cell';
+import { renderDataCell } from '../../src/components/body-td-content';
 import { flush } from './helpers/async';
 import {
   makeRows,
@@ -361,6 +363,95 @@ describe('渲染效果（组件级）', () => {
     wrapper.unmount();
   });
 
+  it('滚动中自定义 render 改走展示文本，停下后恢复节点', async () => {
+    const wrapper = mountTable({
+      data: Array.from({ length: 40 }, (_, i) => ({
+        id: String(i),
+        status: 'on',
+      })),
+      columns: [
+        {
+          prop: 'status',
+          label: '状态',
+          key: 'status',
+          render: ({ row }) =>
+            h('span', { class: 'status-tag' }, `${row.status}-tag`),
+        },
+      ],
+      height: 200,
+      virtualScrollY: true,
+    });
+
+    await flush();
+
+    const body = wrapper.find('.clarity-xtable--body-wrapper');
+
+    expect(body.find('.status-tag').exists()).toBe(true);
+    expect(body.find('td[data-v-col-key="status"]').text()).toBe('on-tag');
+
+    Object.defineProperty(body.element, 'clientHeight', { value: 200 });
+    Object.defineProperty(body.element, 'clientWidth', { value: 600 });
+    body.element.scrollTop = 80;
+    await body.trigger('scroll');
+    await flush();
+
+    expect(wrapper.find('.clarity-xtable').classes()).toContain(
+      'clarity-xtable--scrolling',
+    );
+    expect(body.find('.status-tag').exists()).toBe(false);
+    expect(body.find('td[data-v-col-key="status"]').text()).toBe('on');
+
+    await new Promise((resolve) => setTimeout(resolve, 160));
+    await flush();
+
+    expect(body.find('.status-tag').exists()).toBe(true);
+    expect(body.find('td[data-v-col-key="status"]').text()).toBe('on-tag');
+
+    wrapper.unmount();
+  });
+
+  it('滚动中 formatter 文本保持格式化结果', async () => {
+    const wrapper = mountTable({
+      data: Array.from({ length: 40 }, (_, i) => ({
+        id: String(i),
+        category: 'home',
+      })),
+      columns: [
+        {
+          prop: 'category',
+          label: '品类',
+          key: 'category',
+          formatter: (_row, _col, val) => `${val}-label`,
+        },
+      ],
+      height: 200,
+      virtualScrollY: true,
+    });
+
+    await flush();
+
+    const body = wrapper.find('.clarity-xtable--body-wrapper');
+
+    expect(body.find('td[data-v-col-key="category"]').text()).toBe(
+      'home-label',
+    );
+
+    Object.defineProperty(body.element, 'clientHeight', { value: 200 });
+    Object.defineProperty(body.element, 'clientWidth', { value: 600 });
+    body.element.scrollTop = 80;
+    await body.trigger('scroll');
+    await flush();
+
+    expect(wrapper.find('.clarity-xtable').classes()).toContain(
+      'clarity-xtable--scrolling',
+    );
+    expect(body.find('td[data-v-col-key="category"]').text()).toBe(
+      'home-label',
+    );
+
+    wrapper.unmount();
+  });
+
   it('多行 ellipsis 仍挂 Typography', async () => {
     const wrapper = mountTable({
       data: [{ id: '1', name: '甲' }],
@@ -477,5 +568,3 @@ describe('加载状态（组件级）', () => {
     wrapper.unmount();
   });
 });
-import { ref, h, Fragment } from 'vue';
-import { renderDataCell } from '../../src/components/body-td-content';
