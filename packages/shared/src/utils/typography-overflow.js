@@ -1,4 +1,4 @@
-import { getPadding } from './dom';
+import { getPadding } from './dom-geom';
 
 /**
  * 在容差之外比较两个尺寸，避免子像素误差误判溢出

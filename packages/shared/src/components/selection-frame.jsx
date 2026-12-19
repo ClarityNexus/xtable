@@ -1,5 +1,10 @@
 import { ref, watch, onMounted, onBeforeUnmount, nextTick } from 'vue';
-import { resolveColumnKey, resolveRowDataIndex } from '../utils/dom';
+import {
+  resolveColumnKey,
+  resolveRowDataIndex,
+  VIRTUAL_SPAN_ROW_ATTR,
+  VIRTUAL_COL_KEY_ATTR,
+} from '../utils/dom-attr';
 import { rAF, cAF } from '../utils/raf';
 
 /**
@@ -44,7 +49,7 @@ function unionRect(host, cells, current) {
 
     const key = resolveColumnKey(td);
 
-    const inRow = td.hasAttribute('data-v-span-row')
+    const inRow = td.hasAttribute(VIRTUAL_SPAN_ROW_ATTR)
       ? Number(td.dataset.vSpanRow) <= current.rowEnd &&
         Number(td.dataset.vSpanEndRow) > current.rowStart
       : row >= current.rowStart && row <= current.rowEnd;
@@ -172,7 +177,7 @@ export default {
       if (!refresh && cellsCache && cellsHost === host) return cellsCache;
 
       cellsHost = host;
-      cellsCache = host.querySelectorAll('tbody td[data-v-col-key]');
+      cellsCache = host.querySelectorAll(`tbody td[${VIRTUAL_COL_KEY_ATTR}]`);
 
       return cellsCache;
     }

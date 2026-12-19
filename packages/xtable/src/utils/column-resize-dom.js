@@ -1,4 +1,4 @@
-import { escapeCssAttr } from '@claritynexus/shared';
+import { escapeCssAttr, VIRTUAL_COL_KEY_ATTR } from '@claritynexus/shared';
 import { queryAllCached } from './dom-query-cache';
 
 /** 列宽拖拽辅助线的类名 */
@@ -8,7 +8,7 @@ export const CLS_COL_GUIDE = 'clarity-xtable--col-resize-guide';
 export const CLS_RESIZING_COL = 'clarity-xtable-resizing-col';
 
 /** 表头、单元格与列宽节点保存列标识的属性 */
-export const ATTR_COL_KEY = 'data-v-col-key';
+export const ATTR_COL_KEY = VIRTUAL_COL_KEY_ATTR;
 
 /** 标记表头是否允许调整列宽的属性 */
 export const ATTR_RESIZABLE = 'data-v-col-resizable';

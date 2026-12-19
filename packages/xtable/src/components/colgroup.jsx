@@ -1,5 +1,9 @@
 import { computed } from 'vue';
-import { COLUMN_INDEX, getColumnKey } from '@claritynexus/shared';
+import {
+  COLUMN_INDEX,
+  getColumnKey,
+  VIRTUAL_COL_KEY_ATTR,
+} from '@claritynexus/shared';
 import { VIRTUAL_SPACER, VIRTUAL_SPACER_WIDTH } from '../constants/column';
 import { resolveColumnWidth, toPxWidth } from '../utils/column-width';
 
@@ -72,7 +76,7 @@ export default {
             ) : (
               <col
                 key={c.key}
-                data-v-col-key={c.key}
+                {...{ [VIRTUAL_COL_KEY_ATTR]: c.key }}
                 style={{
                   width: toPxWidth(c.width),
                   minWidth: c.minWidth ? toPxWidth(c.minWidth) : undefined,

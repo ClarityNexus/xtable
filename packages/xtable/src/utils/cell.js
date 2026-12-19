@@ -5,13 +5,22 @@ import {
   getPropValue,
   resolveColumnKey,
   resolveRowDataIndex,
+  resolveRowKey,
   resolveSpanDataIndex,
+  VIRTUAL_COL_KEY_ATTR,
+  VIRTUAL_SPAN_ROW_ATTR,
+  VIRTUAL_ROW_KEY_ATTR,
 } from '@claritynexus/shared';
 import { getLabelsByOptions } from './get';
 import { getNestedValue } from './row';
 import { queryAllCached } from './dom-query-cache';
 
-export { resolveColumnKey, resolveRowDataIndex, resolveSpanDataIndex };
+export {
+  resolveColumnKey,
+  resolveRowDataIndex,
+  resolveRowKey,
+  resolveSpanDataIndex,
+};
 
 /**
  * 判断聚焦单元格是否允许显示焦点样式
@@ -294,7 +303,10 @@ export function resolveTooltipFormatterContent({
  * @returns {Element|null} 单元格节点
  */
 export function closestTableCell(el) {
-  return el?.closest?.('td[data-v-col-key], th[data-v-col-key]') ?? null;
+  return (
+    el?.closest?.(`td[${VIRTUAL_COL_KEY_ATTR}], th[${VIRTUAL_COL_KEY_ATTR}]`) ??
+    null
+  );
 }
 
 /**
@@ -336,7 +348,9 @@ export function rowCopyText(rowEl, row, columns) {
       const key = getColumnKey(col);
 
       const rendered = key
-        ? rowEl?.querySelector?.(`td[data-v-col-key="${escapeCssAttr(key)}"]`)
+        ? rowEl?.querySelector?.(
+            `td[${VIRTUAL_COL_KEY_ATTR}="${escapeCssAttr(key)}"]`,
+          )
         : null;
 
       if (rendered) return cellPlainText(rendered);
@@ -354,18 +368,10 @@ export function rowCopyText(rowEl, row, columns) {
  * @returns {Element|null} 行节点
  */
 export function closestBodyRow(el) {
-  return el?.closest?.('tr[data-v-row-key], [data-v-row-key]') ?? null;
-}
-
-/**
- * 读取行节点业务行键（不含合并 owner 回退）
- * @param {Element|null|undefined} rowEl - 行节点
- * @returns {string|null} 行键
- */
-export function resolveRowKey(rowEl) {
-  const key = rowEl?.getAttribute?.('data-v-row-key');
-
-  return key == null || key === '' ? null : key;
+  return (
+    el?.closest?.(`tr[${VIRTUAL_ROW_KEY_ATTR}], [${VIRTUAL_ROW_KEY_ATTR}]`) ??
+    null
+  );
 }
 
 /**
@@ -396,7 +402,7 @@ export function cellCoversSpanPosition(
   columnIndex,
   options = {},
 ) {
-  if (!cell?.hasAttribute?.('data-v-span-row')) return false;
+  if (!cell?.hasAttribute?.(VIRTUAL_SPAN_ROW_ATTR)) return false;
 
   const useFragment = options.useFragment !== false;
 
