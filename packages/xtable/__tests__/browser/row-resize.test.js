@@ -81,11 +81,11 @@ async function hoverRowEdge(row, cell) {
 }
 
 async function startRowDrag(row, cell) {
-  const point = edgePoint(row, cell);
+  const edge = edgePoint(row, cell);
+  const point = { x: Math.round(edge.x), y: Math.round(edge.y) };
 
   await userEvent.pointer({
-    target: row,
-    coords: point.relative,
+    coords: point,
     keys: '[MouseLeft>]',
   });
 
@@ -197,7 +197,7 @@ describe('行高调整', () => {
   it.each([
     ['默认尺寸', {}, 44],
     ['紧凑尺寸', { size: 'small' }, 28],
-  ])('%s下行高不小于主题默认行高', async (_label, props, expectedHeight) => {
+  ])('%s下拖动行高不小于默认值', async (_label, props, expectedHeight) => {
     const screen = await mountResizableTable(props);
     const row = rowByKey(screen.container);
     const cell = cellByKey(row);
@@ -213,7 +213,7 @@ describe('行高调整', () => {
     await expect.poll(() => row.style.height).toBe(`${expectedHeight}px`);
   });
 
-  it('覆盖主题变量后行高仍不小于 24px', async () => {
+  it('修改主题变量后拖动行底边不会小于 24px', async () => {
     const screen = await mountResizableTable();
     const tableElement = screen.container.querySelector('.clarity-xtable');
     const row = rowByKey(screen.container);
@@ -252,7 +252,7 @@ describe('行高调整', () => {
     );
   });
 
-  it('拖动冻结行后更新后续冻结行的粘性偏移', async () => {
+  it('调整冻结行高度后，下方冻结行的位置随之更新', async () => {
     const screen = await mountResizableTable({
       height: 220,
       data: makeRows(5),
@@ -281,7 +281,7 @@ describe('行高调整', () => {
     expect(nextFrozenRow.getBoundingClientRect().height).toBe(44);
   });
 
-  it('未命中行底边和分组行底边时不触发行高调整', async () => {
+  it('拖动行中间或分组行底边时不会调整行高', async () => {
     const screen = await mountResizableTable();
     const row = rowByKey(screen.container);
     const cell = cellByKey(row);
@@ -298,10 +298,12 @@ describe('行高调整', () => {
     expect(row.classList.contains(ROW_EDGE)).toBe(false);
     expect(guide.classList.contains(ROW_GUIDE_HOVER)).toBe(false);
 
-    const point = edgePoint(row, cell);
+    const point = {
+      x: Math.round(cellRect.left + cellRect.width / 2),
+      y: Math.round(rowRect.top + rowRect.height / 2),
+    };
     await userEvent.pointer({
-      target: row,
-      coords: { x: point.relative.x, y: rowRect.height / 2 },
+      coords: point,
       keys: '[MouseLeft>]',
     });
     await userEvent.pointer({ coords: { x: point.x, y: point.y + 30 } });
@@ -329,23 +331,22 @@ describe('行高调整', () => {
     const groupGuide = rowGuide(groupScreen.container);
     const groupRect = groupRow.getBoundingClientRect();
     const groupPoint = {
-      x: groupRect.width - 20,
-      y: groupRect.height - 3,
+      x: Math.round(groupRect.right - 20),
+      y: Math.round(groupRect.bottom - 3),
     };
 
-    await userEvent.pointer({ target: groupRow, coords: groupPoint });
+    await userEvent.pointer({ coords: groupPoint });
     expect(groupRow.classList.contains(ROW_EDGE)).toBe(false);
     expect(groupGuide.classList.contains(ROW_GUIDE_HOVER)).toBe(false);
 
     await userEvent.pointer({
-      target: groupRow,
       coords: groupPoint,
       keys: '[MouseLeft>]',
     });
     await userEvent.pointer({
       coords: {
-        x: groupRect.left + groupPoint.x,
-        y: groupRect.top + groupPoint.y + 30,
+        x: groupPoint.x,
+        y: groupPoint.y + 30,
       },
     });
     expect(document.documentElement.classList.contains(ROW_RESIZING)).toBe(
@@ -355,7 +356,7 @@ describe('行高调整', () => {
     await userEvent.pointer('[/MouseLeft]');
   });
 
-  it('交互控件覆盖行底边时不触发行高调整', async () => {
+  it('行底边被交互控件覆盖时不会调整行高', async () => {
     const screen = await mountResizableTable({
       columns: [
         {

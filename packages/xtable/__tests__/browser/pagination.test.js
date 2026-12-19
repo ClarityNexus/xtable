@@ -48,7 +48,7 @@ describe('表格分页', () => {
     await expect.element(previous).toBeDisabled();
   });
 
-  it('首页、末页和前后翻页更新可见行并派发页码事件', async () => {
+  it('点击首页、末页和前后翻页后更新数据并触发页码事件', async () => {
     const screen = await mountTable({
       props: {
         pager: true,
@@ -212,7 +212,7 @@ describe('表格分页', () => {
       .toBeDisabled();
   });
 
-  it('空数据时分页范围文本显示共 0 条及对应区间', async () => {
+  it('没有数据时分页文字显示共 0 条和对应范围', async () => {
     const screen = await mountTable({
       props: {
         pager: true,
@@ -292,7 +292,7 @@ describe('表格分页', () => {
     expect(screen.emitted('size-change')).toBeUndefined();
   });
 
-  it('切换每页条数时更新数据并派发页码和条数事件', async () => {
+  it('切换每页条数时更新数据并触发页码和条数事件', async () => {
     const screen = await mountTable({
       props: {
         pager: true,
@@ -430,7 +430,7 @@ describe('分页与数据源公开 API', () => {
       .toEqual(replacement.map((row) => row.name));
   });
 
-  it('自定义分页字段映射支持跳页、重置及属性更新', async () => {
+  it('自定义分页字段后仍能跳页、重置和更新分页属性', async () => {
     const { container, tableRef, state, getByRole } = await mountPagination({
       data: makeRows(12),
       fields: { pageNo: 'currentPage', pageSize: 'perPage' },
@@ -469,7 +469,7 @@ describe('分页与数据源公开 API', () => {
     ['first', ['产品1', '产品2']],
     ['current', ['产品3', '产品4']],
   ])(
-    '受控筛选变化时 %s 策略显示对应的当前页数据',
+    '外部修改筛选条件后，%s 策略显示对应页的数据',
     async (strategy, expected) => {
       const data = makeRows(8).map((row, index) => ({
         ...row,
@@ -514,7 +514,7 @@ describe('分页与数据源公开 API', () => {
     ['first', ['产品8', '产品7']],
     ['current', ['产品6', '产品5']],
   ])(
-    '受控排序变化时 %s 策略显示对应的当前页数据',
+    '外部修改排序条件后，%s 策略显示对应页的数据',
     async (strategy, expected) => {
       const data = makeRows(8).map((row, index) => ({
         ...row,
@@ -577,7 +577,7 @@ describe('分页与数据源公开 API', () => {
     expect(visibleNames(container)).toEqual(['产品3']);
   });
 
-  it('远程分页通知父组件且不对服务端当前页数据再次切片', async () => {
+  it('远程翻页时通知父组件，不再对服务端数据分页', async () => {
     const {
       container,
       state,
@@ -619,7 +619,7 @@ describe('分页与数据源公开 API', () => {
     expect(updatePage).toHaveBeenCalledTimes(2);
   });
 
-  it('远程修改每页条数时派发页码及条数事件且保留当前服务端数据', async () => {
+  it('远程切换每页条数时触发事件并保留当前服务端数据', async () => {
     const {
       container,
       getByRole,
@@ -649,7 +649,7 @@ describe('分页与数据源公开 API', () => {
     expect(visibleNames(container)).toEqual(['产品3', '产品4']);
   });
 
-  it.fails('未回写页码时切换每页条数后应从通知的首页继续翻页', async () => {
+  it.fails('父组件未更新页码时，切换条数后从首页继续翻页', async () => {
     const { getByRole, pageChange } = await mountPagination({
       remote: true,
       data: makeRows(2, 3),

@@ -31,11 +31,11 @@ function columnElements(container, key) {
 async function startDrag(handle) {
   const rect = handle.getBoundingClientRect();
   const coords = {
-    x: rect.left + rect.width / 2,
-    y: rect.top + rect.height / 2,
+    x: Math.round(rect.left + rect.width / 2),
+    y: Math.round(rect.top + rect.height / 2),
   };
 
-  await userEvent.pointer({ target: handle, keys: '[MouseLeft>]' });
+  await userEvent.pointer({ coords, keys: '[MouseLeft>]' });
 
   return coords;
 }
@@ -109,7 +109,7 @@ describe('列宽调整', () => {
     ['最小', -100, 100, 50],
     ['最大', 100, 200, 250],
   ])(
-    '拖动超过%s列宽时限制宽度并报告原始值',
+    '拖动列宽超过%s限制时，保持在限制范围内并报告原始宽度',
     async (_label, distance, expectedWidth, rawWidth) => {
       const onUnstableColumnResize = vi.fn();
       const onHeaderDragend = vi.fn();

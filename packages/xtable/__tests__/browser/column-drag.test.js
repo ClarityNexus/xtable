@@ -152,13 +152,12 @@ async function movePointer(from, to, steps = 12) {
 async function startDrag(element) {
   const rect = element.getBoundingClientRect();
   const start = {
-    x: rect.left + rect.width / 2,
-    y: rect.top + rect.height / 2,
+    x: Math.round(rect.left + rect.width / 2),
+    y: Math.round(rect.top + rect.height / 2),
   };
 
   await userEvent.pointer({
-    target: element,
-    coords: { x: rect.width / 2, y: rect.height / 2 },
+    coords: start,
     keys: '[MouseLeft>]',
   });
 
@@ -282,7 +281,7 @@ describe('列拖拽排序', () => {
     expectNoDragClasses(container);
   });
 
-  it('拖到固定列上时清除目标提示并取消重排', async () => {
+  it('拖到固定列上时隐藏目标提示并取消排序', async () => {
     const onColumnDragSort = vi.fn();
     const screen = await mountColumnTable({
       columns: FIXED_COLUMNS,
@@ -389,7 +388,7 @@ describe('列拖拽排序', () => {
     expectNoDragClasses(container);
   });
 
-  it('动态开启和关闭列拖拽时绑定并移除排序能力', async () => {
+  it('开启列拖拽后可以排序，关闭后不能排序', async () => {
     const onColumnDragSort = vi.fn();
     const screen = await mountColumnTable({
       columnDrag: false,

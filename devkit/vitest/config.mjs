@@ -73,7 +73,7 @@ export const packageAliasSets = {
  * @param {import('vitest/config').UserConfig['test']} [testOptions] - Vitest 测试选项
  * @returns {import('vitest/config').UserConfig} Vitest 用户配置
  */
-function createConfig(packages, testOptions = {}) {
+function createConfig(packages, testOptions) {
   return {
     server: {
       fs: { allow: [fileURLToPath(new URL('../..', import.meta.url))] },

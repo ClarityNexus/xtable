@@ -62,7 +62,7 @@ async function waitForTracks(container) {
 }
 
 describe('表格滚动条', () => {
-  it('横向和纵向内容溢出时显示滚动条并同步滑块与表头', async () => {
+  it('内容超出表格时显示滚动条，滚动后表头和滑块同步', async () => {
     const { container } = await mountScrollableTable();
 
     const header = container.querySelector('.clarity-xtable--header-wrapper');
@@ -113,13 +113,13 @@ describe('表格滚动条', () => {
     const vThumb = container.querySelector(SCROLLBAR.vThumb);
     const hThumb = container.querySelector(SCROLLBAR.hThumb);
     const vRect = vThumb.getBoundingClientRect();
-    const vStartX = vRect.left + vRect.width / 2;
-    const vStartY = vRect.top + vRect.height / 2;
-    const hRect = hThumb.getBoundingClientRect();
-    const hStartX = hRect.left + hRect.width / 2;
-    const hStartY = hRect.top + hRect.height / 2;
+    const vStartX = Math.round(vRect.left + vRect.width / 2);
+    const vStartY = Math.round(vRect.top + vRect.height / 2);
 
-    await userEvent.pointer({ target: vThumb, keys: '[MouseLeft>]' });
+    await userEvent.pointer({
+      coords: { x: vStartX, y: vStartY },
+      keys: '[MouseLeft>]',
+    });
     await expect
       .poll(() => vThumb.classList.contains(SCROLLBAR.vDragging))
       .toBe(true);
@@ -133,7 +133,13 @@ describe('表格滚动条', () => {
       .poll(() => vThumb.classList.contains(SCROLLBAR.vDragging))
       .toBe(false);
 
-    await userEvent.pointer({ target: hThumb, keys: '[MouseLeft>]' });
+    const hRect = hThumb.getBoundingClientRect();
+    const hStartX = Math.round(hRect.left + hRect.width / 2);
+    const hStartY = Math.round(hRect.top + hRect.height / 2);
+    await userEvent.pointer({
+      coords: { x: hStartX, y: hStartY },
+      keys: '[MouseLeft>]',
+    });
     await expect
       .poll(() => hThumb.classList.contains(SCROLLBAR.hDragging))
       .toBe(true);
@@ -195,7 +201,7 @@ describe('表格滚动条', () => {
     await expect.poll(() => Math.abs(header.scrollLeft)).toBeLessThanOrEqual(1);
   });
 
-  it('仅在内容溢出的方向显示对应滚动条', async () => {
+  it('只在内容超出的方向显示滚动条', async () => {
     const screen = await mountScrollableTable({
       data: makeRows(1),
       columns: narrowColumns(),
@@ -242,7 +248,7 @@ describe('表格滚动条', () => {
       .toBeNull();
   });
 
-  it('置顶横向滚动条时调整轨道位置并切换根类名', async () => {
+  it('切换横向滚动条位置时同步调整纵向轨道', async () => {
     const screen = await mountScrollableTable({
       reverseHorizontalScrollbar: true,
     });

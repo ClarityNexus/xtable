@@ -82,15 +82,15 @@ async function movePointer(from, to, steps = 12) {
 }
 
 async function startDrag(handle) {
+  await userEvent.hover(handle);
   const rect = handle.getBoundingClientRect();
   const start = {
-    x: rect.left + rect.width / 2,
-    y: rect.top + rect.height / 2,
+    x: Math.round(rect.left + rect.width / 2),
+    y: Math.round(rect.top + rect.height / 2),
   };
 
   await userEvent.pointer({
-    target: handle,
-    coords: { x: rect.width / 2, y: rect.height / 2 },
+    coords: start,
     keys: '[MouseLeft>]',
   });
 
@@ -111,7 +111,7 @@ async function dragHandleTo(sourceHandle, targetHandle, offsetY = 0) {
 }
 
 describe('行拖拽排序', () => {
-  it('拖动行拖到下方向时更新可见顺序并派发排序事件', async () => {
+  it('向下拖动行后更新顺序并触发排序事件', async () => {
     const onRowDragSort = vi.fn();
     const screen = await mountDraggableTable({ onRowDragSort });
     const sourceRow = rowByKey(screen.container, 'r1');
@@ -152,7 +152,7 @@ describe('行拖拽排序', () => {
     ).toHaveLength(0);
   });
 
-  it('拖动行拖到上方向时插入目标行之前', async () => {
+  it('向上拖动行后插入目标行之前', async () => {
     const onRowDragSort = vi.fn();
     const screen = await mountDraggableTable({ onRowDragSort });
 
@@ -171,7 +171,7 @@ describe('行拖拽排序', () => {
     expect(onRowDragSort).toHaveBeenCalledWith('r4', 'r2', false);
   });
 
-  it('非拖拽手柄按下不会启动排序', async () => {
+  it('按住拖拽手柄以外的位置不会启动排序', async () => {
     const onRowDragSort = vi.fn();
     const screen = await mountDraggableTable({ onRowDragSort });
     const sourceRow = rowByKey(screen.container, 'r1');
@@ -223,7 +223,7 @@ describe('行拖拽排序', () => {
     expect(onRowDragSort).toHaveBeenCalledWith('r1', 'r3', true);
   });
 
-  it('动态开启和关闭行拖拽时绑定并移除排序能力', async () => {
+  it('开启行拖拽后可以排序，关闭后不能排序', async () => {
     const onRowDragSort = vi.fn();
     const screen = await mountDraggableTable({
       rowDrag: false,
@@ -276,7 +276,7 @@ describe('行拖拽排序', () => {
     expect(onRowDragSort).toHaveBeenCalledTimes(1);
   });
 
-  it('拖动分组头时整组移动并派发分组拖拽事件', async () => {
+  it('拖动分组头时整组移动并触发分组拖拽事件', async () => {
     const onRowDragSort = vi.fn();
     const screen = await mountDraggableTable({
       onRowDragSort,

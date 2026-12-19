@@ -6,7 +6,6 @@
   "scripts": {
     "dev": "pnpm --filter @claritynexus/site dev",
     "test": "vitest run --config devkit/vitest/config.mjs",
-    "test:ui": "vitest run --config devkit/vitest/config.mjs --browser.headless=false",
     "test:unit": "pnpm test --project unit",
     "test:browser": "pnpm test --project browser",
     "test:browser:ui": "vitest watch --config devkit/vitest/config.mjs --project browser --browser.headless=false",
