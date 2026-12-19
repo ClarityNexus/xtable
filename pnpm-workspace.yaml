@@ -2,8 +2,20 @@ packages:
   - 'packages/*'
   - 'site'
   - 'devkit'
+catalog:
+  '@vitest/browser-playwright': 5.1.2
+  vitest: 5.1.2
+  vitest-browser-vue: 3.1.0
+overrides:
+  cross-spawn: 7.1.1
+  esbuild: 0.25.12
+  glob: 14.0.6
+  minimatch@3: 3.1.5
+  minimatch@>=7: 11.0.18
+  serialize-javascript: 6.0.2
+  source-map-js: 1.3.0
+  tinypool: 2.1.2
+  ws: 8.23.0
 publicHoistPattern:
   - '*eslint*'
   - '*prettier*'
-catalog:
-  vitest: 5.1.2

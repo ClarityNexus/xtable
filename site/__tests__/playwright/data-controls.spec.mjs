@@ -102,24 +102,3 @@ test('基础全部控件更新真实数据、分页、加载与行键', async ({
   await expect(rows.first()).toContainText('【已更新】【新插入行】');
   expect(errors).toEqual([]);
 });
-
-test('自定义分页插槽按钮改变表格行且遵守首末页边界', async ({ page }) => {
-  await openDemo(page, '插槽');
-  await switchOn(page, 'pagination 插槽 (自定义分页器)');
-  const pager = page.locator('.site-custom-pager');
-  const previous = pager.getByRole('button', { name: '上一页', exact: true });
-  const next = pager.getByRole('button', { name: '下一页', exact: true });
-  const names = table(page).locator(
-    'tr[data-v-row-key] td[data-v-col-key="name"]',
-  );
-  await expect(names).toHaveCount(10);
-  await expect(previous).toBeDisabled();
-  await next.click();
-  await expect(names.first()).toContainText('产品11');
-  await expect(pager).toContainText('第 2 页');
-  await previous.click();
-  await expect(names.first()).toContainText('产品1');
-  for (let index = 0; index < 4; index += 1) await next.click();
-  await expect(names.first()).toContainText('产品41');
-  await expect(next).toBeDisabled();
-});

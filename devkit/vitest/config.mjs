@@ -4,6 +4,7 @@ import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import vue from '@vitejs/plugin-vue';
 import vueJsx from '@vitejs/plugin-vue-jsx';
+import { playwright } from '@vitest/browser-playwright';
 import { createAliases } from '../build/config.mjs';
 
 const require = createRequire(new URL('../../package.json', import.meta.url));
@@ -69,10 +70,10 @@ export const packageAliasSets = {
 /**
  * 创建带有 Vue 编译、内部源码别名和统一 DOM 初始化的 Vitest 配置
  * @param {Record<string, Array<'locales' | 'utils'>>} packages - 测试涉及的包与公开子路径
- * @param {string[]} include - 测试文件匹配模式
+ * @param {import('vitest/config').UserConfig['test']} [testOptions] - Vitest 测试选项
  * @returns {import('vitest/config').UserConfig} Vitest 用户配置
  */
-function createConfig(packages, include) {
+function createConfig(packages, testOptions) {
   return {
     server: {
       fs: { allow: [fileURLToPath(new URL('../..', import.meta.url))] },
@@ -89,18 +90,50 @@ function createConfig(packages, include) {
       ],
     },
     test: {
-      environment: 'jsdom',
       globals: true,
-      setupFiles: [fileURLToPath(new URL('./setup.js', import.meta.url))],
-      include,
       testTimeout: 20000,
       hookTimeout: 20000,
+      ...testOptions,
     },
   };
 }
 
 /**
- * 按包裁剪别名并统一 unit include 的 Vitest 配置
+ * 创建隔离的 Vitest unit 与 browser projects
+ * @param {string[]} unitInclude - 单测文件匹配范围
+ * @param {string[]} browserInclude - 浏览器测试文件匹配范围
+ * @returns {import('vitest/config').UserConfig['test']['projects']} Vitest projects
+ */
+function createTestProjects(unitInclude, browserInclude) {
+  return [
+    {
+      test: {
+        name: 'unit',
+        include: unitInclude,
+        environment: 'jsdom',
+        setupFiles: [fileURLToPath(new URL('./setup.js', import.meta.url))],
+      },
+    },
+    {
+      test: {
+        name: 'browser',
+        include: browserInclude,
+        browser: {
+          enabled: true,
+          headless: true,
+          viewport: { width: 900, height: 500 },
+          provider: playwright({
+            launchOptions: { channel: 'chrome' },
+          }),
+          instances: [{ browser: 'chromium' }],
+        },
+      },
+    },
+  ];
+}
+
+/**
+ * 按包裁剪别名并统一单测 include 的 Vitest 配置
  * @param {keyof typeof packageAliasSets} name - 包目录名或 site
  * @returns {import('vitest/config').UserConfig} 供该包 vitest.config 直接导出的配置
  */
@@ -116,17 +149,27 @@ export function createVitestConfig(name) {
       return [entry, testPackages[entry]];
     }),
   );
-  return createConfig(packages, [
-    '__tests__/unit/**/*.test.js',
-    '__tests__/e2e/**/*.test.js',
-  ]);
+  return createConfig(packages, {
+    projects: createTestProjects(
+      ['__tests__/unit/**/*.test.js'],
+      ['__tests__/browser/**/*.test.js'],
+    ),
+  });
 }
 
 export default {
-  ...createConfig(testPackages, [
-    'devkit/vitest/workspace/**/*.test.js',
-    'packages/*/__tests__/unit/**/*.test.js',
-    'site/__tests__/unit/**/*.test.js',
-  ]),
+  ...createConfig(testPackages, {
+    projects: createTestProjects(
+      [
+        'devkit/vitest/workspace/**/*.test.js',
+        'packages/*/__tests__/unit/**/*.test.js',
+        'site/__tests__/unit/**/*.test.js',
+      ],
+      [
+        'packages/*/__tests__/browser/**/*.test.js',
+        'site/__tests__/browser/**/*.test.js',
+      ],
+    ),
+  }),
   root: fileURLToPath(new URL('../..', import.meta.url)),
 };

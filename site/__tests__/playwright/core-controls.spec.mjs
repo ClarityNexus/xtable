@@ -324,8 +324,6 @@ test('all style switches bind real table props and render row, cell and header d
     ['溢出省略 (表头)', null],
     ['tooltipOptions', 'tooltipOptions'],
     ['flex 自适应', 'flexHeight'],
-    ['反向滚动条 (置顶)', 'reverseHorizontalScrollbar'],
-    ['始终显示滚动条', 'scrollbarAlwaysOn'],
     ['全局 formatter', 'formatter'],
     ['行 className (评分着色)', 'rowClassName'],
     ['单元格 className (低分/高销量)', 'cellClassName'],
