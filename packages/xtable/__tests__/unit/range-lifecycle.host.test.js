@@ -24,7 +24,7 @@ describe('range lifecycle stress', () => {
     });
     await nextTick();
     await nextTick();
-    const root = wrapper.find('.clarity-xtable').element;
+    const root = wrapper.find('.clarity-xtable--grid').element;
     const scroller = root.querySelector('.clarity-xtable--body-wrapper');
     scroller.scrollTop = 120;
     const before = scroller.scrollTop;
@@ -90,7 +90,7 @@ describe('range lifecycle stress', () => {
     await nextTick();
     await nextTick();
     const table = wrapper.findComponent(ClarityTable);
-    const root = table.find('.clarity-xtable').element;
+    const root = table.find('.clarity-xtable--grid').element;
     const scroller = root.querySelector('.clarity-xtable--body-wrapper');
     scroller.getBoundingClientRect = () => ({
       top: 0,

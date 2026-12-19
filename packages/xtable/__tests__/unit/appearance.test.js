@@ -9,7 +9,7 @@ import {
 describe('功能：appearanceProps', () => {
   autoCleanupDom();
 
-  it('scopes spreadsheet appearance to wrapper and root and updates theme and size', async () => {
+  it('scopes spreadsheet appearance to the table root and updates theme and size', async () => {
     const wrapper = mountTable({
       data: makeRows(2),
       columns: baseColumns,
@@ -21,11 +21,12 @@ describe('功能：appearanceProps', () => {
     try {
       await flush();
       expect(wrapper.attributes('data-clarity-theme')).toBe('spreadsheet');
-      expect(wrapper.classes()).toContain('clarity-xtable--wrapper--small');
-      const root = wrapper.find('.clarity-xtable');
-      expect(root.attributes('data-clarity-theme')).toBe('spreadsheet');
+      expect(wrapper.classes()).toContain('clarity-xtable');
+      expect(wrapper.classes()).toContain('clarity-xtable--small');
+      const root = wrapper.find('.clarity-xtable--grid');
+      expect(root.attributes('data-clarity-theme')).toBeUndefined();
       expect(root.attributes('data-clarity-size')).toBeUndefined();
-      expect(root.classes()).toContain('clarity-xtable--small');
+      expect(root.classes()).not.toContain('clarity-xtable--small');
       expect(wrapper.find('.clarity-pager').exists()).toBe(true);
       expect(
         wrapper.find('.clarity-pager').attributes('data-clarity-theme'),
@@ -35,20 +36,18 @@ describe('功能：appearanceProps', () => {
       );
       await wrapper.setProps({ theme: 'default', size: 'large' });
       expect(wrapper.attributes('data-clarity-theme')).toBe('default');
-      expect(wrapper.classes()).toContain('clarity-xtable--wrapper--large');
-      expect(root.attributes('data-clarity-theme')).toBe('default');
+      expect(wrapper.classes()).toContain('clarity-xtable--large');
+      expect(root.classes()).not.toContain('clarity-xtable--large');
       expect(
         wrapper.find('.clarity-pager').attributes('data-clarity-theme'),
       ).toBe('default');
-      expect(root.classes()).toContain('clarity-xtable--large');
-      expect(root.classes()).not.toContain('clarity-xtable--small');
+      expect(wrapper.classes()).not.toContain('clarity-xtable--small');
       expect(wrapper.find('.clarity-pager').classes()).toContain(
         'clarity-pager--large',
       );
       await wrapper.setProps({ theme: 'spreadsheet', size: 'default' });
       expect(wrapper.attributes('data-clarity-theme')).toBe('spreadsheet');
-      expect(wrapper.classes()).not.toContain('clarity-xtable--wrapper--large');
-      expect(root.attributes('data-clarity-theme')).toBe('spreadsheet');
+      expect(wrapper.classes()).not.toContain('clarity-xtable--large');
       expect(root.classes()).not.toContain('clarity-xtable--large');
       expect(wrapper.find('.clarity-pager').classes()).not.toContain(
         'clarity-pager--large',

@@ -465,8 +465,7 @@ export function useTableRenderPipeline(options) {
 
   const tableClass = computed(() => {
     const base = [
-      'clarity-xtable',
-      `clarity-xtable--${props.size}`,
+      'clarity-xtable--grid',
       props.stripe && 'clarity-xtable--stripe',
       props.bordered && 'clarity-xtable--bordered',
       hasFixedLeft.value && 'clarity-xtable--has-fixed-left',

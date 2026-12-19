@@ -47,8 +47,8 @@ function rowSelector(rowKey) {
  */
 export function tableRootOf(ctx) {
   return (
-    ctx?.rowEl?.closest?.('.clarity-xtable') ||
-    ctx?.cell?.closest?.('.clarity-xtable') ||
+    ctx?.rowEl?.closest?.('.clarity-xtable--grid') ||
+    ctx?.cell?.closest?.('.clarity-xtable--grid') ||
     null
   );
 }

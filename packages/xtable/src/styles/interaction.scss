@@ -37,7 +37,7 @@
     padding-bottom: var(--clarity-xtable-scrollbar-size);
   }
 
-  &.clarity-xtable--scrollbar-x-top {
+  .clarity-xtable--grid.clarity-xtable--scrollbar-x-top {
     .clarity-xtable--body-outer:has(> .clarity-xtable--scrollbar-h-track) {
       padding-top: var(--clarity-xtable-scrollbar-size);
       padding-bottom: 0;

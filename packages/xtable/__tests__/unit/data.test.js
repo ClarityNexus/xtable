@@ -196,7 +196,7 @@ describe('功能：stateProps', () => {
         );
 
         await flush();
-        const root = wrapper.find('.clarity-xtable').element;
+        const root = wrapper.find('.clarity-xtable--grid').element;
         expect(update).toHaveBeenCalled();
         expect(root.hasAttribute('data-test-loading')).toBe(loading);
         update.mockClear();

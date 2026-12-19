@@ -60,7 +60,7 @@ describe('column optimization regressions', () => {
   it('remeasures edit revisions, viewport samples and resources, then releases listeners', async () => {
     vi.useFakeTimers();
     const root = document.createElement('div');
-    root.className = 'clarity-xtable';
+    root.className = 'clarity-xtable--grid';
     const cell = document.createElement('td');
     cell.setAttribute('data-v-col-key', 'name');
     const image = document.createElement('img');
@@ -160,7 +160,7 @@ describe('column optimization regressions', () => {
   it('default index sync-estimates by digits; custom index ratchets on viewport samples', async () => {
     vi.useFakeTimers();
     const root = document.createElement('div');
-    root.className = 'clarity-xtable';
+    root.className = 'clarity-xtable--grid';
     const cell = document.createElement('td');
     cell.setAttribute('data-v-col-key', 'idx');
     cell.textContent = '1';
@@ -241,7 +241,7 @@ describe('column optimization regressions', () => {
   it('measure fingerprint ignores formatter/render identity churn', async () => {
     vi.useFakeTimers();
     const root = document.createElement('div');
-    root.className = 'clarity-xtable';
+    root.className = 'clarity-xtable--grid';
     const measured = vi
       .spyOn(HTMLElement.prototype, 'getBoundingClientRect')
       .mockReturnValue({ width: 120 });
@@ -849,7 +849,7 @@ describe('column optimization regressions', () => {
 
   it('scans DOM once when autosizing all columns', () => {
     const root = document.createElement('div');
-    root.className = 'clarity-xtable';
+    root.className = 'clarity-xtable--grid';
     root.innerHTML =
       '<table><tbody><tr><td data-v-col-key="a">Alpha</td><td data-v-col-key="b">Beta</td></tr></tbody></table>';
     document.body.appendChild(root);

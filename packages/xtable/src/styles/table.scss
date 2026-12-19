@@ -9,7 +9,14 @@
 @use './table/drag-tree' as table_drag_tree;
 @use './table/empty-variant' as table_empty_variant;
 
+// 组件根：包裹表头插槽、表格网格与分页，并承载全部表格变量
 .clarity-xtable {
+  display: flex;
+  flex-direction: column;
+  gap: var(--clarity-xtable-gap);
+  font-family: var(--clarity-xtable-font-family);
+  color: var(--clarity-xtable-font-color);
+
   @include table_root.styles;
   @include table_header.styles;
   @include table_body.styles;
@@ -20,15 +27,8 @@
   @include table_expand_group.styles;
   @include table_drag_tree.styles;
   @include table_empty_variant.styles;
-}
 
-// ═══════════════════════════════════════════════════════════════════════════════
-// wrapper（包裹 clarity-xtable + pager 的外层 flex 容器）
-// ═══════════════════════════════════════════════════════════════════════════════
-.clarity-xtable--wrapper {
-  display: flex;
-  flex-direction: column;
-  gap: var(--clarity-xtable-gap);
-  font-family: var(--clarity-xtable-font-family);
-  color: var(--clarity-xtable-font-color);
+  &--grid {
+    @include table_root.table;
+  }
 }

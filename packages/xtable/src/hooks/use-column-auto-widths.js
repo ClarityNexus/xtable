@@ -285,7 +285,7 @@ export function useColumnAutoWidths({
       let active = true;
 
       const handleResourceLoad = (event) => {
-        if (event.target?.closest('.clarity-xtable') !== root) return;
+        if (event.target?.closest('.clarity-xtable--grid') !== root) return;
 
         resourceRevision.value += 1;
       };

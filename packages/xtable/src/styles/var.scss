@@ -50,6 +50,9 @@
     );
     --clarity-xtable-expanded-padding: 12px;
 
+    // 表格与分页之间的外围间距
+    --clarity-xtable-gap: 8px;
+
     // 图标
     --clarity-xtable-icon-opacity: 0.4;
     --clarity-xtable-icon-hover-opacity: 0.8;
@@ -80,10 +83,5 @@
     --clarity-xtable-row-height: 56px;
     --clarity-xtable-cell-line-height: 22px;
     --clarity-xtable-expanded-padding: 14px;
-  }
-
-  // 表格外围布局间距
-  :where(.clarity-xtable--wrapper) {
-    --clarity-xtable-gap: 8px;
   }
 }

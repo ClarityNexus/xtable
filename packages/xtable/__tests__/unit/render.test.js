@@ -350,7 +350,7 @@ describe('渲染效果（组件级）', () => {
     await body.trigger('scroll');
     await flush();
 
-    expect(wrapper.find('.clarity-xtable').classes()).toContain(
+    expect(wrapper.find('.clarity-xtable--grid').classes()).toContain(
       'clarity-xtable--scrolling',
     );
     expect(body.find('.clarity-typography').exists()).toBe(false);
@@ -395,7 +395,7 @@ describe('渲染效果（组件级）', () => {
     await body.trigger('scroll');
     await flush();
 
-    expect(wrapper.find('.clarity-xtable').classes()).toContain(
+    expect(wrapper.find('.clarity-xtable--grid').classes()).toContain(
       'clarity-xtable--scrolling',
     );
     expect(body.find('.status-tag').exists()).toBe(false);
@@ -442,7 +442,7 @@ describe('渲染效果（组件级）', () => {
     await body.trigger('scroll');
     await flush();
 
-    expect(wrapper.find('.clarity-xtable').classes()).toContain(
+    expect(wrapper.find('.clarity-xtable--grid').classes()).toContain(
       'clarity-xtable--scrolling',
     );
     expect(body.find('td[data-v-col-key="category"]').text()).toBe(

@@ -3481,7 +3481,7 @@ defineExpose({
   margin-bottom: 18px;
 }
 
-.pivot-drill-dialog :deep(.clarity-xtable--wrapper) {
+.pivot-drill-dialog :deep(.clarity-xtable) {
   height: auto;
 }
 

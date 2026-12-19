@@ -4,7 +4,6 @@
 @use './styles/spreadsheet';
 
 @include shared.scope('.clarity-xtable');
-@include shared.scope('.clarity-xtable--wrapper');
 @include var.theme;
 @include meta.load-css('./styles/table');
 

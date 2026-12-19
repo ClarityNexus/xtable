@@ -1116,6 +1116,12 @@
   background: var(--site-paper);
 }
 
+.site-stage .clarity-xtable--grid {
+  flex: 1 1 0%;
+  min-height: 0;
+  height: 100%;
+}
+
 .site-features,
 .site-guide {
   position: relative;

@@ -107,7 +107,7 @@ export function useContextMenu({
 
     if (!cell || cell.tagName !== 'TD') return null;
 
-    const ownerRoot = cell.closest('.clarity-xtable');
+    const ownerRoot = cell.closest('.clarity-xtable--grid');
 
     const selfRoot = getTableRoot?.();
 

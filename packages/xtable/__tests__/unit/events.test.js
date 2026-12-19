@@ -164,7 +164,7 @@ describe('根节点 attrs fallthrough', () => {
 
     await flush();
 
-    const root = wrapper.get('.clarity-xtable--wrapper');
+    const root = wrapper.get('.clarity-xtable');
 
     expect(root.attributes('id')).toBe('xtable-root');
     expect(root.attributes('data-testid')).toBe('clarity-table');

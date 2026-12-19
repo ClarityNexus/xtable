@@ -25,7 +25,7 @@ describe('table theme stylesheet contract', () => {
           'box-sizing': 'border-box',
           'padding-bottom': 'var(--clarity-xtable-scrollbar-size)',
         },
-      '.clarity-xtable[data-clarity-theme=spreadsheet].clarity-xtable--scrollbar-x-top .clarity-xtable--body-outer:has(> .clarity-xtable--scrollbar-h-track)':
+      '.clarity-xtable[data-clarity-theme=spreadsheet] .clarity-xtable--grid.clarity-xtable--scrollbar-x-top .clarity-xtable--body-outer:has(> .clarity-xtable--scrollbar-h-track)':
         {
           'padding-top': 'var(--clarity-xtable-scrollbar-size)',
           'padding-bottom': '0',
@@ -80,7 +80,7 @@ describe('table theme stylesheet contract', () => {
   it('establishes local default density boundaries', () => {
     expectDensityScopes(
       stylesheet(new FileURL('../../src/index.scss', import.meta.url)),
-      ['.clarity-xtable', '.clarity-xtable--wrapper', '.clarity-pager'],
+      ['.clarity-xtable', '.clarity-pager'],
     );
   });
 
@@ -137,7 +137,6 @@ describe('table theme stylesheet contract', () => {
     );
     const sizes = {};
     css.walkRules((rule) => {
-      if (rule.selector === ':where(.clarity-xtable--wrapper)') return;
       const tokens = {};
       rule.walkDecls((decl) => {
         tokens[decl.prop] = decl.value;
@@ -151,6 +150,7 @@ describe('table theme stylesheet contract', () => {
     expect(base['--clarity-xtable-group-row-height']).toBe(
       'var(--clarity-xtable-row-height)',
     );
+    expect(base['--clarity-xtable-gap']).toBe('8px');
     expect(base['--clarity-xtable-editor-height'].replace(/\s+/g, '')).toBe(
       'calc(var(--clarity-xtable-row-height)-2*var(--clarity-xtable-cell-padding-v)-1px)',
     );

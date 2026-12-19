@@ -18,7 +18,7 @@ describe('功能：layoutProps', () => {
       });
 
       await flush();
-      expect(small.find('.clarity-xtable--small').exists()).toBe(true);
+      expect(small.classes()).toContain('clarity-xtable--small');
       small.unmount();
 
       const large = mountTable({
@@ -28,7 +28,7 @@ describe('功能：layoutProps', () => {
       });
 
       await flush();
-      expect(large.find('.clarity-xtable--large').exists()).toBe(true);
+      expect(large.classes()).toContain('clarity-xtable--large');
       large.unmount();
     });
 
@@ -41,7 +41,7 @@ describe('功能：layoutProps', () => {
 
       await flush();
 
-      const tableEl = wrapper.find('.clarity-xtable');
+      const tableEl = wrapper.find('.clarity-xtable--grid');
 
       expect(tableEl.attributes('style')).toContain('height: 300px');
 
@@ -58,7 +58,7 @@ describe('功能：layoutProps', () => {
 
       await flush();
 
-      const tableEl = wrapper.find('.clarity-xtable');
+      const tableEl = wrapper.find('.clarity-xtable--grid');
 
       expect(tableEl.attributes('style')).toContain('max-height: 400px');
       expect(tableEl.attributes('style')).toContain('min-height: 100px');
@@ -77,7 +77,7 @@ describe('功能：layoutProps', () => {
 
       expect(wrapper.find('.clarity-xtable--flex-height').exists()).toBe(true);
 
-      const tableEl = wrapper.find('.clarity-xtable');
+      const tableEl = wrapper.find('.clarity-xtable--grid');
 
       expect(tableEl.attributes('style')).toContain('height: 100%');
 

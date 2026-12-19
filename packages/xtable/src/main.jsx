@@ -87,8 +87,8 @@ const ClarityXTable = defineComponent({
         <div
           {...fallthrough}
           class={[
-            'clarity-xtable--wrapper',
-            `clarity-xtable--wrapper--${props.size}`,
+            'clarity-xtable',
+            `clarity-xtable--${props.size}`,
             fallthrough.class,
           ]}
           data-clarity-theme={props.theme}
@@ -101,7 +101,6 @@ const ClarityXTable = defineComponent({
             ref={tableElRef}
             class={tableClass.value}
             style={tableStyle.value}
-            data-clarity-theme={props.theme}
             {...gridRootAttrs({
               label: t('clarity.xtable.grid'),
               rowCount:

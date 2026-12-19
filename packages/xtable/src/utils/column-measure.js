@@ -200,7 +200,7 @@ export function measureColumnWidths(root, columns, rowCount, treeIndex) {
 
       if (
         !col ||
-        cell.closest('.clarity-xtable') !== root ||
+        cell.closest('.clarity-xtable--grid') !== root ||
         root.contains(parentTable) ||
         cell.colSpan > 1 ||
         cell.rowSpan === 0
