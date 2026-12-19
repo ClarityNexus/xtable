@@ -1,7 +1,7 @@
 import { nextTick } from 'vue';
 import { mount, flushPromises } from '@vue/test-utils';
 import Remote from '../../src/components/pivot-remote.vue';
-import { saveBlob } from '@claritynexus/plugin-export/internal/utils/download';
+import { saveBlob } from '@claritynexus/plugin-export';
 import ClarityTable from '@claritynexus/xtable/internal/main';
 import { UI_ADAPTER_KEY } from '@claritynexus/shared';
 import { testUiAdapter } from '@claritynexus/xtable/testing/helpers/stubs';

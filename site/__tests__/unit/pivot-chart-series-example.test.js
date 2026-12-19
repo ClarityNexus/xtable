@@ -1,9 +1,11 @@
 import { nextTick } from 'vue';
 import { shallowMount } from '@vue/test-utils';
-import { buildPivot } from '@claritynexus/plugin-pivot/internal/utils/pivot';
-import { buildPivotChartSeries } from '@claritynexus/plugin-pivot/internal/utils/pivot-chart-series';
+import {
+  buildPivot,
+  buildPivotChartSeries,
+  PivotChart,
+} from '@claritynexus/plugin-pivot';
 import { isPivotTotal } from '@claritynexus/plugin-pivot/utils/pivot-row-meta';
-import PivotChart from '@claritynexus/plugin-pivot/internal/components/pivot-chart';
 import Pivot from '../../src/components/pivot.vue';
 import { flush } from '@claritynexus/xtable/testing/helpers/async';
 

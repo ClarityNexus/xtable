@@ -33,10 +33,8 @@ import '@claritynexus/shared/theme/index.css';
 </template>
 ```
 
-工具可从主入口或公开子路径导入，子路径不带文件扩展名：
-
 ```js
-import { getColumnKey } from '@claritynexus/shared/utils/column-key';
+import { getColumnKey } from '@claritynexus/shared';
 
 const column = { prop: 'name', label: '名称' };
 const key = getColumnKey(column);

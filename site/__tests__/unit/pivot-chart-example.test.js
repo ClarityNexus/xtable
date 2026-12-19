@@ -2,9 +2,9 @@ import { toRaw, nextTick } from 'vue';
 import { mount, shallowMount } from '@vue/test-utils';
 import PivotChart from '../../src/components/pivot-chart.vue';
 import Pivot from '../../src/components/pivot.vue';
-import { buildPivot } from '@claritynexus/plugin-pivot/internal/utils/pivot';
-import { buildPivotChartData } from '@claritynexus/plugin-pivot/internal/utils/pivot-chart';
 import {
+  buildPivot,
+  buildPivotChartData,
   serializePivotReport,
   deserializePivotReport,
 } from '@claritynexus/plugin-pivot';
