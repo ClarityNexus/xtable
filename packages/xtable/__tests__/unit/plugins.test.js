@@ -15,7 +15,7 @@ import { mountTable, autoCleanupDom } from './helpers/mount-table';
 import { flush } from './helpers/async';
 import { globalConfig, testUiAdapter } from './helpers/stubs';
 import { UI_ADAPTER_KEY } from '@claritynexus/shared';
-import { bindMenuActions } from '../../src/utils/menu-actions';
+import { bindMenuActions } from '../../src/hooks/create-menu-actions';
 
 const globalWithAdapter = {
   ...globalConfig,

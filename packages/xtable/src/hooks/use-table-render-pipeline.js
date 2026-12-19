@@ -1,6 +1,6 @@
 import { ref, computed, onMounted, onBeforeUnmount } from 'vue';
 import { EXPAND_KEY } from '@claritynexus/shared';
-import { bindMenuActions } from '../utils/menu-actions';
+import { bindMenuActions } from './create-menu-actions';
 import { createPluginBindContext } from '../plugins/plugin-bind-context';
 import { bindTablePlugins } from '../plugins/plugin-bootstrap';
 import { IS_FIXED, FIXED_DIR } from '../constants/column';

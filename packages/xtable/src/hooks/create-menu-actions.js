@@ -8,8 +8,8 @@ import {
   VIRTUAL_INDEX_ATTR,
   VIRTUAL_COL_KEY_ATTR,
 } from '@claritynexus/shared';
-import { getRowId } from './row';
-import { resolveColumnKey, resolveRowDataIndex } from './cell';
+import { getRowId } from '../utils/row';
+import { resolveColumnKey, resolveRowDataIndex } from '../utils/cell';
 import {
   FLASH_ACCENT,
   FLASH_CLEAR,
@@ -23,8 +23,8 @@ import {
   playInsertedRow,
   playRowExit,
   tableRootOf,
-} from './motion';
-import { queryAllCached } from './dom-query-cache';
+} from '../utils/motion';
+import { queryAllCached } from '../utils/dom-query-cache';
 
 /**
  * 优先从菜单目标查找表格根节点，否则使用注入的根节点查询能力
