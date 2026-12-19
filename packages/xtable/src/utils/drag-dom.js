@@ -1,4 +1,4 @@
-import { escapeCssAttr } from '@claritynexus/shared';
+import { escapeCssAttr, VIRTUAL_COL_KEY_ATTR } from '@claritynexus/shared';
 import { closestBodyRow, resolveRowKey } from './cell';
 import { queryAllCached } from './dom-query-cache';
 
@@ -78,7 +78,7 @@ export function columnRule(scope, keys, background) {
   for (let i = 0; i < keys.length; i += 1) {
     if (selectors) selectors += ',';
 
-    selectors += `[data-clarity-col-drag="${scope}"] [data-v-col-key="${escapeCssAttr(keys[i])}"]`;
+    selectors += `[data-clarity-col-drag="${scope}"] [${VIRTUAL_COL_KEY_ATTR}="${escapeCssAttr(keys[i])}"]`;
   }
 
   return `${selectors}{background-color:${background}}`;

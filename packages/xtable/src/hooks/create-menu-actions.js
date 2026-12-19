@@ -4,9 +4,12 @@ import {
   waitFrames,
   getRowInternalId,
   ensureRowInternalId,
+  VIRTUAL_EXPAND_ATTR,
+  VIRTUAL_INDEX_ATTR,
+  VIRTUAL_COL_KEY_ATTR,
 } from '@claritynexus/shared';
-import { getRowId } from './row';
-import { resolveColumnKey, resolveRowDataIndex } from './cell';
+import { getRowId } from '../utils/row';
+import { resolveColumnKey, resolveRowDataIndex } from '../utils/cell';
 import {
   FLASH_ACCENT,
   FLASH_CLEAR,
@@ -20,8 +23,8 @@ import {
   playInsertedRow,
   playRowExit,
   tableRootOf,
-} from './motion';
-import { queryAllCached } from './dom-query-cache';
+} from '../utils/motion';
+import { queryAllCached } from '../utils/dom-query-cache';
 
 /**
  * 优先从菜单目标查找表格根节点，否则使用注入的根节点查询能力
@@ -234,7 +237,9 @@ async function autoSizeAll(deps, ctx) {
 
   const root = rootOf(deps, ctx);
 
-  const headers = root ? queryAllCached(root, 'th[data-v-col-key]') : [];
+  const headers = root
+    ? queryAllCached(root, `th[${VIRTUAL_COL_KEY_ATTR}]`)
+    : [];
 
   await playElementsFlash(headers, FLASH_ACCENT);
 }
@@ -252,7 +257,9 @@ async function fitWidth(deps, ctx) {
 
   const root = rootOf(deps, ctx);
 
-  const headers = root ? queryAllCached(root, 'th[data-v-col-key]') : [];
+  const headers = root
+    ? queryAllCached(root, `th[${VIRTUAL_COL_KEY_ATTR}]`)
+    : [];
 
   await playElementsFlash(headers, FLASH_ACCENT);
 }
@@ -317,13 +324,14 @@ async function freezeRows(deps, ctx) {
   const root = rootOf(deps, ctx);
 
   const rows = root
-    ? queryAllCached(root, 'tr.clarity-xtable--row[data-v-index]').filter(
-        (row) => {
-          const rowIndex = resolveRowDataIndex(row);
+    ? queryAllCached(
+        root,
+        `tr.clarity-xtable--row[${VIRTUAL_INDEX_ATTR}]:not([${VIRTUAL_EXPAND_ATTR}])`,
+      ).filter((row) => {
+        const rowIndex = resolveRowDataIndex(row);
 
-          return !Number.isNaN(rowIndex) && rowIndex <= index;
-        },
-      )
+        return !Number.isNaN(rowIndex) && rowIndex <= index;
+      })
     : [];
 
   await playElementsFlash(

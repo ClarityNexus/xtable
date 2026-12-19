@@ -6,9 +6,17 @@ import {
   getStickyElementHeightBeforeTarget,
   getColumnKey,
   escapeCssAttr,
+  isVirtualExpandRow,
+  VIRTUAL_EXPAND_ATTR,
+  VIRTUAL_INDEX_ATTR,
+  VIRTUAL_SPAN_ROW_ATTR,
 } from '@claritynexus/shared';
 import { getRowId } from './row';
-import { cellCoversSpanPosition, resolveColumnKey } from './cell';
+import {
+  cellCoversSpanPosition,
+  resolveColumnKey,
+  resolveRowDataIndex,
+} from './cell';
 import { queryAllCached } from './dom-query-cache';
 
 /**
@@ -18,7 +26,8 @@ import { queryAllCached } from './dom-query-cache';
  */
 function listBodyDataRows(tableElement) {
   return queryAllCached(tableElement, 'tr.clarity-xtable--row').filter(
-    (row) => !row.closest('.clarity-xtable--group-sticky'),
+    (row) =>
+      !row.closest('.clarity-xtable--group-sticky') && !isVirtualExpandRow(row),
   );
 }
 
@@ -205,7 +214,7 @@ export function getTargetRowAndCell({
   const indexed =
     rowIndex != null
       ? tableElement.querySelector(
-          `tr.clarity-xtable--row[data-v-index="${escapeCssAttr(String(rowIndex))}"]`,
+          `tr.clarity-xtable--row[${VIRTUAL_INDEX_ATTR}="${escapeCssAttr(String(rowIndex))}"]:not([${VIRTUAL_EXPAND_ATTR}])`,
         )
       : null;
 
@@ -215,7 +224,7 @@ export function getTargetRowAndCell({
     (indexed && !indexed.closest('.clarity-xtable--group-sticky')
       ? indexed
       : null) ??
-    rows.find((row) => Number(row.getAttribute('data-v-index')) === rowIndex) ??
+    rows.find((row) => resolveRowDataIndex(row) === rowIndex) ??
     rows[rowIndex - (startY ?? 0)];
 
   if (!targetRow) return {};
@@ -241,7 +250,7 @@ export function getTargetRowAndCell({
         rows[index],
         'td.clarity-xtable--body-cell',
       ).find((cell) => {
-        if (cell.hasAttribute('data-v-span-row'))
+        if (cell.hasAttribute(VIRTUAL_SPAN_ROW_ATTR))
           return cellCoversSpanPosition(cell, rowIndex, columnIndex);
 
         const column = Number(cell.getAttribute('aria-colindex')) - 1;

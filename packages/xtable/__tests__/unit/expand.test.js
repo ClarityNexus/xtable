@@ -2,6 +2,9 @@ import { h } from 'vue';
 import { mountTable, autoCleanupDom } from './helpers/mount-table';
 import { flush } from './helpers/async';
 
+const makeExpandRows = (n) =>
+  Array.from({ length: n }, (_, i) => ({ id: `e${i}`, name: `n${i}` }));
+
 describe('展开行行为', () => {
   autoCleanupDom();
 
@@ -111,6 +114,32 @@ describe('展开行行为', () => {
       await wrapper.setProps({ expandRowKeys: [] });
       await flush();
       expect(wrapper.findAll('.clarity-xtable--row-expand')).toHaveLength(0);
+    } finally {
+      wrapper.unmount();
+    }
+  });
+
+  it('纵向虚滚时展开行计入父行高度', async () => {
+    const wrapper = mountTable({
+      plugins: [],
+      data: makeExpandRows(40),
+      columns: [
+        {
+          type: 'expand',
+          render: () => h('div', { style: { height: '80px' } }, 'detail'),
+        },
+        { prop: 'name' },
+      ],
+      height: 240,
+      virtualScrollY: true,
+      defaultExpandedRowKeys: ['e0'],
+    });
+    try {
+      await flush();
+      const expandRow = wrapper.find('.clarity-xtable--row-expand');
+      expect(expandRow.exists()).toBe(true);
+      expect(expandRow.attributes('data-v-index')).toBe('0');
+      expect(expandRow.attributes('data-v-expand')).toBeDefined();
     } finally {
       wrapper.unmount();
     }

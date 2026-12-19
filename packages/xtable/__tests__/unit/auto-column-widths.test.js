@@ -191,6 +191,43 @@ describe('自动内容列宽', () => {
     },
   );
 
+  it('treeIndex 开启时初始化即按最长序号估宽，行数变化后重算', async () => {
+    const wrapper = mountTable({
+      fit: false,
+      treeIndex: true,
+      virtualScrollY: true,
+      height: 240,
+      data: Array.from({ length: 1000 }, (_, i) => ({ id: `r${i}` })),
+      columns: [{ type: 'index', key: 'idx' }],
+    });
+    try {
+      await flush();
+      const expected = estimateIndexColumnWidth(
+        { type: 'index', key: 'idx' },
+        1000,
+        { treeIndex: true, rows: wrapper.props('data') },
+      );
+      expect(
+        wrapper.find('col[data-v-col-key="idx"]').element.style.width,
+      ).toBe(`${expected}px`);
+      expect(expected).toBe(
+        estimateIndexColumnWidth({ type: 'index', key: 'idx' }, 1000),
+      );
+
+      await wrapper.setProps({
+        data: Array.from({ length: 20 }, (_, i) => ({ id: `s${i}` })),
+      });
+      await flush();
+      expect(
+        wrapper.find('col[data-v-col-key="idx"]').element.style.width,
+      ).toBe(
+        `${estimateIndexColumnWidth({ type: 'index', key: 'idx' }, 20)}px`,
+      );
+    } finally {
+      wrapper.unmount();
+    }
+  });
+
   it('同步按位数估算序号列宽，自定义 index 仍走 DOM 测宽', async () => {
     const wrapper = mountTable({
       fit: false,

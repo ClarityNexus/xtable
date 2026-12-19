@@ -1,3 +1,5 @@
+import { onMounted, onBeforeUnmount } from 'vue';
+import { VIRTUAL_EXPAND_ATTR, VIRTUAL_INDEX_ATTR } from '@claritynexus/shared';
 import { getRowId, effectiveDataIndex } from '../utils/row';
 import { gridRowAttrs, gridCellAttrs } from '../utils/grid-aria';
 import { pickLayout, pickExpand } from '../utils/body-ctx';
@@ -23,6 +25,31 @@ export default {
     const layout = pickLayout(ctx);
 
     const expand = pickExpand(ctx);
+
+    // --- 状态 ---
+    let rowEl = null;
+
+    /**
+     * 绑定展开行根节点，供尺寸观察把展开高度计入父行
+     * @param {HTMLElement|null} el - 展开行 DOM
+     */
+    function setRowRef(el) {
+      rowEl = el;
+    }
+
+    /** 挂载后观察展开行尺寸 */
+    function handleMounted() {
+      layout.observeRowElement?.(rowEl);
+    }
+
+    /** 卸载前解除观察，并让虚滚按父行剩余高度重算 */
+    function handleBeforeUnmount() {
+      layout.unobserveRowElement?.(rowEl);
+    }
+
+    onMounted(handleMounted);
+
+    onBeforeUnmount(handleBeforeUnmount);
 
     return () => {
       const { row, rowIndex, dataIndex } = props;
@@ -69,8 +96,13 @@ export default {
       // 紧挨父行下方：父行 aria + 1（并计入之前展开行，保持连续）
       return (
         <tr
+          ref={setRowRef}
           key={`expand-${key}`}
           class={classes}
+          {...{
+            [VIRTUAL_INDEX_ATTR]: viewIndex,
+            [VIRTUAL_EXPAND_ATTR]: '',
+          }}
           {...gridRowAttrs({
             rowIndex: head + viewIndex + 1 + expandBefore + 1,
           })}

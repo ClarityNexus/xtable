@@ -10,7 +10,7 @@ import { useClipboard, useTimeoutFn } from '@vueuse/core';
 import { ELLIPSIS_STR } from '../constants/typography';
 import { isLegacyFirefox } from '../utils/browser';
 import { createPopper } from '../services/create-popper';
-import { getScrollerContainer } from '../utils/dom';
+import { getScrollerContainer } from '../utils/dom-scroll';
 import {
   checkOverflowByRange,
   checkOverflowByScroll,

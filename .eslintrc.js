@@ -43,6 +43,7 @@ module.exports = {
       'IntersectionObserver',
       'ResizeObserver',
       'navigator.clipboard',
+      'queueMicrotask',
     ],
   },
   overrides: [

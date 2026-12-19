@@ -53,7 +53,7 @@ export const baseColumnsFn = (filterOpts) => [
   },
   { type: COL_TYPES.SELECTION },
   { type: COL_TYPES.RADIO },
-  { type: COL_TYPES.INDEX, width: 52, align: 'center', resizable: false },
+  { type: COL_TYPES.INDEX, width: 52, align: 'center' },
   {
     prop: COL_KEYS.NAME,
     label: '产品名称',
@@ -170,7 +170,7 @@ export const baseColumnsFn = (filterOpts) => [
  */
 export const multiHeaderColumnsFn = (filterOpts) => [
   { type: COL_TYPES.SELECTION },
-  { type: COL_TYPES.INDEX, width: 52, align: 'center', resizable: false },
+  { type: COL_TYPES.INDEX, width: 52, align: 'center' },
   {
     label: '产品信息',
     children: [

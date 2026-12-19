@@ -144,19 +144,30 @@ export {
 export { getStyle, setStyle, removeStyle, getCssVariable } from './utils/style';
 export {
   easeInOutCubic,
-  getStickyElementHeightBeforeTarget,
   isScrollerContainer,
   getScrollerContainer,
   getScrollTop,
-  getOffsetTopDistance,
   animateScrollTo,
+} from './utils/dom-scroll';
+export {
+  getStickyElementHeightBeforeTarget,
+  getOffsetTopDistance,
   getPadding,
-  stopPropagation,
+} from './utils/dom-geom';
+export {
+  VIRTUAL_INDEX_ATTR,
+  VIRTUAL_COL_KEY_ATTR,
+  VIRTUAL_SPAN_ROW_ATTR,
+  VIRTUAL_EXPAND_ATTR,
+  VIRTUAL_ROW_KEY_ATTR,
   escapeCssAttr,
   resolveColumnKey,
   resolveRowDataIndex,
+  resolveRowKey,
+  isVirtualExpandRow,
   resolveSpanDataIndex,
-} from './utils/dom';
+} from './utils/dom-attr';
+export { stopPropagation } from './utils/dom';
 export {
   getCanvasContext,
   getMeasureDom,

@@ -1,5 +1,9 @@
 import { shallowRef, watch, onBeforeUnmount } from 'vue';
-import { escapeCssAttr, getCssVariable } from '@claritynexus/shared';
+import {
+  escapeCssAttr,
+  getCssVariable,
+  VIRTUAL_ROW_KEY_ATTR,
+} from '@claritynexus/shared';
 import { closestBodyRow, resolveRowKey } from '../utils/cell';
 import { queryAllCached } from '../utils/dom-query-cache';
 
@@ -62,7 +66,10 @@ function edgeRow(event) {
 function rowsByKey(root, rowId) {
   if (!root || !rowId) return [];
 
-  return queryAllCached(root, `tr[data-v-row-key="${escapeCssAttr(rowId)}"]`);
+  return queryAllCached(
+    root,
+    `tr[${VIRTUAL_ROW_KEY_ATTR}="${escapeCssAttr(rowId)}"]`,
+  );
 }
 
 /**

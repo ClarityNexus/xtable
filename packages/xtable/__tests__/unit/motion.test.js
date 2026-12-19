@@ -7,7 +7,7 @@ import {
 } from './helpers/mount-table';
 import { shouldSkipMotion } from '@claritynexus/shared';
 import { playColumnExit, playRowExit } from '../../src/utils/motion';
-import { createMenuActions } from '../../src/utils/menu-actions';
+import { createMenuActions } from '../../src/hooks/create-menu-actions';
 
 autoCleanupDom();
 

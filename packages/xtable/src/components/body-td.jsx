@@ -5,6 +5,8 @@ import {
   RADIO_KEY,
   CHECKBOX_KEY,
   EXPAND_KEY,
+  VIRTUAL_COL_KEY_ATTR,
+  VIRTUAL_SPAN_ROW_ATTR,
 } from '@claritynexus/shared';
 import {
   FIXED_DIR,
@@ -277,9 +279,11 @@ const BodyTd = {
 
       return (
         <td
-          data-v-col-key={owner.columnKey}
+          {...{
+            [VIRTUAL_COL_KEY_ATTR]: owner.columnKey,
+            [VIRTUAL_SPAN_ROW_ATTR]: fragment?.row,
+          }}
           data-v-owner-row-key={fragment ? owner.rowId : undefined}
-          data-v-span-row={fragment?.row}
           data-v-span-end-row={fragment?.endRow}
           data-v-span-col={fragment?.column}
           data-v-span-end-col={fragment?.endColumn}

@@ -1,6 +1,10 @@
 import { ref, unref, onBeforeUnmount } from 'vue';
 import { FenwickTree } from '../../utils/fenwick-tree';
-import { resolveRowDataIndex } from '../../utils/dom';
+import { resolveRowDataIndex, isVirtualExpandRow } from '../../utils/dom-attr';
+import {
+  measureVirtualRowHeight,
+  resolveVirtualMeasureRow,
+} from './measure-virtual-row';
 import {
   createRowVisibleRange,
   bindBufferPx,
@@ -243,12 +247,23 @@ export function useRowVirtual({
 
     const anchor = rowFT.find(Math.max(0, scrollTop) + 0.001);
 
-    const entries = Array.from(measuredByKey.entries()).sort(
-      ([, a], [, b]) => Math.abs(b.index - anchor) - Math.abs(a.index - anchor),
-    );
-
     for (let i = 0; i < excess; i += 1) {
-      measuredByKey.delete(entries[i][0]);
+      let farthestKey;
+
+      let farthestDist = -1;
+
+      for (const [key, measurement] of measuredByKey) {
+        const dist = Math.abs(measurement.index - anchor);
+
+        if (dist > farthestDist) {
+          farthestDist = dist;
+          farthestKey = key;
+        }
+      }
+
+      if (farthestKey === undefined) break;
+
+      measuredByKey.delete(farthestKey);
     }
   }
 
@@ -405,11 +420,15 @@ export function useRowVirtual({
    * @returns {boolean} 尺寸索引是否发生有效变化
    */
   function processRowNode(rowEl) {
-    const index = resolveRowDataIndex(rowEl);
+    if (isVirtualExpandRow(rowEl)) return false;
+
+    const measureEl = resolveVirtualMeasureRow(rowEl) ?? rowEl;
+
+    const index = resolveRowDataIndex(measureEl);
 
     if (Number.isNaN(index)) return false;
 
-    const newH = rowEl.getBoundingClientRect().height;
+    const newH = measureVirtualRowHeight(measureEl);
 
     return applyRowHeightUpdate(index, newH);
   }

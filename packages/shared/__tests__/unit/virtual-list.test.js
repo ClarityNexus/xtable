@@ -68,6 +68,7 @@ describe('VirtualList', () => {
     ).toBeLessThan(10);
     viewport.element.scrollTop = 1000;
     await viewport.trigger('scroll');
+    await nextTick();
     expect(wrapper.find('[data-v-index="50"]').text()).toBe('50: Item 50');
     expect(wrapper.find('[data-v-index="0"]').exists()).toBe(false);
     expect(
@@ -229,9 +230,11 @@ describe('VirtualList', () => {
     expect(wrapper.emitted('end-reached')).toEqual([['bottom']]);
     const count = wrapper.emitted('scroll').length;
     await viewport.trigger('scroll');
+    await nextTick();
     expect(wrapper.emitted('scroll')).toHaveLength(count);
     viewport.element.scrollTop = 0;
     await viewport.trigger('scroll');
+    await nextTick();
     expect(wrapper.emitted('scroll').at(-1)[0]).toMatchObject({
       scrollDirection: 'backward',
       updateRequested: false,

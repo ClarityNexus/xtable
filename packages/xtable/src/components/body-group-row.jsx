@@ -5,6 +5,9 @@ import {
   getGroupKey,
   getGroupAggregates,
   getRowLevel,
+  VIRTUAL_INDEX_ATTR,
+  VIRTUAL_COL_KEY_ATTR,
+  VIRTUAL_ROW_KEY_ATTR,
 } from '@claritynexus/shared';
 import { IS_SPECIAL_TYPE, VIRTUAL_SPACER } from '../constants/column';
 import {
@@ -248,7 +251,7 @@ export function renderGroupRow({
       return (
         <td
           key={`${rowId}-${columnKey}`}
-          data-v-col-key={columnKey}
+          {...{ [VIRTUAL_COL_KEY_ATTR]: columnKey }}
           tabindex={nav.tabindex}
           {...gridCellAttrs({
             columnIndex: ariaColIndex(col) ?? columnIndex + 1,
@@ -268,8 +271,10 @@ export function renderGroupRow({
       <tr
         key={rowId}
         class={footer ? `${classes} clarity-xtable--row-group-footer` : classes}
-        data-v-index={dataIndex}
-        data-v-row-key={rowId}
+        {...{
+          [VIRTUAL_INDEX_ATTR]: dataIndex,
+          [VIRTUAL_ROW_KEY_ATTR]: rowId,
+        }}
         data-v-group="true"
         style={rowStyleWithHeight(
           ctx.layout.rowHeights?.value?.[rowId],
@@ -314,7 +319,7 @@ export function renderGroupRow({
       cells.push(
         <td
           key={`${rowId}-${spanKey}`}
-          data-v-col-key={spanKeys[0] || spanKey}
+          {...{ [VIRTUAL_COL_KEY_ATTR]: spanKeys[0] || spanKey }}
           tabindex={nav.tabindex}
           {...gridCellAttrs({
             columnIndex: ariaColIndex(columns[0]) ?? 1,
@@ -366,8 +371,10 @@ export function renderGroupRow({
     <tr
       key={rowId}
       class={classes}
-      data-v-index={dataIndex}
-      data-v-row-key={rowId}
+      {...{
+        [VIRTUAL_INDEX_ATTR]: dataIndex,
+        [VIRTUAL_ROW_KEY_ATTR]: rowId,
+      }}
       data-v-group="true"
       style={customRowStyle}
       onClick={handleGroupClick}

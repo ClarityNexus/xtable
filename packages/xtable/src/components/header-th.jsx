@@ -1,5 +1,9 @@
 import { inject } from 'vue';
-import { CHECKBOX_KEY, getColumnKey } from '@claritynexus/shared';
+import {
+  CHECKBOX_KEY,
+  getColumnKey,
+  VIRTUAL_COL_KEY_ATTR,
+} from '@claritynexus/shared';
 import { FIXED_DIR, IS_FIXED, LEAF_COLUMNS } from '../constants/column';
 import { HEADER_TH_KEY } from '../constants/inject';
 import { isColumnSortable } from '../utils/column-capability';
@@ -173,7 +177,7 @@ export default {
       return (
         <th
           key={columnKey}
-          data-v-col-key={columnKey}
+          {...{ [VIRTUAL_COL_KEY_ATTR]: columnKey }}
           data-v-col-resizable={leaf.resizable !== false}
           class={cls}
           rowspan={rowspan > 1 ? rowspan : undefined}

@@ -5,6 +5,8 @@ import {
   getRowLevel,
   isGroupRow,
   isGroupFooter,
+  VIRTUAL_INDEX_ATTR,
+  VIRTUAL_ROW_KEY_ATTR,
 } from '@claritynexus/shared';
 import { getRowId, rowStyleWithHeight } from '../utils/row';
 import { treeExpanded } from '../utils/tree';
@@ -237,8 +239,10 @@ export default {
           ref={setRowRef}
           key={rowId}
           class={classes}
-          data-v-index={dataIndex}
-          data-v-row-key={rowId}
+          {...{
+            [VIRTUAL_INDEX_ATTR]: dataIndex,
+            [VIRTUAL_ROW_KEY_ATTR]: rowId,
+          }}
           style={rowStyleWithHeight(
             ctx.layout.rowHeights?.value?.[rowId],
             customRowStyle,

@@ -152,4 +152,33 @@ describe('虚拟滚动（组件级）', () => {
 
     wrapper.unmount();
   });
+
+  it('windows horizontal columns on first paint instead of mounting every column', async () => {
+    const columns = Array.from({ length: 40 }, (_, index) => ({
+      prop: 'name',
+      key: `c${index}`,
+      label: `c${index}`,
+      width: 120,
+    }));
+    const wrapper = mountTable({
+      data: makeRows(8),
+      columns,
+      virtualScrollX: true,
+      columnBuffer: 1,
+    });
+
+    try {
+      const headerCount = wrapper.findAll(
+        'th.clarity-xtable--header-cell[data-v-col-key]',
+      ).length;
+      expect(headerCount).toBeGreaterThan(0);
+      expect(headerCount).toBeLessThan(columns.length);
+      await flush();
+      expect(
+        wrapper.findAll('th.clarity-xtable--header-cell[data-v-col-key]').length,
+      ).toBeLessThan(columns.length);
+    } finally {
+      wrapper.unmount();
+    }
+  });
 });

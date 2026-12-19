@@ -6,7 +6,7 @@ import {
 } from '@claritynexus/shared';
 import { getRowsAndCols } from '../../src/utils/header';
 import { getColumnIndex } from '../../src/utils/column-tree';
-import { createMenuActions } from '../../src/utils/menu-actions';
+import { createMenuActions } from '../../src/hooks/create-menu-actions';
 
 describe('shared core integration', () => {
   it('uses the same column symbols and key resolver across packages', () => {

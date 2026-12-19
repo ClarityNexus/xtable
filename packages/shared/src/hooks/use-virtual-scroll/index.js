@@ -13,6 +13,9 @@ import { useColumnVirtual } from './use-column-virtual';
 import { useSyncAxes } from './use-sync-axes';
 import { useInfiniteTail } from './use-infinite-tail';
 
+/** 容器宽度尚未可读时用于首屏列窗口的估算视口宽度，单位为像素 */
+const DEFAULT_COLUMN_VIEWPORT_WIDTH = 1280;
+
 /**
  * 组合行列虚拟化、滚动同步与触底加载，并管理挂载和卸载资源
  * @template {object} [T=object]
@@ -171,6 +174,39 @@ export function useVirtualScroll({
   rowVirtual.initRowFT();
   visibleEndY.value = rowVirtual.calcVisibleRowRange(0, 0).end;
 
+  /**
+   * 解析横向窗口计算使用的视口宽度；DOM 未就绪时用估算值，避免 0 宽把窗口收成空
+   * @param {number} [clientWidth] - 已知视口宽度
+   * @returns {number} 用于列窗口计算的宽度
+   */
+  function resolveColumnClientWidth(clientWidth) {
+    if (Number.isFinite(clientWidth) && clientWidth > 0) return clientWidth;
+
+    const elWidth = getScrollEl()?.clientWidth;
+
+    if (elWidth > 0) return elWidth;
+
+    return DEFAULT_COLUMN_VIEWPORT_WIDTH;
+  }
+
+  /**
+   * 重建列宽索引，并按当前或估算视口刷新横向窗口
+   * @param {number} [scrollLeft] - 横向滚动偏移
+   * @param {number} [clientWidth] - 视口宽度
+   */
+  function syncColumnWindow(scrollLeft = 0, clientWidth = 0) {
+    columnVirtual.initColumnFT();
+
+    if (!unref(isVirtualScrollX) || columnVirtual.columnFT.n === 0) return;
+
+    columnVirtual.calcVisibleColumnRange(
+      Number.isFinite(scrollLeft) ? scrollLeft : 0,
+      resolveColumnClientWidth(clientWidth),
+    );
+  }
+
+  syncColumnWindow(0, 0);
+
   const syncAxes = useSyncAxes({
     getIsDestroyed,
     delay,
@@ -267,8 +303,6 @@ export function useVirtualScroll({
    */
   function resetState() {
     rowVirtual.startY.value = 0;
-    columnVirtual.startX.value = 0;
-    columnVirtual.endX.value = 0;
     visibleEndY.value = 0;
     rowVirtual.isVirtualized.value = false;
     isLoadingMore.value = false;
@@ -278,7 +312,10 @@ export function useVirtualScroll({
 
     rowVirtual.initRowFT();
     rowVirtual.updateActualHeight();
+
     visibleEndY.value = rowVirtual.calcVisibleRowRange(0, 0).end;
+
+    syncColumnWindow(0, lastScrollSnapshot.width);
 
     const tableEl = getInnerEl();
 
@@ -334,19 +371,26 @@ export function useVirtualScroll({
 
     if (!unref(isVirtualScrollX)) return;
 
-    syncScrollPositionFromDom();
+    const scrollEl = getScrollEl();
+
+    if (scrollEl) {
+      syncScrollPositionFromDom();
+
+      return;
+    }
+
+    syncColumnWindow(lastScrollSnapshot.left, lastScrollSnapshot.width);
   }
 
   /**
    * 初始化列宽与占位高度，渲染后观察行尺寸并同步首次滚动窗口
    */
   function initialize() {
-    columnVirtual.initColumnFT();
     rowVirtual.updateActualHeight();
-
-    if (unref(isVirtualScrollX) && columnVirtual.columnFT.n > 0) {
-      columnVirtual.calcVisibleColumnRange(0, 0);
-    }
+    syncColumnWindow(
+      getScrollEl()?.scrollLeft ?? 0,
+      getScrollEl()?.clientWidth,
+    );
 
     nextTick(() => {
       if (isDestroyed) return;
@@ -477,7 +521,10 @@ export function useVirtualScroll({
     () => unref(isVirtualScrollX),
     (enabled) => {
       if (enabled) {
-        columnVirtual.initColumnFT();
+        syncColumnWindow(
+          getScrollEl()?.scrollLeft ?? lastScrollSnapshot.left,
+          getScrollEl()?.clientWidth ?? lastScrollSnapshot.width,
+        );
         syncScrollPositionFromDom();
       } else {
         columnVirtual.startX.value = 0;

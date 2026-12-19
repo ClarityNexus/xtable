@@ -118,12 +118,10 @@ export function createColumnFit({
     const root = tableElRef.value;
 
     const measured = root
-      ? measureColumnWidths(
-          root,
-          [column],
-          pagedData.value?.length || 0,
-          props?.treeIndex,
-        )[key]
+      ? measureColumnWidths(root, [column], pagedData.value?.length || 0, {
+          treeIndex: props?.treeIndex,
+          rows: pagedData.value,
+        })[key]
       : undefined;
 
     if (measured != null) {
@@ -163,7 +161,10 @@ export function createColumnFit({
     const rows = pagedData.value || [];
 
     const measured = root
-      ? measureColumnWidths(root, columns, rows.length, props?.treeIndex)
+      ? measureColumnWidths(root, columns, rows.length, {
+          treeIndex: props?.treeIndex,
+          rows,
+        })
       : {};
 
     const font = tableFont(tableElRef);

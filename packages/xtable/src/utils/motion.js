@@ -8,6 +8,8 @@ import {
   animateAll,
   playElementsFlash,
   waitFrames,
+  VIRTUAL_COL_KEY_ATTR,
+  VIRTUAL_ROW_KEY_ATTR,
 } from '@claritynexus/shared';
 import { queryAllCached } from './dom-query-cache';
 
@@ -26,7 +28,7 @@ export const FLASH_ACCENT = 'rgba(64, 158, 255, 0.2)';
  * @returns {string} 列属性选择器
  */
 function columnSelector(columnKey) {
-  return `[data-v-col-key="${escapeCssAttr(columnKey)}"]`;
+  return `[${VIRTUAL_COL_KEY_ATTR}="${escapeCssAttr(columnKey)}"]`;
 }
 
 /**
@@ -35,7 +37,7 @@ function columnSelector(columnKey) {
  * @returns {string} 行属性选择器
  */
 function rowSelector(rowKey) {
-  return `tr[data-v-row-key="${escapeCssAttr(rowKey)}"]`;
+  return `tr[${VIRTUAL_ROW_KEY_ATTR}="${escapeCssAttr(rowKey)}"]`;
 }
 
 /**
