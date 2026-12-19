@@ -91,7 +91,7 @@ export default {
       const viewIndex =
         typeof dataIndex === 'number' ? dataIndex : effectiveRowIndex;
 
-      const expandBefore = expand.expandedBeforePrefix?.value?.[viewIndex] ?? 0;
+      const expandBefore = expand.expandedBeforeAt?.(viewIndex) ?? 0;
 
       // 紧挨父行下方：父行 aria + 1（并计入之前展开行，保持连续）
       return (

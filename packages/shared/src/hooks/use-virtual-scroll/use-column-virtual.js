@@ -23,6 +23,7 @@ import { FenwickTree } from '../../utils/fenwick-tree';
  *   },
  *   initColumnFT: () => void,
  *   calcVisibleColumnRange: (scrollLeft: number, clientWidth: number) => void,
+ *   setOverscan: (pads?: { before?: number, after?: number }) => void,
  *   getColumnLeft: (columnIndex: number) => number
  * }} 列窗口状态、总宽度和索引操作方法
  */
@@ -45,7 +46,25 @@ export function useColumnVirtual({
 
   let lastClientWidth = NaN;
 
-  let lastColumnBuffer = NaN;
+  let lastColumnBuffer = '';
+
+  let overscanBefore = 1;
+
+  let overscanAfter = 1;
+
+  /**
+   * 读取含方向倍率的横向缓冲列数
+   * @returns {{ before: number, after: number, key: string }} 前后缓冲与缓存键
+   */
+  function resolveColumnBufferPads() {
+    const buf = Math.max(0, Math.ceil(unref(columnBuffer) ?? 0));
+
+    const before = Math.max(0, Math.ceil(buf * overscanBefore));
+
+    const after = Math.max(0, Math.ceil(buf * overscanAfter));
+
+    return { before, after, key: `${before}:${after}` };
+  }
 
   /**
    * 更新总列宽，并在横向虚拟化启用时重建列宽前缀和
@@ -95,26 +114,26 @@ export function useColumnVirtual({
 
     if (!Number.isFinite(scrollLeft) || !Number.isFinite(clientWidth)) return;
 
-    const buf = Math.max(0, Math.ceil(unref(columnBuffer) ?? 0));
+    const pads = resolveColumnBufferPads();
 
     if (
       scrollLeft === lastUpdateScrollX &&
       clientWidth === lastClientWidth &&
-      buf === lastColumnBuffer
+      pads.key === lastColumnBuffer
     )
       return;
 
     lastUpdateScrollX = scrollLeft;
     lastClientWidth = clientWidth;
-    lastColumnBuffer = buf;
+    lastColumnBuffer = pads.key;
 
     const rawStart = columnFT.find(scrollLeft + 1);
 
     const rawEnd = columnFT.find(scrollLeft + clientWidth + 1);
 
-    const start = Math.max(0, rawStart - buf);
+    const start = Math.max(0, rawStart - pads.before);
 
-    const end = Math.min(columnCount, rawEnd + buf + 1);
+    const end = Math.min(columnCount, rawEnd + pads.after + 1);
 
     if (start !== startX.value || end !== endX.value) {
       startX.value = start;
@@ -131,6 +150,18 @@ export function useColumnVirtual({
     return columnIndex > 0 ? columnFT.query(columnIndex) : 0;
   }
 
+  /**
+   * 设置横向 overscan 倍率，停下后恢复对称缓冲
+   * @param {{ before?: number, after?: number }} [pads] - 前后倍率，默认 1
+   */
+  function setOverscan({ before = 1, after = 1 } = {}) {
+    if (before === overscanBefore && after === overscanAfter) return;
+
+    overscanBefore = before;
+    overscanAfter = after;
+    lastColumnBuffer = '';
+  }
+
   return {
     startX,
     endX,
@@ -138,6 +169,7 @@ export function useColumnVirtual({
     columnFT,
     initColumnFT,
     calcVisibleColumnRange,
+    setOverscan,
     getColumnLeft,
   };
 }

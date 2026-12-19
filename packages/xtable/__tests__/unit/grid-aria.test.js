@@ -9,6 +9,8 @@ import {
   expandedOrdinal,
   countExpandedBefore,
   buildExpandedBeforePrefix,
+  collectExpandedIndices,
+  countExpandedBeforeIndices,
 } from '../../src/utils/grid-aria';
 
 describe('grid aria', () => {
@@ -86,5 +88,7 @@ describe('grid aria', () => {
     expect(countExpandedBefore(rows, expanded, 2, getKey)).toBe(1);
     expect(countExpandedBefore(rows, expanded, 3, getKey)).toBe(2);
     expect(prefix[2]).toBe(countExpandedBefore(rows, expanded, 2, getKey));
+    expect(collectExpandedIndices(rows, expanded, getKey)).toEqual([0, 2]);
+    expect(countExpandedBeforeIndices([0, 2], 2)).toBe(1);
   });
 });

@@ -5,8 +5,8 @@ import { unref } from 'vue';
  * @param {object} options - 尺寸索引与缓冲读取
  * @param {() => number} options.getRowCount - 当前行数
  * @param {() => { n: number, query: Function, find: Function }} options.getRowFT - Fenwick 索引
- * @param {() => number} options.getBufferPx - 像素缓冲
- * @param {() => number} options.resolveBufferRows - 行数缓冲（等高快路径）
+ * @param {() => { before: number, after: number }} options.getBufferPads - 视口前后像素缓冲
+ * @param {() => { before: number, after: number }} options.resolveBufferRowPads - 等高快路径前后行数缓冲
  * @param {() => string} options.getEstimateStrategy - 估算策略
  * @param {() => boolean} options.isEstimateRefined - 估算是否已修正
  * @param {() => boolean} options.hasVariableHeights - 是否已出现变高
@@ -19,8 +19,8 @@ import { unref } from 'vue';
 export function createRowVisibleRange({
   getRowCount,
   getRowFT,
-  getBufferPx,
-  resolveBufferRows,
+  getBufferPads,
+  resolveBufferRowPads,
   getEstimateStrategy,
   isEstimateRefined,
   hasVariableHeights,
@@ -80,10 +80,11 @@ export function createRowVisibleRange({
    * @param {number} scrollTop - 纵向滚动位置
    * @param {number} clientHeight - 视口高度
    * @param {number} n - 当前行数
-   * @param {number} buf - 行数缓冲
    * @returns {{ start: number, end: number }|null} 等高快路径下的半开范围，不满足条件时为 null
    */
-  function tryFastPath(scrollTop, clientHeight, n, buf) {
+  function tryFastPath(scrollTop, clientHeight, n) {
+    const { before: bufBefore, after: bufAfter } = resolveBufferRowPads();
+
     if (
       getEstimateStrategy() !== 'fixed' ||
       isEstimateRefined() ||
@@ -98,9 +99,9 @@ export function createRowVisibleRange({
       Math.min(scrollTop, Math.max(0, n * h - clientHeight)),
     );
 
-    const start = Math.max(0, Math.floor(top / h) - buf);
+    const start = Math.max(0, Math.floor(top / h) - bufBefore);
 
-    const end = Math.min(n, Math.ceil((top + clientHeight) / h) + buf);
+    const end = Math.min(n, Math.ceil((top + clientHeight) / h) + bufAfter);
 
     lastVisibleRange = { start, end };
     lastVisibleN = n;
@@ -127,20 +128,24 @@ export function createRowVisibleRange({
 
     const viewBottom = clampedScrollTop + clientHeight;
 
-    const bufferPx = Math.max(0, getBufferPx());
+    const pads = getBufferPads();
 
-    const rangeTop = Math.max(0, clampedScrollTop - bufferPx);
+    const bufferBefore = Math.max(0, pads.before);
 
-    const rangeBottom = Math.min(totalHeight, viewBottom + bufferPx);
+    const bufferAfter = Math.max(0, pads.after);
+
+    const rangeTop = Math.max(0, clampedScrollTop - bufferBefore);
+
+    const rangeBottom = Math.min(totalHeight, viewBottom + bufferAfter);
 
     let start = rowFT.find(rangeTop + Number.EPSILON * Math.max(1, rangeTop));
 
-    if (bufferPx === 0) start = Math.max(0, start - 1);
+    if (bufferBefore === 0) start = Math.max(0, start - 1);
 
     let end = Math.min(
       n,
       (rangeBottom > 0 ? rowFT.find(rangeBottom) : 0) +
-        (bufferPx === 0 ? 2 : 1),
+        (bufferAfter === 0 ? 2 : 1),
     );
 
     start = Math.min(start, Math.max(0, n - 1));
@@ -183,7 +188,7 @@ export function createRowVisibleRange({
     clientHeight = Math.max(0, clientHeight);
 
     return (
-      tryFastPath(scrollTop, clientHeight, n, resolveBufferRows()) ??
+      tryFastPath(scrollTop, clientHeight, n) ??
       calcVariableRowRange(scrollTop, clientHeight, n)
     );
   }

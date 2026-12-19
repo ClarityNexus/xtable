@@ -4,7 +4,12 @@
   // 单元格
   // ═══════════════════════════════════════════════════════════════════════════
   &--body-cell {
+    // 原生表格行不可靠支持 min-height；table-cell 的 height 作为最小高度。
+    // 这里用整行高度，内层 editor-height 只约束包装后的内容区。
+    height: var(--clarity-xtable-row-height);
+
     &-expand {
+      height: auto;
       padding: var(--clarity-xtable-expanded-padding);
       overflow: hidden;
       white-space: normal;
@@ -71,7 +76,6 @@
     line-height: 0;
   }
 
-  // 原生表格行不可靠支持 min-height，由内容容器保证最小行高。
   &--body-cell > &--cell-content,
   &--body-cell > &--cell-selection {
     min-height: var(--clarity-xtable-editor-height);
@@ -127,6 +131,12 @@
     flex: none;
     height: var(--clarity-xtable-editor-height);
     line-height: var(--clarity-xtable-editor-height);
+  }
+
+  &--body-cell#{&}--cell-text {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
   }
 
   // 单元格对齐（header-cell 的 align / titleAlign 通过 flex justify-content 实现）

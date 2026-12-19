@@ -219,8 +219,7 @@ export default {
           ? 0
           : ctx.layout.headerRenderRows?.value.length || 0;
 
-      const expandBefore =
-        ctx.expand.expandedBeforePrefix?.value?.[dataIndex] ?? 0;
+      const expandBefore = ctx.expand.expandedBeforeAt?.(dataIndex) ?? 0;
 
       const classes = buildBodyRowClasses({
         props,

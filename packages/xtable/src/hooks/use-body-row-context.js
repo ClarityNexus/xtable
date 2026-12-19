@@ -9,7 +9,7 @@ import {
   BODY_EXPAND_KEY,
 } from '../constants/inject';
 import { getRowId } from '../utils/row';
-import { buildExpandedBeforePrefix } from '../utils/grid-aria';
+import { countExpandedBeforeIndices } from '../utils/grid-aria';
 
 /**
  * 按领域组装表体行 inject（shell / layout / selection / edit / nav / expand）
@@ -54,6 +54,7 @@ export function useBodyRowContext(options) {
     rowEpoch,
     spanWindow,
     frozenSpanWindow,
+    isScrolling = null,
   } = options;
 
   // --- 派生 ---
@@ -83,12 +84,50 @@ export function useBodyRowContext(options) {
     () => !!props.editable && !!props.keepSource,
   );
 
-  // 一次 O(n) 建前缀，行渲染 O(1) 取 expandBefore，避免每行重扫
-  const expandedBeforePrefix = computed(() =>
-    buildExpandedBeforePrefix(pagedData.value, expandedKeysSet?.value, (row) =>
-      getRowId(row, props.rowKey),
-    ),
-  );
+  const rowIndexByKey = computed(() => {
+    const keys = expandedKeysSet?.value;
+
+    if (!keys?.size) return null;
+
+    const map = new Map();
+
+    const rows = pagedData.value;
+
+    for (let i = 0; i < rows.length; i += 1) {
+      map.set(getRowId(rows[i], props.rowKey), i);
+    }
+
+    return map;
+  });
+
+  const expandedIndices = computed(() => {
+    const keys = expandedKeysSet?.value;
+
+    const indexByKey = rowIndexByKey.value;
+
+    if (!keys?.size || !indexByKey) return [];
+
+    const indices = [];
+
+    for (const key of keys) {
+      const index = indexByKey.get(key);
+
+      if (index != null) indices.push(index);
+    }
+
+    indices.sort((a, b) => a - b);
+
+    return indices;
+  });
+
+  /**
+   * 当前行之前已展开行数，供 aria-rowindex 计入展开行
+   * @param {number} dataIndex - 当前行零基索引
+   * @returns {number} 之前已展开行数
+   */
+  function expandedBeforeAt(dataIndex) {
+    return countExpandedBeforeIndices(expandedIndices.value, dataIndex);
+  }
 
   /** 列视窗、固定偏移、行高与尺寸观察 */
   const layout = {
@@ -108,6 +147,7 @@ export function useBodyRowContext(options) {
     frozenSpanWindow,
     hasSpanMethod,
     rowEpoch,
+    isScrolling,
   };
 
   /** 勾选态与行选择回调 */
@@ -140,7 +180,7 @@ export function useBodyRowContext(options) {
     hasChildrenKey,
     expandedKeysSet,
     expandedGroupKeySet,
-    expandedBeforePrefix,
+    expandedBeforeAt,
     loadingRowKeys,
     expandColumn,
     isTreeMode,

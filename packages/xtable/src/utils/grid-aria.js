@@ -115,6 +115,48 @@ export function expandedOrdinal(keys, key) {
 }
 
 /**
+ * 收集当前页已展开行的零基下标，供稀疏二分查询
+ * @param {Array<object>} rows - 当前页展示行
+ * @param {Set<string|number>|null|undefined} expandedKeys - 已展开行标识
+ * @param {(row: object) => string|number} getKey - 行标识读取
+ * @returns {Array<number>} 升序展开下标
+ */
+export function collectExpandedIndices(rows, expandedKeys, getKey) {
+  const indices = [];
+
+  if (!rows?.length || !expandedKeys?.size) return indices;
+
+  for (let i = 0; i < rows.length; i += 1) {
+    if (expandedKeys.has(getKey(rows[i]))) indices.push(i);
+  }
+
+  return indices;
+}
+
+/**
+ * 统计升序展开下标中严格小于 dataIndex 的个数
+ * @param {Array<number>} indices - 升序展开下标
+ * @param {number} dataIndex - 当前行零基索引
+ * @returns {number} 之前已展开行数
+ */
+export function countExpandedBeforeIndices(indices, dataIndex) {
+  if (!indices?.length || dataIndex <= 0) return 0;
+
+  let lo = 0;
+
+  let hi = indices.length;
+
+  while (lo < hi) {
+    const mid = (lo + hi) >> 1;
+
+    if (indices[mid] < dataIndex) lo = mid + 1;
+    else hi = mid;
+  }
+
+  return lo;
+}
+
+/**
  * 一次扫表构建「下标 i 之前已展开行数」前缀表，供 O(1) 查 aria 偏移
  * prefix[i] === countExpandedBefore(..., i, ...)
  * @param {Array<object>} rows - 当前页展示行
@@ -135,21 +177,23 @@ export function buildExpandedBeforePrefix(rows, expandedKeys, getKey) {
     return prefix;
   }
 
-  let count = 0;
+  const indices = collectExpandedIndices(rows, expandedKeys, getKey);
+
+  let cursor = 0;
 
   for (let i = 0; i < n; i += 1) {
-    prefix[i] = count;
+    prefix[i] = cursor;
 
-    if (expandedKeys.has(getKey(rows[i]))) count += 1;
+    if (cursor < indices.length && indices[cursor] === i) cursor += 1;
   }
 
-  prefix[n] = count;
+  prefix[n] = cursor;
 
   return prefix;
 }
 
 /**
- * 统计展示列表中 dataIndex 之前已展开的行数（频繁查询请用前缀表）
+ * 统计展示列表中 dataIndex 之前已展开的行数（频繁查询请用稀疏下标）
  * @param {Array<object>} rows - 当前页展示行
  * @param {Set<string|number>|null|undefined} expandedKeys - 已展开行标识
  * @param {number} dataIndex - 当前行零基索引
@@ -159,11 +203,10 @@ export function buildExpandedBeforePrefix(rows, expandedKeys, getKey) {
 export function countExpandedBefore(rows, expandedKeys, dataIndex, getKey) {
   if (!expandedKeys?.size || !rows?.length || dataIndex <= 0) return 0;
 
-  const prefix = buildExpandedBeforePrefix(rows, expandedKeys, getKey);
-
-  const index = Math.min(Math.max(dataIndex, 0), rows.length);
-
-  return prefix[index];
+  return countExpandedBeforeIndices(
+    collectExpandedIndices(rows, expandedKeys, getKey),
+    Math.min(Math.max(dataIndex, 0), rows.length),
+  );
 }
 
 /**

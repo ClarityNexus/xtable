@@ -1,11 +1,11 @@
 import { ref, computed, onMounted, onBeforeUnmount } from 'vue';
 import { EXPAND_KEY } from '@claritynexus/shared';
-import { bindMenuActions } from './create-menu-actions';
 import { createPluginBindContext } from '../plugins/plugin-bind-context';
 import { bindTablePlugins } from '../plugins/plugin-bootstrap';
 import { IS_FIXED, FIXED_DIR } from '../constants/column';
 import { toPxWidth } from '../utils/column-width';
 import { getRowId } from '../utils/row';
+import { bindMenuActions } from './create-menu-actions';
 import { useContextMenu } from './use-context-menu';
 import { useScrollSync } from './use-scroll-sync';
 import { useHeader } from './use-header';
@@ -452,6 +452,7 @@ export function useTableRenderPipeline(options) {
     rowEpoch,
     spanWindow,
     frozenSpanWindow,
+    isScrolling,
   });
 
   const hasFixedLeft = computed(() =>

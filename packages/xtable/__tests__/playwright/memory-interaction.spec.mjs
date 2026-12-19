@@ -480,7 +480,7 @@ test.describe('memory interaction', () => {
     await switchOn(page, 'tooltipOptions');
     const baseline = await readProbe(page);
     const cells = table(page).locator(
-      'tr[data-v-row-key] td[data-v-col-key="name"] .clarity-xtable--cell-content',
+      'tr[data-v-row-key] td[data-v-col-key="name"]',
     );
     const count = Math.min(await cells.count(), 20);
 

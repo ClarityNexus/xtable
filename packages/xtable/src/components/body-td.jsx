@@ -86,14 +86,18 @@ function renderCellContent({
     return renderIndexCell({ ctx, row, column, rowIndex, dataIndex });
   }
 
-  const prefix = ctx.shell.host?.runFirst?.('cell.prefix', {
-    row,
-    column,
-    rowIndex,
-    dataIndex,
-    columnIndex,
-    columnKey,
-  });
+  const lite = ctx.layout.isScrolling?.value === true;
+
+  const prefix = lite
+    ? null
+    : ctx.shell.host?.runFirst?.('cell.prefix', {
+        row,
+        column,
+        rowIndex,
+        dataIndex,
+        columnIndex,
+        columnKey,
+      });
 
   const content = renderDataCell({
     ctx,
@@ -113,15 +117,7 @@ function renderCellContent({
   const ellipsisOn = !!ellipsisProps?.ellipsis;
 
   if (plain && (prefix == null || prefix === false || prefix === '')) {
-    if (!ellipsisOn) {
-      return <div class="clarity-xtable--cell-content">{content}</div>;
-    }
-
-    return (
-      <div class="clarity-xtable--cell-content clarity-xtable--cell-text">
-        {content}
-      </div>
-    );
+    return content;
   }
 
   return (
@@ -134,6 +130,40 @@ function renderCellContent({
       )}
     </div>
   );
+}
+
+/**
+ * 组合表体单元格 class，纯文本省略时把省略类挂到 td
+ * @param {{
+ *   cls: *,
+ *   extraClass: *,
+ *   focused: boolean,
+ *   cellFocus: *,
+ *   stateClass: *,
+ *   cellContent: *,
+ *   ellipsis: *
+ * }} options - 装饰、焦点与内容
+ * @returns {Array<*>} 单元格 class 列表
+ */
+function resolveBodyTdClass({
+  cls,
+  extraClass,
+  focused,
+  cellFocus,
+  stateClass,
+  cellContent,
+  ellipsis,
+}) {
+  const plainText =
+    typeof cellContent === 'string' || typeof cellContent === 'number';
+
+  return [
+    cls,
+    extraClass,
+    showCellFocus(focused, cellFocus) && 'clarity-xtable--body-cell-focused',
+    stateClass,
+    plainText && ellipsis && 'clarity-xtable--cell-text',
+  ];
 }
 
 /**
@@ -192,12 +222,6 @@ const BodyTd = {
         );
       }
 
-      const isFixed = column[IS_FIXED] ?? false;
-
-      const fixedDir = column[FIXED_DIR];
-
-      const positionKey = columnKey;
-
       const resolved = resolveTdFragmentSpan({
         ctx,
         row,
@@ -240,16 +264,17 @@ const BodyTd = {
         ctx,
         column: owner.column,
         columnKey: owner.columnKey,
-        isFixed,
-        fixedDir,
+        isFixed: column[IS_FIXED] ?? false,
+        fixedDir: column[FIXED_DIR],
         row: owner.row,
         rowIndex: effectiveRowIndex,
         columnIndex,
         stickyTop,
       });
 
-      if (fragment && isFixed && fixedDir) {
-        style[fixedDir] = `var(${fixedStickyVar(fixedDir, positionKey)})`;
+      if (fragment && column[IS_FIXED] && column[FIXED_DIR]) {
+        style[column[FIXED_DIR]] =
+          `var(${fixedStickyVar(column[FIXED_DIR], columnKey)})`;
       }
 
       const {
@@ -277,6 +302,21 @@ const BodyTd = {
         colspan,
       );
 
+      const cellContent = renderCellContent({
+        ctx,
+        row: owner.row,
+        column: owner.column,
+        rowIndex: renderRowIndex,
+        dataIndex: effectiveRowIndex,
+        onSelect,
+        columnIndex,
+        columnKey: owner.columnKey,
+      });
+
+      const ellipsisProps = ctx.layout.bodyEllipsisPropsCache?.value?.get(
+        owner.columnKey,
+      );
+
       return (
         <td
           {...{
@@ -289,13 +329,15 @@ const BodyTd = {
           data-v-span-end-col={fragment?.endColumn}
           data-v-fragment-col={fragment?.firstColumn}
           data-v-fragment-end-col={fragment?.lastColumn}
-          class={[
+          class={resolveBodyTdClass({
             cls,
             extraClass,
-            showCellFocus(nav.focused, ctx.shell.props.cellFocus) &&
-              'clarity-xtable--body-cell-focused',
-            state.class,
-          ]}
+            focused: nav.focused,
+            cellFocus: ctx.shell.props.cellFocus,
+            stateClass: state.class,
+            cellContent,
+            ellipsis: ellipsisProps?.ellipsis,
+          })}
           rowspan={isSpecialColumn ? 1 : rowspan}
           colspan={isSpecialColumn ? 1 : colspan}
           style={[style, extraStyle]}
@@ -309,16 +351,7 @@ const BodyTd = {
           })}
           tabindex={nav.tabindex}
         >
-          {renderCellContent({
-            ctx,
-            row: owner.row,
-            column: owner.column,
-            rowIndex: renderRowIndex,
-            dataIndex: effectiveRowIndex,
-            onSelect,
-            columnIndex,
-            columnKey: owner.columnKey,
-          })}
+          {cellContent}
         </td>
       );
     };

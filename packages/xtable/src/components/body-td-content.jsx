@@ -240,7 +240,10 @@ function renderDisplayContent({
 
   if (content !== undefined && content !== textContent) return content;
 
-  if (!needsMeasureTypography(ellipsisPropsObj)) {
+  if (
+    ctx.layout?.isScrolling?.value === true ||
+    !needsMeasureTypography(ellipsisPropsObj)
+  ) {
     return textContent ?? '';
   }
 

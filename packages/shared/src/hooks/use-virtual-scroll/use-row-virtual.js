@@ -58,6 +58,7 @@ import { createRowResizeObserve } from './create-row-resize-observe';
  *   scrollY: (rowIndex: number, options?: { alignCenter?: boolean }) => void,
  *   updateItemsSize: (reapplyWindow: () => void) => void,
  *   flushDeferredMeasurements: () => void,
+ *   setOverscan: (pads?: { before?: number, after?: number }) => void,
  *   resetEstimateState: () => void,
  *   disconnectRowObserver: () => void
  * }} 行窗口状态、尺寸索引和测量操作方法
@@ -88,6 +89,10 @@ export function useRowVirtual({
   const measuredSet = new Set();
 
   let minItemSize = resolvedItemHeight;
+
+  let overscanBefore = 1;
+
+  let overscanAfter = 1;
 
   let lastOffsetEl = null;
 
@@ -124,17 +129,44 @@ export function useRowVirtual({
   }
 
   /**
+   * 将配置像素缓冲换算为视口前后行数，并乘上方向性 overscan
+   * @returns {{ before: number, after: number }} 前后缓冲行数
+   */
+  function resolveBufferRowPads() {
+    const rows = resolveBufferRows();
+
+    return {
+      before: Math.max(0, Math.ceil(rows * overscanBefore)),
+      after: Math.max(0, Math.ceil(rows * overscanAfter)),
+    };
+  }
+
+  /**
+   * 读取视口前后像素缓冲，滚动方向一侧可加大
+   * @returns {{ before: number, after: number }} 前后像素缓冲
+   */
+  function getBufferPads() {
+    const px = bindBufferPx(buffer)();
+
+    return {
+      before: px * overscanBefore,
+      after: px * overscanAfter,
+    };
+  }
+
+  /**
    * 根据视口与缓冲规模计算稳定行键测量缓存的容量上限
    * @returns {number} 最大缓存条数
    */
   function getMaxMeasuredCache() {
-    const buf = resolveBufferRows();
+    const pads = resolveBufferRowPads();
 
     const scrollEl = getScrollEl();
 
     const clientH = scrollEl ? scrollEl.clientHeight : 600;
 
-    const visibleCount = Math.ceil(clientH / resolvedItemHeight) + buf * 2;
+    const visibleCount =
+      Math.ceil(clientH / resolvedItemHeight) + pads.before + pads.after;
 
     return Math.max(visibleCount * 5, 200);
   }
@@ -169,13 +201,26 @@ export function useRowVirtual({
   const { calcVisibleRowRange, clearVisibleRange } = createRowVisibleRange({
     getRowCount: () => data.value.length,
     getRowFT: () => rowFT,
-    getBufferPx: bindBufferPx(buffer),
-    resolveBufferRows,
+    getBufferPads,
+    resolveBufferRowPads,
     getEstimateStrategy: bindEstimateStrategy(estimateStrategy),
     isEstimateRefined: () => isEstimateRefined,
     hasVariableHeights: () => hasVariableHeights,
     getDefaultRowHeight,
   });
+
+  /**
+   * 设置纵向 overscan 倍率，停下后恢复对称缓冲
+   * @param {{ before?: number, after?: number }} [pads] - 前后倍率，默认 1
+   */
+  function setOverscan({ before = 1, after = 1 } = {}) {
+    if (before === overscanBefore && after === overscanAfter) return;
+
+    overscanBefore = before;
+    overscanAfter = after;
+
+    clearVisibleRange();
+  }
 
   // --- DOM 写入 / 估算（须早于 createRowHeightIndex，避免 use-before-define） ---
   /**
@@ -506,6 +551,7 @@ export function useRowVirtual({
     scrollY,
     updateItemsSize,
     flushDeferredMeasurements,
+    setOverscan,
     resetEstimateState,
     disconnectRowObserver,
   };

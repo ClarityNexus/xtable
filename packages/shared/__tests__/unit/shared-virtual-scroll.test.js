@@ -162,6 +162,13 @@ describe('shared virtual scrolling without a table host', () => {
     const spacer = wrapper.find('.list-spacer').element;
     api.observeRowElement(row);
     observers[0].notify([{ target: row, borderBoxSize: [{ blockSize: 70 }] }]);
+    api.onVirtualScroll({
+      scrollTop: 40,
+      scrollLeft: 0,
+      clientHeight: 80,
+      clientWidth: 35,
+      scrollHeight: 4000,
+    });
     expect(frames.size).toBe(2);
     expect(vi.getTimerCount()).toBe(1);
     wrapper.unmount();

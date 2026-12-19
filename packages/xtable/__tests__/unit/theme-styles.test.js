@@ -207,6 +207,20 @@ describe('table theme stylesheet contract', () => {
       });
       expect(minimum).toBeTruthy();
     }
+    let bodyCellHeight;
+    table.walkRules('.clarity-xtable--body-cell', (rule) => {
+      rule.walkDecls('height', (decl) => {
+        bodyCellHeight = decl.value;
+      });
+    });
+    expect(bodyCellHeight).toBe('var(--clarity-xtable-row-height)');
+    let expandHeight;
+    table.walkRules('.clarity-xtable--body-cell-expand', (rule) => {
+      rule.walkDecls('height', (decl) => {
+        expandHeight = decl.value;
+      });
+    });
+    expect(expandHeight).toBe('auto');
   });
 
   it('preserves spreadsheet density and component token consumption', () => {

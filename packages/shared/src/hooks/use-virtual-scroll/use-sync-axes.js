@@ -1,4 +1,5 @@
 import { ref, unref } from 'vue';
+import { createDirectionalOverscan } from './create-directional-overscan';
 
 /**
  * 默认滚动停止判定间隔，单位为毫秒
@@ -130,6 +131,8 @@ export function useSyncAxes({
     width: 0,
   };
 
+  const overscan = createDirectionalOverscan(rowVirtual, columnVirtual);
+
   /**
    * 取消滚动结束检查的动画帧并清空调度标记
    */
@@ -150,6 +153,7 @@ export function useSyncAxes({
    */
   function resetSyncState() {
     isScrolling.value = false;
+    overscan.reset();
     lastScrollSnapshot.top = 0;
     lastScrollSnapshot.left = 0;
     lastScrollSnapshot.height = 0;
@@ -234,6 +238,25 @@ export function useSyncAxes({
     applyScrollSnapshot(snapshot, false);
   }
 
+  /**
+   * 用最近快照重算窗口，不把主动刷新记成用户滚动
+   */
+  function reapplyLastWindow() {
+    if (lastScrollSnapshot.height === 0 && lastScrollSnapshot.width === 0)
+      return;
+
+    applyScrollSnapshot(
+      {
+        scrollTop: lastScrollSnapshot.top,
+        scrollLeft: lastScrollSnapshot.left,
+        clientHeight: lastScrollSnapshot.height,
+        clientWidth: lastScrollSnapshot.width,
+        scrollHeight: 0,
+      },
+      true,
+    );
+  }
+
   /** 检查滚动结束并完成待更新窗口 */
   function checkScrollingEnd() {
     if (getIsDestroyed()) {
@@ -246,14 +269,18 @@ export function useSyncAxes({
 
     if (performance.now() - lastScrollTimestamp >= threshold) {
       flushPendingScroll();
+      overscan.reset();
       isScrolling.value = false;
       isRafScheduled = false;
+      reapplyLastWindow();
       onScrollEnd?.();
     } else if (typeof requestAnimationFrame !== 'undefined') {
       scrollingRafId = requestAnimationFrame(checkScrollingEnd);
     } else {
+      overscan.reset();
       isScrolling.value = false;
       isRafScheduled = false;
+      reapplyLastWindow();
       onScrollEnd?.();
     }
   }
@@ -322,12 +349,18 @@ export function useSyncAxes({
   ) {
     if (getIsDestroyed()) return;
 
+    const prevTop = lastScrollSnapshot.top;
+
+    const prevLeft = lastScrollSnapshot.left;
+
     lastScrollSnapshot.top = scrollTop;
     lastScrollSnapshot.left = scrollLeft;
     lastScrollSnapshot.height = clientHeight;
     lastScrollSnapshot.width = clientWidth;
 
     if (!skipInfiniteScroll) {
+      overscan.apply(scrollTop, scrollLeft, prevTop, prevLeft);
+
       if (!isScrolling.value) isScrolling.value = true;
 
       lastScrollTimestamp = performance.now();

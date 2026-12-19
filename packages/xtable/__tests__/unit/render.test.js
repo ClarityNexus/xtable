@@ -314,10 +314,49 @@ describe('渲染效果（组件级）', () => {
     const text = body.find('.clarity-xtable--cell-text');
 
     expect(text.exists()).toBe(true);
-    expect(text.classes()).toContain('clarity-xtable--cell-content');
-    expect(text.element.tagName).toBe('DIV');
-    expect(text.find('.clarity-xtable--cell-text').exists()).toBe(false);
+    expect(text.classes()).toContain('clarity-xtable--body-cell');
+    expect(text.classes()).not.toContain('clarity-xtable--cell-content');
+    expect(text.element.tagName).toBe('TD');
+    expect(text.find('.clarity-xtable--cell-content').exists()).toBe(false);
     expect(text.text()).toBe('甲');
+
+    wrapper.unmount();
+  });
+
+  it('滚动中多行 ellipsis 改走纯文本，停下后恢复 Typography', async () => {
+    const wrapper = mountTable({
+      data: Array.from({ length: 40 }, (_, i) => ({
+        id: String(i),
+        name: `row-${i}`,
+      })),
+      columns: [
+        { prop: 'name', label: '名称', key: 'name', ellipsis: { rows: 2 } },
+      ],
+      height: 200,
+      virtualScrollY: true,
+    });
+
+    await flush();
+
+    const body = wrapper.find('.clarity-xtable--body-wrapper');
+
+    expect(body.find('.clarity-typography').exists()).toBe(true);
+
+    Object.defineProperty(body.element, 'clientHeight', { value: 200 });
+    Object.defineProperty(body.element, 'clientWidth', { value: 600 });
+    body.element.scrollTop = 80;
+    await body.trigger('scroll');
+    await flush();
+
+    expect(wrapper.find('.clarity-xtable').classes()).toContain(
+      'clarity-xtable--scrolling',
+    );
+    expect(body.find('.clarity-typography').exists()).toBe(false);
+
+    await new Promise((resolve) => setTimeout(resolve, 160));
+    await flush();
+
+    expect(body.find('.clarity-typography').exists()).toBe(true);
 
     wrapper.unmount();
   });

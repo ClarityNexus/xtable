@@ -428,13 +428,16 @@ export function useVirtualScroll({
       const scrollEl = getScrollEl();
 
       if (scrollEl) {
-        onVirtualScroll({
-          scrollTop: scrollEl.scrollTop,
-          scrollLeft: scrollEl.scrollLeft,
-          clientHeight: scrollEl.clientHeight,
-          clientWidth: scrollEl.clientWidth,
-          scrollHeight: scrollEl.scrollHeight,
-        });
+        onVirtualScroll(
+          {
+            scrollTop: scrollEl.scrollTop,
+            scrollLeft: scrollEl.scrollLeft,
+            clientHeight: scrollEl.clientHeight,
+            clientWidth: scrollEl.clientWidth,
+            scrollHeight: scrollEl.scrollHeight,
+          },
+          { skipInfiniteScroll: true },
+        );
       }
     });
   }

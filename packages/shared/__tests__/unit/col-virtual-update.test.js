@@ -25,4 +25,18 @@ describe('column width index updates', () => {
     expect(rebuild).toHaveBeenCalledOnce();
     expect(api.totalColumnWidth.value).toBe(240);
   });
+
+  it('extends the column window farther in the scroll direction', () => {
+    const api = useColumnVirtual({
+      isVirtualScrollX: true,
+      virtualColumnWidths: ref([40, 60, 80, 50, 70]),
+      columnBuffer: 1,
+    });
+    api.initColumnFT();
+    api.calcVisibleColumnRange(50, 40);
+    const symmetricEnd = api.endX.value;
+    api.setOverscan({ before: 1, after: 2 });
+    api.calcVisibleColumnRange(50, 40);
+    expect(api.endX.value).toBeGreaterThan(symmetricEnd);
+  });
 });
