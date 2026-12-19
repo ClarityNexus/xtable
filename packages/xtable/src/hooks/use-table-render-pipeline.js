@@ -102,6 +102,7 @@ export function useTableRenderPipeline(options) {
     startX,
     endX,
     isVirtualized,
+    isScrolling,
     isVirtualScrollX,
     scrollY,
     getColumnLeft,
@@ -471,6 +472,7 @@ export function useTableRenderPipeline(options) {
       hasFixedRight.value && 'clarity-xtable--has-fixed-right',
       props.flexHeight && 'clarity-xtable--flex-height',
       isVirtualScrollX.value && 'clarity-xtable--virtual-scroll-x',
+      isScrolling?.value && 'clarity-xtable--scrolling',
       props.scrollbarAlwaysOn && 'clarity-xtable--scrollbar-always-on',
       props.reverseHorizontalScrollbar && 'clarity-xtable--scrollbar-x-top',
     ].filter(Boolean);

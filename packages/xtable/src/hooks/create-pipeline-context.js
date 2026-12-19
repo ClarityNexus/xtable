@@ -137,6 +137,7 @@ export function createPipelineContext({
       startX: layout.startX,
       endX: layout.endX,
       isVirtualized: layout.isVirtualized,
+      isScrolling: layout.isScrolling,
       isVirtualScrollX: data.isVirtualScrollX,
       scrollY: layout.scrollY,
       getColumnLeft: layout.getColumnLeft,

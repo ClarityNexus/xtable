@@ -166,13 +166,24 @@ export function useInfiniteTail({
 
   /**
    * 判断新数组是否仅在旧前缀后追加（先首尾快检再扫中间）
-   * @param {Array<object>|undefined} prevRows - 变更前行
-   * @param {Array<object>} rows - 变更后行
-   * @param {number} oldLen - 变更前长度
-   * @param {number} newLen - 变更后长度
+   * @param {{
+   *   prevRows: Array<object>|undefined,
+   *   rows: Array<object>,
+   *   oldLen: number,
+   *   newLen: number,
+   *   struct?: number,
+   *   prevStruct?: number
+   * }} change - 变更前后行、长度与结构代数
    * @returns {boolean} 是否为尾部追加
    */
-  function isVerifiedTailAppend(prevRows, rows, oldLen, newLen) {
+  function isVerifiedTailAppend({
+    prevRows,
+    rows,
+    oldLen,
+    newLen,
+    struct,
+    prevStruct,
+  }) {
     if (newLen <= oldLen || !unref(infiniteScroll) || !prevRows) return false;
 
     if (oldLen === 0) return true;
@@ -180,6 +191,9 @@ export function useInfiniteTail({
     const last = oldLen - 1;
 
     if (prevRows[0] !== rows[0] || prevRows[last] !== rows[last]) return false;
+
+    // 结构代数未变时，宿主已声明次序未重排，跳过整段旧前缀扫描
+    if (structureEpoch != null && struct === prevStruct) return true;
 
     for (let i = 1; i < last; i += 1) {
       if (prevRows[i] !== rows[i]) return false;
@@ -243,7 +257,14 @@ export function useInfiniteTail({
       applyRowCountChange(
         newLen,
         oldLen,
-        !isVerifiedTailAppend(prevRows, rows, oldLen, newLen),
+        !isVerifiedTailAppend({
+          prevRows,
+          rows,
+          oldLen,
+          newLen,
+          struct,
+          prevStruct,
+        }),
       );
     },
   );

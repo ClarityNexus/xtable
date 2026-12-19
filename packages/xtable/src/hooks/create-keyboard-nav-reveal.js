@@ -1,5 +1,12 @@
 import { nextTick } from 'vue';
-import { escapeCssAttr, getColumnKey } from '@claritynexus/shared';
+import {
+  escapeCssAttr,
+  getColumnKey,
+  VIRTUAL_EXPAND_ATTR,
+  VIRTUAL_INDEX_ATTR,
+  VIRTUAL_COL_KEY_ATTR,
+  VIRTUAL_SPAN_ROW_ATTR,
+} from '@claritynexus/shared';
 import { cellCoversSpanPosition } from '../utils/cell';
 import { queryAllCached } from '../utils/dom-query-cache';
 
@@ -125,7 +132,7 @@ export function createKeyboardNavReveal({
         if (!root) return;
 
         const row = root.querySelector(
-          `tr.clarity-xtable--row[data-v-index="${rowIndex}"]`,
+          `tr.clarity-xtable--row[${VIRTUAL_INDEX_ATTR}="${rowIndex}"]:not([${VIRTUAL_EXPAND_ATTR}])`,
         );
 
         if (!row) {
@@ -142,20 +149,20 @@ export function createKeyboardNavReveal({
 
         const cell =
           row.querySelector(
-            `td[data-v-col-key="${escapeCssAttr(columnKey)}"]`,
+            `td[${VIRTUAL_COL_KEY_ATTR}="${escapeCssAttr(columnKey)}"]`,
           ) ||
           queryAllCached(
             root,
-            '.clarity-xtable--body-inner td[data-v-span-row]',
+            `.clarity-xtable--body-inner td[${VIRTUAL_SPAN_ROW_ATTR}]`,
           ).find((td) => cellCoversSpanPosition(td, rowIndex, columnIndex)) ||
-          row.querySelector('td[data-v-col-key]');
+          row.querySelector(`td[${VIRTUAL_COL_KEY_ATTR}]`);
 
         if (!cell) return;
 
         if (focus && document.activeElement !== cell)
           cell.focus({ preventScroll: true });
 
-        if (!isVirtualized.value || !cell.hasAttribute('data-v-span-row'))
+        if (!isVirtualized.value || !cell.hasAttribute(VIRTUAL_SPAN_ROW_ATTR))
           revealCell(cell);
       });
     }
@@ -197,19 +204,20 @@ export function createKeyboardNavReveal({
     const viewport = scrollEl.getBoundingClientRect();
 
     const rowEl = root.querySelector(
-      `tr.clarity-xtable--row[data-v-index="${row}"]`,
+      `tr.clarity-xtable--row[${VIRTUAL_INDEX_ATTR}="${row}"]:not([${VIRTUAL_EXPAND_ATTR}])`,
     );
 
     const direct =
-      rowEl?.querySelector(`td[data-v-col-key="${escapeCssAttr(key)}"]`) ||
-      null;
+      rowEl?.querySelector(
+        `td[${VIRTUAL_COL_KEY_ATTR}="${escapeCssAttr(key)}"]`,
+      ) || null;
 
     if (direct && cellIntersectsViewport(direct, viewport)) return direct;
 
     return (
       queryAllCached(
         root,
-        '.clarity-xtable--body-inner td[data-v-span-row]',
+        `.clarity-xtable--body-inner td[${VIRTUAL_SPAN_ROW_ATTR}]`,
       ).find((cell) => {
         if (!cellCoversSpanPosition(cell, row, col, { useFragment: false }))
           return false;

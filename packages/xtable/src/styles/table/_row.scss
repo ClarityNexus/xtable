@@ -8,11 +8,6 @@
     background-color: var(--clarity-xtable-row-bg);
     transition: var(--clarity-xtable-row-transition);
 
-    &:hover,
-    &-hover {
-      background-color: var(--clarity-xtable-row-hover-bg);
-    }
-
     &-stripe {
       background-color: var(--clarity-xtable-stripe-bg);
     }
@@ -59,5 +54,15 @@
       z-index: 3;
       background-color: var(--clarity-xtable-row-bg);
     }
+  }
+
+  &--scrolling &--row,
+  &--scrolling &--row-expand {
+    transition: none;
+  }
+
+  &--row:hover,
+  &--row-hover {
+    background-color: var(--clarity-xtable-row-hover-bg);
   }
 }

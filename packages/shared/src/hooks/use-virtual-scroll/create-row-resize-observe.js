@@ -1,5 +1,9 @@
 import { unref } from 'vue';
-import { resolveRowDataIndex } from '../../utils/dom';
+import { resolveRowDataIndex, isVirtualExpandRow } from '../../utils/dom-attr';
+import {
+  measureVirtualRowHeight,
+  resolveVirtualMeasureRow,
+} from './measure-virtual-row';
 
 /**
  * 行尺寸观察、触摸惯性下的锚点补偿，以及存活行订阅
@@ -301,14 +305,19 @@ export function createRowResizeObserve({
      * @returns {boolean} 行高或估算策略是否发生变化
      */
     function processEntry(entry) {
-      const index = resolveRowDataIndex(entry.target);
+      const measureEl = resolveVirtualMeasureRow(entry.target) ?? entry.target;
+
+      const index = resolveRowDataIndex(measureEl);
 
       if (Number.isNaN(index)) return false;
 
       const box = entry.borderBoxSize?.[0] ?? entry.borderBoxSize;
 
-      const newH =
-        box?.blockSize ?? entry.target.getBoundingClientRect().height;
+      const boxHeight = isVirtualExpandRow(entry.target)
+        ? undefined
+        : (box?.blockSize ?? entry.target.getBoundingClientRect().height);
+
+      const newH = measureVirtualRowHeight(entry.target, boxHeight);
 
       if (!Number.isFinite(newH) || newH <= 0) return false;
 
@@ -396,12 +405,28 @@ export function createRowResizeObserve({
   function unobserveRowElement(el) {
     if (!el) return;
 
+    const expandRow = isVirtualExpandRow(el);
+
+    const parentRow = expandRow ? resolveVirtualMeasureRow(el) : null;
+
     liveRows.delete(el);
 
-    if (!rowResizeObserver || !observedRowSet.has(el)) return;
+    if (rowResizeObserver && observedRowSet.has(el)) {
+      rowResizeObserver.unobserve(el);
+      observedRowSet.delete(el);
+    }
 
-    rowResizeObserver.unobserve(el);
-    observedRowSet.delete(el);
+    if (!expandRow || !parentRow || getIsDestroyed()) return;
+
+    const index = resolveRowDataIndex(parentRow);
+
+    if (Number.isNaN(index)) return;
+
+    const nextH = measureVirtualRowHeight(parentRow);
+
+    if (!applyRowHeightUpdate(index, nextH)) return;
+
+    commitMeasurementEffects();
   }
 
   /** 补充订阅所有尚未被观察的存活行元素 */

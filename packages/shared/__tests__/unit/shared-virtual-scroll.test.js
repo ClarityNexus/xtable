@@ -82,6 +82,7 @@ describe('shared virtual scrolling without a table host', () => {
 
   it('uses generic defaults and explicit DOM selectors for both axes', async () => {
     mountList();
+    expect(api.endX.value).toBeGreaterThan(0);
     await nextTick();
     expect(wrapper.find('.list-spacer').element.style.height).toBe('4000px');
     expect(api.totalColumnWidth.value).toBe(140);

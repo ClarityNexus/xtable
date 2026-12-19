@@ -41,6 +41,10 @@
     }
   }
 
+  &--scrolling &--body-cell-fixed {
+    transition: none;
+  }
+
   &--row-stripe &--body-cell-fixed {
     background-color: var(--clarity-xtable-stripe-bg);
   }

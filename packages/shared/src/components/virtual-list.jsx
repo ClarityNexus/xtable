@@ -1,6 +1,15 @@
-import { ref, computed, watch, onMounted, onActivated, nextTick } from 'vue';
+import {
+  ref,
+  computed,
+  watch,
+  onMounted,
+  onActivated,
+  onBeforeUnmount,
+  nextTick,
+} from 'vue';
 import { useResizeObserver } from '../hooks/use-resize-observer';
 import { useVirtualScroll } from '../hooks/use-virtual-scroll';
+import { VIRTUAL_INDEX_ATTR } from '../utils/dom-attr';
 
 /**
  * 解析列表项稳定键：优先 itemKey，其次常见 id/key 字段，最后回退索引
@@ -19,6 +28,230 @@ function resolveItemKey(itemKey, item, index) {
   }
 
   return index;
+}
+
+/**
+ * 创建虚拟列表的滚动定位、窗口同步与列表项渲染动作
+ * @param {{
+ *   props: object,
+ *   slots: object,
+ *   emit: Function,
+ *   viewportRef: import('vue').Ref<HTMLElement|null>,
+ *   scrollOffset: import('vue').Ref<number>,
+ *   viewportHeight: import('vue').Ref<number>,
+ *   data: import('vue').ComputedRef<Array<*>>,
+ *   startY: import('vue').Ref<number>,
+ *   isScrolling: import('vue').Ref<boolean>,
+ *   resetState: Function,
+ *   syncScrollPositionFromDom: Function
+ * }} ctx - 组件上下文与虚拟滚动状态
+ * @returns {{
+ *   handleScroll: Function,
+ *   handleScrollEvent: Function,
+ *   scrollTo: Function,
+ *   scrollToItem: Function,
+ *   reset: Function,
+ *   syncPosition: Function,
+ *   renderItem: Function,
+ *   destroy: Function
+ * }} 列表滚动与渲染动作
+ */
+function createVirtualListActions(ctx) {
+  const {
+    props,
+    slots,
+    emit,
+    viewportRef,
+    scrollOffset,
+    viewportHeight,
+    data,
+    startY,
+    isScrolling,
+    resetState,
+    syncScrollPositionFromDom,
+  } = ctx;
+
+  let scrollFlushScheduled = false;
+
+  let listDestroyed = false;
+
+  /**
+   * 限制滚动位置并同步窗口，位置实际变化时通知滚动及触边事件
+   * @param {boolean} [updateRequested] - 是否由公开 API 请求更新，默认否
+   * @param {boolean} [initializing] - 是否为首次定位，首次定位不通知触边
+   */
+  function syncPosition(updateRequested = false, initializing = false) {
+    const el = viewportRef.value;
+
+    if (!el) return;
+
+    viewportHeight.value = el.clientHeight;
+
+    const maxOffset = Math.max(
+      0,
+      data.value.length * props.itemSize - el.clientHeight,
+    );
+
+    el.scrollTop = Math.max(0, Math.min(maxOffset, el.scrollTop));
+
+    syncScrollPositionFromDom();
+
+    const previous = scrollOffset.value;
+
+    const offset = el.scrollTop;
+
+    scrollOffset.value = offset;
+
+    if (offset === previous) return;
+
+    emit('scroll', {
+      scrollOffset: offset,
+      scrollDirection: offset > previous ? 'forward' : 'backward',
+      updateRequested,
+    });
+
+    if (!initializing && offset === 0 && previous > 0)
+      emit('end-reached', 'top');
+
+    if (
+      !initializing &&
+      maxOffset > 0 &&
+      offset === maxOffset &&
+      previous < maxOffset
+    )
+      emit('end-reached', 'bottom');
+  }
+
+  /**
+   * 在用户滚动或视口尺寸变化后同步可见窗口
+   */
+  function handleScroll() {
+    syncPosition();
+  }
+
+  /**
+   * 将连续滚动事件合并到 paint 前的 microtask，避免同帧重复测量窗口
+   */
+  function handleScrollEvent() {
+    if (scrollFlushScheduled || listDestroyed) return;
+
+    scrollFlushScheduled = true;
+
+    queueMicrotask(() => {
+      scrollFlushScheduled = false;
+
+      if (listDestroyed) return;
+
+      handleScroll();
+    });
+  }
+
+  /**
+   * 滚动到指定像素偏移，非有限数值忽略，超出范围时限制到边界
+   * @param {number} offset - 纵向滚动偏移，单位为像素
+   */
+  function scrollTo(offset) {
+    if (!Number.isFinite(offset) || !viewportRef.value) return;
+
+    viewportRef.value.scrollTop = offset;
+
+    syncPosition(true);
+  }
+
+  /**
+   * 按指定对齐方式定位列表项，索引限制在有效范围内
+   * @param {number} index - 列表项的零基索引
+   * @param {'auto'|'start'|'center'|'end'|'smart'} [alignment] - 默认 auto 保持已可见项的位置，smart 对远距离目标居中
+   */
+  function scrollToItem(index, alignment = 'auto') {
+    const el = viewportRef.value;
+
+    if (!el || !Number.isFinite(index) || data.value.length === 0) return;
+
+    const safeIndex = Math.max(
+      0,
+      Math.min(data.value.length - 1, Math.floor(index)),
+    );
+
+    const top = safeIndex * props.itemSize;
+
+    const end = top + props.itemSize - el.clientHeight;
+
+    let align = alignment;
+
+    if (align === 'smart') {
+      align =
+        el.scrollTop >= end - el.clientHeight &&
+        el.scrollTop <= top + el.clientHeight
+          ? 'auto'
+          : 'center';
+    }
+
+    let offset = el.scrollTop;
+
+    if (align === 'start') offset = top;
+    else if (align === 'end') offset = end;
+    else if (align === 'center')
+      offset = top - (el.clientHeight - props.itemSize) / 2;
+    else if (el.scrollTop > top) offset = top;
+    else if (el.scrollTop < end) offset = end;
+
+    scrollTo(offset);
+  }
+
+  /**
+   * 重置滚动位置并在渲染后恢复可见窗口
+   */
+  function reset() {
+    resetState();
+    syncPosition(true);
+    nextTick(handleScroll);
+  }
+
+  /**
+   * 以全局索引和固定高度渲染窗口内的列表项
+   * @param {*} item - 原始列表项
+   * @param {number} offset - 可见窗口内的索引
+   * @returns {import('vue').VNode} 列表项节点
+   */
+  function renderItem(item, offset) {
+    const index = startY.value + offset;
+
+    return (
+      <div
+        key={resolveItemKey(props.itemKey, item, index)}
+        class="clarity-xtable--virtual-list-item"
+        {...{ [VIRTUAL_INDEX_ATTR]: index }}
+        style={{ height: `${props.itemSize}px` }}
+      >
+        {slots.default?.({
+          item,
+          data: props.data,
+          index,
+          isScrolling: isScrolling.value,
+        })}
+      </div>
+    );
+  }
+
+  /**
+   * 标记列表已卸载，丢弃尚未执行的滚动合并任务
+   */
+  function destroy() {
+    listDestroyed = true;
+    scrollFlushScheduled = false;
+  }
+
+  return {
+    handleScroll,
+    handleScrollEvent,
+    scrollTo,
+    scrollToItem,
+    reset,
+    syncPosition,
+    renderItem,
+    destroy,
+  };
 }
 
 export default {
@@ -119,121 +352,28 @@ export default {
       translateContainer: '.clarity-xtable--virtual-list-content',
     });
 
-    /**
-     * 限制滚动位置并同步窗口，位置实际变化时通知滚动及触边事件
-     * @param {boolean} [updateRequested] - 是否由公开 API 请求更新，默认否
-     * @param {boolean} [initializing] - 是否为首次定位，首次定位不通知触边
-     */
-    function syncPosition(updateRequested = false, initializing = false) {
-      const el = viewportRef.value;
-
-      if (!el) return;
-
-      viewportHeight.value = el.clientHeight;
-
-      const maxOffset = Math.max(
-        0,
-        data.value.length * props.itemSize - el.clientHeight,
-      );
-
-      el.scrollTop = Math.max(0, Math.min(maxOffset, el.scrollTop));
-
-      syncScrollPositionFromDom();
-
-      const previous = scrollOffset.value;
-
-      const offset = el.scrollTop;
-
-      scrollOffset.value = offset;
-
-      if (offset === previous) return;
-
-      emit('scroll', {
-        scrollOffset: offset,
-        scrollDirection: offset > previous ? 'forward' : 'backward',
-        updateRequested,
-      });
-
-      if (!initializing && offset === 0 && previous > 0)
-        emit('end-reached', 'top');
-
-      if (
-        !initializing &&
-        maxOffset > 0 &&
-        offset === maxOffset &&
-        previous < maxOffset
-      )
-        emit('end-reached', 'bottom');
-    }
-
-    /**
-     * 在用户滚动或视口尺寸变化后同步可见窗口
-     */
-    function handleScroll() {
-      syncPosition();
-    }
-
-    /**
-     * 滚动到指定像素偏移，非有限数值忽略，超出范围时限制到边界
-     * @param {number} offset - 纵向滚动偏移，单位为像素
-     */
-    function scrollTo(offset) {
-      if (!Number.isFinite(offset) || !viewportRef.value) return;
-
-      viewportRef.value.scrollTop = offset;
-
-      syncPosition(true);
-    }
-
-    /**
-     * 按指定对齐方式定位列表项，索引限制在有效范围内
-     * @param {number} index - 列表项的零基索引
-     * @param {'auto'|'start'|'center'|'end'|'smart'} [alignment] - 默认 auto 保持已可见项的位置，smart 对远距离目标居中
-     */
-    function scrollToItem(index, alignment = 'auto') {
-      const el = viewportRef.value;
-
-      if (!el || !Number.isFinite(index) || data.value.length === 0) return;
-
-      const safeIndex = Math.max(
-        0,
-        Math.min(data.value.length - 1, Math.floor(index)),
-      );
-
-      const top = safeIndex * props.itemSize;
-
-      const end = top + props.itemSize - el.clientHeight;
-
-      let align = alignment;
-
-      if (align === 'smart') {
-        align =
-          el.scrollTop >= end - el.clientHeight &&
-          el.scrollTop <= top + el.clientHeight
-            ? 'auto'
-            : 'center';
-      }
-
-      let offset = el.scrollTop;
-
-      if (align === 'start') offset = top;
-      else if (align === 'end') offset = end;
-      else if (align === 'center')
-        offset = top - (el.clientHeight - props.itemSize) / 2;
-      else if (el.scrollTop > top) offset = top;
-      else if (el.scrollTop < end) offset = end;
-
-      scrollTo(offset);
-    }
-
-    /**
-     * 重置滚动位置并在渲染后恢复可见窗口
-     */
-    function reset() {
-      resetState();
-      syncPosition(true);
-      nextTick(handleScroll);
-    }
+    const {
+      handleScroll,
+      handleScrollEvent,
+      scrollTo,
+      scrollToItem,
+      reset,
+      syncPosition,
+      renderItem,
+      destroy,
+    } = createVirtualListActions({
+      props,
+      slots,
+      emit,
+      viewportRef,
+      scrollOffset,
+      viewportHeight,
+      data,
+      startY,
+      isScrolling,
+      resetState,
+      syncScrollPositionFromDom,
+    });
 
     useResizeObserver(viewportRef, handleScroll);
 
@@ -306,6 +446,8 @@ export default {
 
     onActivated(handleScroll);
 
+    onBeforeUnmount(destroy);
+
     expose({
       scrollTo,
       scrollToItem,
@@ -314,32 +456,6 @@ export default {
       isScrolling,
       scrollOffset,
     });
-
-    /**
-     * 以全局索引和固定高度渲染窗口内的列表项
-     * @param {*} item - 原始列表项
-     * @param {number} offset - 可见窗口内的索引
-     * @returns {import('vue').VNode} 列表项节点
-     */
-    function renderItem(item, offset) {
-      const index = startY.value + offset;
-
-      return (
-        <div
-          key={resolveItemKey(props.itemKey, item, index)}
-          class="clarity-xtable--virtual-list-item"
-          data-v-index={index}
-          style={{ height: `${props.itemSize}px` }}
-        >
-          {slots.default?.({
-            item,
-            data: props.data,
-            index,
-            isScrolling: isScrolling.value,
-          })}
-        </div>
-      );
-    }
 
     return () => (
       <div
@@ -362,7 +478,7 @@ export default {
                 ? `${props.width}px`
                 : props.width,
           }}
-          onScroll={handleScroll}
+          onScroll={handleScrollEvent}
         >
           <div
             class="clarity-xtable--virtual-list-spacer"
