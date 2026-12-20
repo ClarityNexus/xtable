@@ -1,7 +1,7 @@
 import { describe, expect, it, vi } from 'vitest';
 import { userEvent } from 'vitest/browser';
 import { nextTick } from 'vue';
-import { mountTableWithApi } from './support/mount-table';
+import { mountTableWithApi } from './helpers/mount-table';
 
 const DEFAULT_COLUMNS = [
   { prop: 'name', label: '名称', width: 180 },
@@ -44,7 +44,7 @@ function mountColumnTable({ columns = DEFAULT_COLUMNS, width, ...props } = {}) {
 }
 
 function wrapperOf(container) {
-  return container.querySelector('.clarity-xtable--wrapper');
+  return container.querySelector('.clarity-xtable');
 }
 
 function headerRows(container) {

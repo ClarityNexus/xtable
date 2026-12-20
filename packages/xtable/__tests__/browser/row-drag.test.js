@@ -1,7 +1,7 @@
 import { describe, expect, it, vi } from 'vitest';
 import { userEvent } from 'vitest/browser';
 import { h, nextTick } from 'vue';
-import { mountTableWithApi } from './support/mount-table';
+import { mountTableWithApi } from './helpers/mount-table';
 
 function makeRows(count = 4) {
   return Array.from({ length: count }, (_, index) => ({

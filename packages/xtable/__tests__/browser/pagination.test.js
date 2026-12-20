@@ -5,7 +5,7 @@ import { render } from 'vitest-browser-vue';
 import { UI_ADAPTER_KEY } from '@claritynexus/shared';
 import { XTable } from '@claritynexus/xtable';
 import { createAntdvNextAdapter } from '../../../../site/src/hooks/antdv-next-adapter';
-import { mountTable } from './support/mount-table';
+import { mountTable } from './helpers/mount-table';
 
 describe('表格分页', () => {
   it('点击分页按钮时切换可见行', async () => {
@@ -563,6 +563,9 @@ describe('分页与数据源公开 API', () => {
       filterOptionValues: {},
     });
 
+    // 当前在第 4 页时筛选到只剩 3 条数据
+    // 现在页码仍超出筛选结果的总页数，最后一页的产品没有显示
+    // 预期页码回到第 2 页并显示产品3，依据分页结果最多只有 2 页
     tableRef.value.page(4);
     await expect
       .poll(() => visibleNames(container))
@@ -659,6 +662,9 @@ describe('分页与数据源公开 API', () => {
       total: 10,
     });
 
+    // 父组件保持 pageNo 为 2 时切换每页条数，再点击下一页
+    // 现在下一页事件沿用旧页码，跳到第 3 页
+    // 预期先回到第 1 页再翻到第 2 页，依据切换每页条数会重置到首页
     await getByRole('combobox').click();
     await userEvent.keyboard('{ArrowDown}{Enter}');
     expect(pageChange).toHaveBeenLastCalledWith(1);

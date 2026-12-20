@@ -5,6 +5,7 @@ import { fileURLToPath } from 'node:url';
 import vue from '@vitejs/plugin-vue';
 import vueJsx from '@vitejs/plugin-vue-jsx';
 import { playwright } from '@vitest/browser-playwright';
+import { mergeConfig } from 'vitest/config';
 import { createAliases } from '../build/config.mjs';
 
 const require = createRequire(new URL('../../package.json', import.meta.url));
@@ -89,12 +90,15 @@ function createConfig(packages, testOptions) {
         { find: 'vue-i18n', replacement: resolveEsmEntry('vue-i18n') },
       ],
     },
-    test: {
-      globals: true,
-      testTimeout: 20000,
-      hookTimeout: 20000,
-      ...testOptions,
-    },
+    test: mergeConfig(
+      {
+        globals: true,
+        testTimeout: 20000,
+        hookTimeout: 20000,
+        browser: { detailsPanelPosition: 'bottom' },
+      },
+      testOptions,
+    ),
   };
 }
 
@@ -121,6 +125,7 @@ function createTestProjects(unitInclude, browserInclude) {
         browser: {
           enabled: true,
           headless: true,
+          detailsPanelPosition: 'bottom',
           viewport: { width: 900, height: 500 },
           provider: playwright({
             launchOptions: { channel: 'chrome' },

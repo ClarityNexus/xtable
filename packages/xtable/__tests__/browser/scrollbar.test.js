@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { userEvent } from 'vitest/browser';
-import { mountTable } from './support/mount-table';
+import { mountTable } from './helpers/mount-table';
 
 const SCROLLBAR = {
   vTrack: '.clarity-xtable--scrollbar-v-track',
@@ -255,7 +255,7 @@ describe('表格滚动条', () => {
     const { container } = screen;
 
     await waitForTracks(container);
-    const table = container.querySelector('.clarity-xtable');
+    const table = container.querySelector('.clarity-xtable--grid');
     const hTrack = container.querySelector(SCROLLBAR.hTrack);
     const vTrack = container.querySelector(SCROLLBAR.vTrack);
 
@@ -282,7 +282,7 @@ describe('表格滚动条', () => {
     const { container } = screen;
 
     await waitForTracks(container);
-    const table = container.querySelector('.clarity-xtable');
+    const table = container.querySelector('.clarity-xtable--grid');
     const vThumb = container.querySelector(SCROLLBAR.vThumb);
     const hThumb = container.querySelector(SCROLLBAR.hThumb);
 
