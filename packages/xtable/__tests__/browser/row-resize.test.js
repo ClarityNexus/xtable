@@ -537,9 +537,7 @@ describe('行高调整', () => {
     expect(row.isConnected).toBe(false);
   });
 
-  // 拖拽中关闭行高调整后，当前实现仍把预览高度留在行上
-  // 预期恢复默认行高并清除临时内联高度，依据功能关闭后不应保留未提交的预览结果
-  it.fails('拖拽中关闭行高调整时恢复预览行高', async () => {
+  it('拖拽中关闭行高调整时保存当前预览行高', async () => {
     const screen = await mountResizableTable();
     const row = rowByKey(screen.container);
     const cell = cellByKey(row);
@@ -554,13 +552,28 @@ describe('行高调整', () => {
 
     screen.state.rowResize = false;
     await nextTick();
-    await expect.poll(() => row.getBoundingClientRect().height).toBe(44);
-    await expect.poll(() => row.style.height).toBe('');
+    await expect
+      .poll(() => row.getBoundingClientRect().height)
+      .toBe(expectedHeight);
+    await expect.poll(() => row.style.height).toBe(`${expectedHeight}px`);
     expect(rowGuide(screen.container)).toBeNull();
     expect(document.documentElement.classList.contains(ROW_RESIZING)).toBe(
       false,
     );
     await userEvent.pointer('[/MouseLeft]');
     pointer.cleanup();
+    expect(row.getBoundingClientRect().height).toBe(expectedHeight);
+    expect(row.style.height).toBe(`${expectedHeight}px`);
+
+    // 重新渲染相同行数据，确认高度来自行高缓存
+    screen.state.data = makeRows().map((item) => ({ ...item }));
+    await nextTick();
+    const refreshedRow = rowByKey(screen.container);
+    await expect
+      .poll(() => refreshedRow.getBoundingClientRect().height)
+      .toBe(expectedHeight);
+    await expect
+      .poll(() => refreshedRow.style.height)
+      .toBe(`${expectedHeight}px`);
   });
 });

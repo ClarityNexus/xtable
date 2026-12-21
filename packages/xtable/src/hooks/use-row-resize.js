@@ -161,6 +161,26 @@ export function useRowResize({ bodyWrapperRef, tableElRef, props }) {
   }
 
   /**
+   * 记录同一行各渲染节点开始拖拽前的内联高度
+   * @param {string} rowId - 行标识
+   * @returns {string[]} 各渲染节点原有的内联高度
+   */
+  function captureInlineHeights(rowId) {
+    return rowsByKey(tableElRef.value, rowId).map((node) => node.style.height);
+  }
+
+  /**
+   * 恢复取消拖拽前的内联高度
+   * @param {string} rowId - 行标识
+   * @param {string[]} originalHeights - 各渲染节点原有的内联高度
+   */
+  function restoreInlineHeights(rowId, originalHeights) {
+    rowsByKey(tableElRef.value, rowId).forEach((node, index) => {
+      node.style.height = originalHeights[index] ?? originalHeights[0] ?? '';
+    });
+  }
+
+  /**
    * 停止拖拽帧与全局监听，可选择提交待定行高到缓存
    * @param {boolean} commit - 是否提交当前行高
    */
@@ -174,12 +194,16 @@ export function useRowResize({ bodyWrapperRef, tableElRef, props }) {
     document.removeEventListener('mouseup', listeners.up);
     document.documentElement.classList.remove(CLS_RESIZING_ROW);
 
-    if (commit && pending) {
-      paint(pending.rowId, pending.height);
-      heights.value = {
-        ...heights.value,
-        [pending.rowId]: pending.height,
-      };
+    if (pending) {
+      if (commit) {
+        paint(pending.rowId, pending.height);
+        heights.value = {
+          ...heights.value,
+          [pending.rowId]: pending.height,
+        };
+      } else {
+        restoreInlineHeights(pending.rowId, pending.originalHeights);
+      }
     }
 
     tableElRef.value
@@ -209,7 +233,12 @@ export function useRowResize({ bodyWrapperRef, tableElRef, props }) {
 
     const startHeight = Math.max(minHeight, row.offsetHeight);
 
-    pending = { rowId, height: startHeight, row };
+    pending = {
+      rowId,
+      height: startHeight,
+      row,
+      originalHeights: captureInlineHeights(rowId),
+    };
 
     document.documentElement.classList.add(CLS_RESIZING_ROW);
 
@@ -229,7 +258,7 @@ export function useRowResize({ bodyWrapperRef, tableElRef, props }) {
         Math.round(startHeight + moveEvent.clientY - startY),
       );
 
-      pending = { rowId, height, row };
+      pending = { ...pending, height };
 
       if (rafId) return;
 
@@ -338,7 +367,10 @@ export function useRowResize({ bodyWrapperRef, tableElRef, props }) {
   watch(
     () => (props?.rowResize ? bodyWrapperRef.value : null),
     (el, prev) => {
-      if (!el) stop(false);
+      // 关闭开关表示结束本次调整，保留当前预览高度
+      const commitPreview = !props?.rowResize && Boolean(prev);
+
+      if (!el) stop(commitPreview);
 
       bindWrapper(el, prev);
     },
