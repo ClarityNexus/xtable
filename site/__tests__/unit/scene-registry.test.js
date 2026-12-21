@@ -28,6 +28,7 @@ describe('manufacturing scene registry', () => {
       'doc-line',
       'master-tree',
       'pivot-ask',
+      'exception-import',
     ]);
     for (const scene of scenes) {
       expect(scene.group).toBe('scene');

@@ -54,9 +54,13 @@ test('directories isolate keyboard navigation and preserve workbench state', asy
     .locator('..')
     .click();
   const nav = page.getByRole('navigation', { name: '制造业场景', exact: true });
-  await expect(nav.getByRole('tab')).toHaveCount(4);
+  await expect(nav.getByRole('tab')).toHaveCount(5);
   await nav.getByRole('tab', { name: '例外看板', exact: true }).focus();
   await page.keyboard.press('End');
+  await expect(
+    nav.getByRole('tab', { name: '例外导入', exact: true }),
+  ).toBeFocused();
+  await page.keyboard.press('ArrowLeft');
   await expect(
     nav.getByRole('tab', { name: '受控透视问数', exact: true }),
   ).toBeFocused();
@@ -98,6 +102,10 @@ test('directories isolate keyboard navigation and preserve workbench state', asy
   await page.keyboard.press('ArrowRight');
   await expect(
     nav.getByRole('tab', { name: '受控透视问数', exact: true }),
+  ).toBeFocused();
+  await page.keyboard.press('ArrowRight');
+  await expect(
+    nav.getByRole('tab', { name: '例外导入', exact: true }),
   ).toBeFocused();
   await page.keyboard.press('ArrowRight');
   await expect(
