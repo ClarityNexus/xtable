@@ -292,7 +292,7 @@ describe('表格分页', () => {
     expect(screen.emitted('size-change')).toBeUndefined();
   });
 
-  it('切换每页条数时更新数据并触发页码和条数事件', async () => {
+  it('切换每页条数时重置页码并触发条数事件', async () => {
     const screen = await mountTable({
       props: {
         pager: true,
@@ -652,8 +652,8 @@ describe('分页与数据源公开 API', () => {
     expect(visibleNames(container)).toEqual(['产品3', '产品4']);
   });
 
-  it.fails('父组件未更新页码时，切换条数后从首页继续翻页', async () => {
-    const { getByRole, pageChange } = await mountPagination({
+  it('父组件未更新页码时，切换条数后从首页继续翻页', async () => {
+    const { getByRole, pageChange, updatePage } = await mountPagination({
       remote: true,
       data: makeRows(2, 3),
       pageNo: 2,
@@ -663,13 +663,14 @@ describe('分页与数据源公开 API', () => {
     });
 
     // 父组件保持 pageNo 为 2 时切换每页条数，再点击下一页
-    // 现在下一页事件沿用旧页码，跳到第 3 页
-    // 预期先回到第 1 页再翻到第 2 页，依据切换每页条数会重置到首页
+    // 当前页重置为第 1 页，因此下一页事件应请求第 2 页
     await getByRole('combobox').click();
     await userEvent.keyboard('{ArrowDown}{Enter}');
     expect(pageChange).toHaveBeenLastCalledWith(1);
+    expect(updatePage).toHaveBeenLastCalledWith(1);
     await getByRole('button', { name: '下一页' }).click();
     expect(pageChange).toHaveBeenLastCalledWith(2);
+    expect(updatePage).toHaveBeenLastCalledWith(2);
   });
 });
 
