@@ -434,7 +434,8 @@ describe('单元格合并', () => {
     await userEvent.click(owner());
     await userEvent.keyboard('{Enter}');
     await expect.poll(() => owner().querySelector('input')).not.toBeNull();
-    await userEvent.fill(owner().querySelector('input'), 'edited owner');
+    await userEvent.click(owner().querySelector('input'));
+    await userEvent.keyboard('{ControlOrMeta>}a{/ControlOrMeta}edited owner');
     await userEvent.keyboard('{Tab}');
     await expect
       .poll(() => screen.tableRef.value.dataSource.data[0].value)

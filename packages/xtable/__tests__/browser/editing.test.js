@@ -176,11 +176,13 @@ describe('编辑与校验场景', () => {
       .toBe('修改后的名称');
 
     await screen.getByRole('gridcell', { name: 'M-1000' }).click();
-    await userEvent.keyboard('{Control>}z{/Control}');
+    await userEvent.keyboard('{ControlOrMeta>}z{/ControlOrMeta}');
     await expect
       .poll(() => screen.tableRef.value.dataSource.data[0].name)
       .toBe('原来的名称');
-    await userEvent.keyboard('{Control>}{Shift>}z{/Shift}{/Control}');
+    await userEvent.keyboard(
+      '{ControlOrMeta>}{Shift>}z{/Shift}{/ControlOrMeta}',
+    );
     await expect
       .poll(() => screen.tableRef.value.dataSource.data[0].name)
       .toBe('修改后的名称');
@@ -192,7 +194,12 @@ describe('编辑与校验场景', () => {
       editable: 'DBLCLICK_ALL',
       data: [{ id: 'a', name: '原来的名称' }],
       columns: [
-        { prop: 'name', label: '名称', component: createEditor, required: true },
+        {
+          prop: 'name',
+          label: '名称',
+          component: createEditor,
+          required: true,
+        },
       ],
     });
 

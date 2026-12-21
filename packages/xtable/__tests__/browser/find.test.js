@@ -7,7 +7,7 @@ import '@claritynexus/plugin-range/theme/index.css';
 import { mountTableWithApi } from './helpers/mount-table';
 
 describe('查找和替换', () => {
-  it('按 Ctrl+F 查找，再替换当前项和全部匹配项', async () => {
+  it('按 Ctrl/Command+F 查找，再替换当前项和全部匹配项', async () => {
     const screen = await mountTableWithApi({
       props: {
         plugins: [FindPlugin],
@@ -22,7 +22,7 @@ describe('查找和替换', () => {
     const cell = screen.getByRole('gridcell', { name: 'Alpha' });
 
     await cell.click();
-    await userEvent.keyboard('{Control>}f{/Control}');
+    await userEvent.keyboard('{ControlOrMeta>}f{/ControlOrMeta}');
 
     const query = screen.getByRole('textbox', { name: '查找' });
     const queryInput = screen.container.querySelector(
@@ -39,7 +39,7 @@ describe('查找和替换', () => {
     await screen.getByRole('button', { name: '上一条' }).click();
     await expect.poll(() => count.textContent).toBe('1 / 2');
 
-    await userEvent.keyboard('{Control>}h{/Control}');
+    await userEvent.keyboard('{ControlOrMeta>}h{/ControlOrMeta}');
     const replacement = screen.getByRole('textbox', { name: '替换为' });
     const replacementInput = screen.container.querySelectorAll(
       '.clarity-xtable--find-input',
@@ -87,8 +87,8 @@ describe('查找和替换', () => {
     await userEvent.pointer({ target: cells[1] });
     await userEvent.pointer('[/MouseLeft]');
     await cells[0].focus();
-    await userEvent.keyboard('{Control>}f{/Control}');
-    await userEvent.keyboard('{Control>}h{/Control}');
+    await userEvent.keyboard('{ControlOrMeta>}f{/ControlOrMeta}');
+    await userEvent.keyboard('{ControlOrMeta>}h{/ControlOrMeta}');
 
     const scope = screen.getByRole('button', { name: '在选区中查找' });
     const count = screen.container.querySelector('.clarity-xtable--find-count');

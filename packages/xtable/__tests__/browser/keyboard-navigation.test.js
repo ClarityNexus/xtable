@@ -29,14 +29,18 @@ describe('键盘操作', () => {
     await userEvent.keyboard('{ArrowRight}');
     await expect
       .poll(() =>
-        categoryCells[0].classList.contains('clarity-xtable--body-cell-focused'),
+        categoryCells[0].classList.contains(
+          'clarity-xtable--body-cell-focused',
+        ),
       )
       .toBe(true);
 
     await userEvent.keyboard('{ArrowDown}');
     await expect
       .poll(() =>
-        categoryCells[1].classList.contains('clarity-xtable--body-cell-focused'),
+        categoryCells[1].classList.contains(
+          'clarity-xtable--body-cell-focused',
+        ),
       )
       .toBe(true);
 
@@ -50,7 +54,9 @@ describe('键盘操作', () => {
     await userEvent.keyboard('{End}');
     await expect
       .poll(() =>
-        categoryCells[1].classList.contains('clarity-xtable--body-cell-focused'),
+        categoryCells[1].classList.contains(
+          'clarity-xtable--body-cell-focused',
+        ),
       )
       .toBe(true);
   });
@@ -82,7 +88,7 @@ describe('键盘操作', () => {
       .toBe(true);
   });
 
-  it('按 Ctrl+End 和 Ctrl+Home 定位表格末尾和开头', async () => {
+  it('按 Ctrl/Command+End 和 Ctrl/Command+Home 定位表格末尾和开头', async () => {
     const rows = Array.from({ length: 12 }, (_, index) => ({
       id: String(index),
       name: `产品${index + 1}`,
@@ -109,12 +115,16 @@ describe('键盘操作', () => {
     const firstCell = screen.getByRole('gridcell', { name: '产品1' });
 
     await first.click();
-    await userEvent.keyboard('{Control>}{End}{/Control}');
-    await expect.element(lastCell).toHaveClass('clarity-xtable--body-cell-focused');
+    await userEvent.keyboard('{ControlOrMeta>}{End}{/ControlOrMeta}');
+    await expect
+      .element(lastCell)
+      .toHaveClass('clarity-xtable--body-cell-focused');
     await expect.poll(() => scroller.scrollTop).toBeGreaterThan(0);
 
-    await userEvent.keyboard('{Control>}{Home}{/Control}');
-    await expect.element(firstCell).toHaveClass('clarity-xtable--body-cell-focused');
+    await userEvent.keyboard('{ControlOrMeta>}{Home}{/ControlOrMeta}');
+    await expect
+      .element(firstCell)
+      .toHaveClass('clarity-xtable--body-cell-focused');
     await expect.poll(() => scroller.scrollTop).toBe(0);
   });
 
@@ -177,7 +187,9 @@ describe('键盘操作', () => {
     await userEvent.keyboard('{ArrowRight}');
 
     await expect
-      .element(screen.container.querySelector('.clarity-xtable--body-cell-focused'))
+      .element(
+        screen.container.querySelector('.clarity-xtable--body-cell-focused'),
+      )
       .not.toBeInTheDocument();
     expect(document.activeElement).toBe(activeElement);
   });
