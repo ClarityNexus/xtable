@@ -16,6 +16,10 @@ import assert from 'node:assert/strict';
 import { readFileSync, existsSync } from 'node:fs';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import {
+  packageDirectory,
+  packageRootPrefix,
+} from '../package-directories.mjs';
 
 const root = new URL('../../packages/', import.meta.url);
 
@@ -51,7 +55,14 @@ const approvals = [
 ];
 
 /** 当前允许 trial 发布的 MIT 核心包（midea | npm） */
-const PUBLISHABLE_FOLDERS = ['shared', 'xtable'];
+const PUBLISHABLE_FOLDERS = [
+  'shared',
+  'xtable',
+  'ui-element-plus',
+  'ui-antdv-next',
+  'ui-naive-ui',
+  'ui-mdesign3',
+];
 
 /** 允许仅向 midea 做 trial 发布的商业插件（禁止公共 npm） */
 const MIDEA_PLUGIN_FOLDERS = [
@@ -68,7 +79,14 @@ const folders = [...PUBLISHABLE_FOLDERS, ...MIDEA_PLUGIN_FOLDERS];
 
 const REGISTRY_KEYS = /** @type {const} */ (['midea', 'npm']);
 
-const VERIFY = 'node ../../devkit/verify/release-approval.mjs';
+/**
+ * 生成包目录对应的发布门禁命令
+ * @param {string} folder - 包名后缀
+ * @returns {string} 相对该包目录的 node 命令
+ */
+function verifyCommand(folder) {
+  return `node ${packageRootPrefix(folder)}devkit/verify/release-approval.mjs`;
+}
 
 /** 发布压缩包不得包含 sourcemap */
 const NO_SOURCEMAP = '!**/*.map';
@@ -123,14 +141,16 @@ const mideaPluginNames = new Set();
  * @param {string} [tag] - 期望的 npm dist-tag（如 `trial` / `beta`）；缺省则不检查
  * @returns {void}
  */
-function assertPublishScript(script, mode, registryKey, tag) {
+function assertPublishScript(script, mode, registryKey, tag, folder) {
+  const verify = verifyCommand(folder);
+
   assert.ok(typeof script === 'string' && script.length > 0);
   assert.ok(
-    script.startsWith(`${VERIFY} ${mode} --registry=${registryKey} && `),
+    script.startsWith(`${verify} ${mode} --registry=${registryKey} && `),
   );
   assert.ok(
     script.includes(
-      `--registry $(node ../../devkit/verify/release-approval.mjs --print-registry --registry=${registryKey})`,
+      `--registry $(node ${packageRootPrefix(folder)}devkit/verify/release-approval.mjs --print-registry --registry=${registryKey})`,
     ),
   );
   assert.ok(
@@ -191,42 +211,51 @@ function assertPushPolicy(script, options = {}) {
  * @param {{ trialMode?: '--trial' | '--release'; softPush?: boolean }} [options] - trial 门禁模式；是否要求软推送
  * @returns {void}
  */
-function assertRegistryReleaseScripts(scripts, registryKey, options = {}) {
+function assertRegistryReleaseScripts(
+  scripts,
+  registryKey,
+  folder,
+  options = {},
+) {
   const trialMode = options.trialMode ?? '--trial';
+
+  const verify = verifyCommand(folder);
 
   assert.equal(
     scripts[`prerelease:${registryKey}`],
-    `${VERIFY} ${trialMode} --registry=${registryKey}`,
+    `${verify} ${trialMode} --registry=${registryKey}`,
   );
   assertPublishScript(
     scripts[`release:${registryKey}`],
     trialMode,
     registryKey,
     'trial',
+    folder,
   );
   assertPushPolicy(scripts[`release:${registryKey}`], options);
 
   for (const channel of ['beta', 'alpha', 'rc']) {
     assert.equal(
       scripts[`prerelease:${channel}:${registryKey}`],
-      `${VERIFY} --release --registry=${registryKey}`,
+      `${verify} --release --registry=${registryKey}`,
     );
     assertPublishScript(
       scripts[`release:${channel}:${registryKey}`],
       '--release',
       registryKey,
       channel,
+      folder,
     );
     assertPushPolicy(scripts[`release:${channel}:${registryKey}`], options);
   }
 
   assert.equal(
     scripts[`prerelease:dry-run:${registryKey}`],
-    `${VERIFY} --release --registry=${registryKey}`,
+    `${verify} --release --registry=${registryKey}`,
   );
   assert.equal(
     scripts[`release:dry-run:${registryKey}`],
-    `${VERIFY} --release --registry=${registryKey} && bumpp --dry-run`,
+    `${verify} --release --registry=${registryKey} && bumpp --dry-run`,
   );
 }
 
@@ -249,8 +278,10 @@ function assertNoNpmReleaseScripts(scripts) {
 }
 
 for (const folder of PUBLISHABLE_FOLDERS) {
+  const directory = packageDirectory(folder);
+
   const metadata = JSON.parse(
-    readFileSync(new URL(`${folder}/package.json`, root), 'utf8'),
+    readFileSync(new URL(`${directory}/package.json`, root), 'utf8'),
   );
 
   const expectedName = expectedPackageName(folder);
@@ -265,13 +296,18 @@ for (const folder of PUBLISHABLE_FOLDERS) {
   assertNoSourcemapFiles(metadata.files);
 
   for (const file of ['LICENSE', 'NOTICE.md']) {
-    assert.ok(readFileSync(new URL(`${folder}/${file}`, root), 'utf8').trim());
+    assert.ok(
+      readFileSync(new URL(`${directory}/${file}`, root), 'utf8').trim(),
+    );
   }
 
-  assert.equal(metadata.scripts.prepublishOnly, `${VERIFY} --trial`);
+  assert.equal(
+    metadata.scripts.prepublishOnly,
+    `${verifyCommand(folder)} --trial`,
+  );
 
   for (const registryKey of REGISTRY_KEYS) {
-    assertRegistryReleaseScripts(metadata.scripts, registryKey);
+    assertRegistryReleaseScripts(metadata.scripts, registryKey, folder);
   }
 }
 
@@ -313,11 +349,13 @@ for (const folder of MIDEA_PLUGIN_FOLDERS) {
 
   assert.equal(
     metadata.scripts.prepublishOnly,
-    `${VERIFY} --trial --registry=midea`,
+    `${verifyCommand(folder)} --trial --registry=midea`,
     `${folder} prepublishOnly must require midea registry`,
   );
   assertNoNpmReleaseScripts(metadata.scripts);
-  assertRegistryReleaseScripts(metadata.scripts, 'midea', { softPush: true });
+  assertRegistryReleaseScripts(metadata.scripts, 'midea', folder, {
+    softPush: true,
+  });
 }
 
 assert.deepEqual(

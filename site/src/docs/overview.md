@@ -12,7 +12,7 @@
 
 ## UI 组件库
 
-本站示例默认使用 Antdv Next，可切换到 Element Plus；Mdesign3 仅提供[接入说明](../../../packages/shared/README.md#组件库接入)。
+本站示例默认使用 Antdv Next 适配包，可切换到 Element Plus 或 Naive UI 适配包。四个官方适配包（含 Mdesign3）的安装与注册见[接入说明](../../../packages/shared/README.md#组件库接入)。
 
 ## 选择能力
 
@@ -33,7 +33,7 @@
 
 ## 常见接入问题
 
-- `useUI` 报错、加载指令警告或样式缺失：[应用入口配置](../../../packages/xtable/README.md#快速开始)
+- `useUI` 报错或组件库样式缺失：[组件库接入](../../../packages/shared/README.md#组件库接入)；入口整体写法见[应用入口配置](../../../packages/xtable/README.md#快速开始)
 - 语言文案缺失：[国际化](../../../packages/shared/README.md#国际化)
 - 虚拟滚动未生效或需要接入远程分页：[分页、排序与虚拟滚动](../../../packages/xtable/README.md#分页排序与虚拟滚动)
 - 修改列后未更新：[列配置](../../../packages/xtable/README.md#列配置)

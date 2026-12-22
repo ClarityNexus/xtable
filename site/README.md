@@ -35,7 +35,7 @@ pnpm --filter @claritynexus/site preview
 
 ## UI 集成
 
-本站提供 Antdv Next（默认）和 Element Plus 两种可运行的集成。Mdesign3 仅作接入说明：如需在自己的项目中使用，可通过 `provideUiAdapter` 映射所需控件、属性、事件和插槽；本站不安装、不加载，也不提供 Mdesign3 演示。
+本站通过 `@claritynexus/ui-antdv-next`（默认）、`@claritynexus/ui-element-plus` 和 `@claritynexus/ui-naive-ui` 提供三种可运行的集成。Mdesign3 使用官方适配包 `@claritynexus/ui-mdesign3`；本站不安装、不加载，也不提供 Mdesign3 演示。
 
 ## 测试
 

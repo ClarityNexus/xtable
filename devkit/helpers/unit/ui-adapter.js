@@ -290,6 +290,20 @@ export function createUiAdapterFixture() {
     },
     Slider: Input,
     MessageBox: { confirm: async () => true },
+    Loading: {
+      props: { loading: { type: Boolean, default: false } },
+      setup(props, { slots }) {
+        return () =>
+          h(
+            'div',
+            {
+              class: 'clarity-ui-loading-host',
+              'data-test-loading': String(!!props.loading),
+            },
+            slots.default?.(),
+          );
+      },
+    },
   };
 }
 

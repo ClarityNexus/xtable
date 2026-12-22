@@ -1,6 +1,10 @@
 const packageNames = [
   'shared',
   'xtable',
+  'ui-element-plus',
+  'ui-antdv-next',
+  'ui-naive-ui',
+  'ui-mdesign3',
   'plugin-export',
   'plugin-find',
   'plugin-format',
@@ -10,10 +14,21 @@ const packageNames = [
   'plugin-sparkline',
 ];
 
-const resolve = (path) => require('path').resolve(__dirname, 'packages', path);
+const packageDirectories = require('./devkit/package-directories.json');
+
+const resolvePackage = (name, ...parts) =>
+  require('path').resolve(
+    __dirname,
+    'packages',
+    packageDirectories[name] || name,
+    ...parts,
+  );
 
 const packageAliases = Object.fromEntries(
-  packageNames.map((name) => [`@claritynexus/${name}`, resolve(`${name}/src`)]),
+  packageNames.map((name) => [
+    `@claritynexus/${name}`,
+    resolvePackage(name, 'src'),
+  ]),
 );
 
 module.exports = {
@@ -52,12 +67,13 @@ module.exports = {
       settings: {
         'import/resolver': {
           'eslint-import-resolver-custom-alias': {
-            packages: ['packages/*'],
+            packages: ['packages/*', 'packages/ui/*'],
             extensions: ['.js', '.jsx'],
             alias: {
               '@': './src',
-              '@claritynexus/shared/theme/index.css': resolve(
-                'shared/src/index.scss',
+              '@claritynexus/shared/theme/index.css': resolvePackage(
+                'shared',
+                'src/index.scss',
               ),
               ...packageAliases,
             },
@@ -70,17 +86,23 @@ module.exports = {
       settings: {
         'import/resolver': {
           'eslint-import-resolver-custom-alias': {
-            packages: ['packages/*'],
+            packages: ['packages/*', 'packages/ui/*'],
             extensions: ['.js', '.jsx'],
             alias: {
               ...Object.fromEntries(
                 packageNames.flatMap((name) => [
-                  [`@claritynexus/${name}/internal`, resolve(`${name}/src`)],
+                  [
+                    `@claritynexus/${name}/internal`,
+                    resolvePackage(name, 'src'),
+                  ],
                   [
                     `@claritynexus/${name}/theme/index.css`,
-                    resolve(`${name}/src/index.scss`),
+                    resolvePackage(name, 'src/index.scss'),
                   ],
-                  [`@claritynexus/${name}/utils`, resolve(`${name}/src/public`)],
+                  [
+                    `@claritynexus/${name}/utils`,
+                    resolvePackage(name, 'src/public'),
+                  ],
                 ]),
               ),
               ...packageAliases,
@@ -149,13 +171,13 @@ module.exports = {
                 ],
                 ...[...packageNames, 'manufacturing-scenes'].map((name) => [
                   `@claritynexus/${name}/README.md?raw`,
-                  resolve(`${name}/README.md`),
+                  resolvePackage(name, 'README.md'),
                 ]),
               ]),
               ...Object.fromEntries(
                 ['xtable', 'plugin-pivot', 'plugin-export'].map((name) => [
                   `@claritynexus/${name}/utils`,
-                  resolve(`${name}/src/public`),
+                  resolvePackage(name, 'src/public'),
                 ]),
               ),
               ...Object.fromEntries(
@@ -168,7 +190,7 @@ module.exports = {
                   'plugin-sparkline',
                 ].map((name) => [
                   `@claritynexus/${name}/theme/index.css`,
-                  resolve(`${name}/src/index.scss`),
+                  resolvePackage(name, 'src/index.scss'),
                 ]),
               ),
               ...packageAliases,

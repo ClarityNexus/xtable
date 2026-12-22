@@ -2,18 +2,14 @@ import { h, reactive, shallowRef } from 'vue';
 import { render } from 'vitest-browser-vue';
 import { UI_ADAPTER_KEY } from '@claritynexus/shared';
 import { XTable } from '@claritynexus/xtable';
-import { createAntdvNextAdapter } from '../../../../../site/src/hooks/antdv-next-adapter';
+import { createAdapter } from '@claritynexus/ui-antdv-next';
 
 function withTableGlobals(global = {}) {
-  const ui = createAntdvNextAdapter();
+  const ui = createAdapter();
 
   return {
     ...global,
     provide: { [UI_ADAPTER_KEY]: ui, ...global.provide },
-    directives: {
-      loading: ui.LoadingDirective,
-      ...global.directives,
-    },
   };
 }
 

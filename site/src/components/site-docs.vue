@@ -209,65 +209,6 @@ function configureDocRenderer(markdown) {
   };
 }
 
-/**
- * 渲染文档正文，仅折叠共享 README 的组件库接入小节
- * @param {MarkdownIt} markdown Markdown 渲染实例
- * @param {object[]} tokens Markdown 解析节点
- * @param {string} pageId 当前文档标识
- * @returns {string} 文档正文 HTML
- */
-function renderDocBody(markdown, tokens, pageId) {
-  const render = (items) =>
-    markdown.renderer.render(items, markdown.options, {});
-
-  let html;
-
-  // 仅将共享 README 的接入小节折叠，标题与内容仍由 Markdown 渲染
-  const guide =
-    pageId === 'shared'
-      ? tokens.findIndex((token) => token.attrGet('id') === '组件库接入')
-      : -1;
-
-  if (guide < 0) {
-    html = render(tokens);
-  } else {
-    const boundary = tokens.findIndex(
-      (token, index) =>
-        index > guide &&
-        token.type === 'heading_open' &&
-        ['h1', 'h2', 'h3'].includes(token.tag),
-    );
-
-    const end = boundary < 0 ? tokens.length : boundary;
-
-    const sections = [];
-
-    for (let index = guide + 3; index < end; index += 1) {
-      if (tokens[index].type === 'heading_open' && tokens[index].tag === 'h4')
-        sections.push(index);
-    }
-
-    html = render(tokens.slice(0, sections[0] ?? end));
-
-    sections.forEach((index, position) => {
-      const title = markdown.utils.escapeHtml(tokens[index + 1].content);
-
-      const open = tokens[index].attrGet('id') === 'antdv-next' ? ' open' : '';
-
-      const id = markdown.utils.escapeHtml(tokens[index].attrGet('id'));
-
-      const body = render(
-        tokens.slice(index + 3, sections[position + 1] ?? end),
-      );
-
-      html += `<details class="docs-integration"${open}><summary id="${id}">${title}</summary>${body}</details>`;
-    });
-    html += render(tokens.slice(end));
-  }
-
-  return html;
-}
-
 const document = computed(() => {
   const markdown = new MarkdownIt({ html: false, linkify: true });
 
@@ -307,7 +248,7 @@ const document = computed(() => {
   configureDocRenderer(markdown);
 
   return {
-    html: renderDocBody(markdown, tokens, current.value.id),
+    html: markdown.renderer.render(tokens, markdown.options, {}),
     headings,
   };
 });

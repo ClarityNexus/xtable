@@ -39,4 +39,11 @@ export const scenes = [
     component: defineAsyncComponent(() => import('./pivot-ask.vue')),
     group: 'scene',
   },
+  {
+    id: 'exception-import',
+    label: '例外导入',
+    text: '制造业场景：粘贴或上传自己的表格，确认列映射后生成例外视图，脏数据逐行说明。',
+    component: defineAsyncComponent(() => import('./exception-import.vue')),
+    group: 'scene',
+  },
 ];

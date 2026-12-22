@@ -31,4 +31,40 @@
   &--grid {
     @include table_root.table;
   }
+
+  > .clarity-ui-loading-host,
+  > .ant-spin,
+  > .ant-spin-nested-loading,
+  > .n-spin-container {
+    display: flex;
+    flex: 1 1 auto;
+    flex-direction: column;
+    width: 100%;
+    min-height: 0;
+  }
+
+  > .clarity-ui-loading-host > .clarity-xtable--grid,
+  > .ant-spin > .ant-spin-container,
+  > .ant-spin-nested-loading > .ant-spin-container,
+  > .n-spin-container > .n-spin-content {
+    display: flex;
+    flex: 1 1 auto;
+    flex-direction: column;
+    width: 100%;
+    min-height: 0;
+  }
+
+  > .ant-spin > .ant-spin-container > .clarity-xtable--grid,
+  > .ant-spin-nested-loading > .ant-spin-container > .clarity-xtable--grid,
+  > .n-spin-container > .n-spin-content > .clarity-xtable--grid {
+    flex: 1 1 auto;
+    min-height: 0;
+  }
+
+  > .clarity-ui-loading-host:has(.clarity-xtable--flex-height),
+  > .ant-spin:has(.clarity-xtable--flex-height),
+  > .ant-spin-nested-loading:has(.clarity-xtable--flex-height),
+  > .n-spin-container:has(.clarity-xtable--flex-height) {
+    height: 100%;
+  }
 }

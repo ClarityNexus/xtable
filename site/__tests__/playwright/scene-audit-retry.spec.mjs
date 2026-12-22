@@ -33,7 +33,7 @@ for (const scene of [
     page,
   }) => {
     await page.goto('/');
-    await page.getByRole('button', { name: '在线体验', exact: true }).click();
+    await page.getByRole('button', { name: '查看示例', exact: true }).click();
     await page
       .getByRole('radio', { name: '制造业场景', exact: true })
       .locator('..')
@@ -91,11 +91,6 @@ for (const scene of [
         },
       });
     });
-    await page.getByRole('button', { name: '在线体验', exact: true }).click();
-    await page
-      .getByRole('radio', { name: '制造业场景', exact: true })
-      .locator('..')
-      .click();
     await page.getByRole('tab', { name: scene.title, exact: true }).click();
     await expect(page.getByRole('alert')).toContainText(
       'audit read unavailable',

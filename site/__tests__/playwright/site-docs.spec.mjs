@@ -1,6 +1,6 @@
 import { test, expect } from '@playwright/test';
 
-test('UI library guides expand by keyboard without adding a Mdesign3 demo', async ({
+test('UI library guide lists every adapter once without adding a Mdesign3 demo', async ({
   page,
 }) => {
   await page.goto('/docs/overview');
@@ -10,26 +10,28 @@ test('UI library guides expand by keyboard without adding a Mdesign3 demo', asyn
     .click();
   await expect(page).toHaveURL(/\/docs\/shared#(?:组件库接入|%)/);
 
-  const guides = page.locator('.docs-integration');
-  await expect(guides.locator('summary')).toHaveText([
-    'Antdv Next',
-    'Element Plus',
-    'Mdesign3',
-  ]);
+  const article = page.locator('.docs-article');
+  const table = article.locator('table').filter({
+    hasText: '@claritynexus/ui-antdv-next',
+  });
 
-  const ant = guides.nth(0);
-  const element = guides.nth(1);
-  const mdesign = guides.nth(2);
-  await expect(ant).toHaveJSProperty('open', true);
-  await expect(element).toHaveJSProperty('open', false);
-  await expect(mdesign).toHaveJSProperty('open', false);
-  await mdesign.locator('summary').press('Enter');
+  await expect(table).toBeVisible();
+
+  for (const name of [
+    '@claritynexus/ui-element-plus',
+    '@claritynexus/ui-naive-ui',
+    '@claritynexus/ui-mdesign3',
+  ])
+    await expect(table).toContainText(name);
+
+  await expect(article).toContainText(
+    "import { uiAdapter } from '@claritynexus/ui-antdv-next'",
+  );
+  await expect(article).toContainText('app.use(uiAdapter, adapter)');
   await expect(
-    mdesign.getByText('没有在线演示', { exact: false }),
+    article.getByText('本站暂不提供 Mdesign3 在线示例', { exact: false }),
   ).toBeVisible();
-  await expect(mdesign.getByRole('link')).toHaveCount(0);
-  await element.locator('summary').press('Space');
-  await element.getByRole('link', { name: '查看基础示例' }).click();
+  await article.getByRole('link', { name: '查看基础示例' }).click();
   await expect(page).toHaveURL(/\/demos\/data$/);
 });
 
@@ -52,7 +54,7 @@ test('homepage start panel keeps dark code chrome and step switching', async ({
   page,
 }) => {
   await page.goto('/');
-  await expect(page.locator('#site-guide-title')).toHaveText('装进你的页面');
+  await expect(page.locator('#site-guide-title')).toHaveText('开始使用');
   const screen = page.locator('.site-start-screen');
   await expect(screen).toBeAttached();
   await expect(screen).toHaveClass(/site-code-block/);
@@ -384,9 +386,12 @@ test('all documentation pages render with working local chapter links', async ({
   page,
 }, testInfo) => {
   await page.goto('/docs/overview');
-  const links = await page
-    .locator('.docs-sidebar nav a')
-    .evaluateAll((items) => items.map((item) => item.getAttribute('href')));
+  const links = await page.locator('.docs-sidebar nav a').evaluateAll((items) =>
+    items
+      .map((item) => item.getAttribute('href'))
+      // 「包装分档与目录」指向 /plugins 页面，不属于文档章节
+      .filter((href) => href?.includes('/docs/')),
+  );
   for (const link of links) {
     await page.goto(link);
     await expect(page.locator('.docs-article h1')).toBeVisible();
@@ -441,7 +446,9 @@ test('docs support deep links, search, chapter navigation and example handoff', 
     .getByRole('navigation', { name: '文档目录', exact: true })
     .getByRole('link', { name: '核心表格与 API', exact: true })
     .click();
-  await expect(page.locator('.docs-article h1')).toHaveText('@claritynexus/xtable');
+  await expect(page.locator('.docs-article h1')).toHaveText(
+    '@claritynexus/xtable',
+  );
   await page
     .locator('.docs-article')
     .getByRole('link', { name: '主要配置', exact: true })
@@ -461,9 +468,13 @@ test('docs support deep links, search, chapter navigation and example handoff', 
   await expect(page).toHaveURL(/\/demos\/data$/);
   await expect(page.locator('.site-demo-view')).toBeVisible();
   await page.goBack();
-  await expect(page.locator('.docs-article h1')).toHaveText('@claritynexus/xtable');
+  await expect(page.locator('.docs-article h1')).toHaveText(
+    '@claritynexus/xtable',
+  );
   await page.reload();
-  await expect(page.locator('.docs-article h1')).toHaveText('@claritynexus/xtable');
+  await expect(page.locator('.docs-article h1')).toHaveText(
+    '@claritynexus/xtable',
+  );
   expect(errors).toEqual([]);
 });
 

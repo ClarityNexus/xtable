@@ -27,7 +27,7 @@ describe('documentation import aliases', () => {
       ([name]) =>
         name.startsWith('@claritynexus/') && name.endsWith('/README.md?raw'),
     );
-    expect(entries).toHaveLength(10);
+    expect(entries).toHaveLength(14);
     for (const [source, target] of entries) {
       expect(resolver.resolve(source, file, config)).toEqual({
         found: true,

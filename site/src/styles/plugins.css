@@ -6,6 +6,10 @@
   margin: 0;
 }
 
+.site-plugins-pending {
+  min-height: 100%;
+}
+
 .site-plugins-hero {
   position: relative;
   box-sizing: border-box;

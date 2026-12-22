@@ -54,7 +54,7 @@ cjs/
 es/
 umd/
 theme/
-/packages/*/types/
+/packages/**/types/
 
 # Auto-generated type declaration files (e.g., by unplugin-auto-import)
 auto-imports.d.ts

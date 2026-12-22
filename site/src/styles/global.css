@@ -23,6 +23,11 @@ body,
   background: var(--site-bg);
 }
 
+/* Naive ConfigProvider 默认会包一层节点，需要撑满 #app，示例页百分比高度才能落到视口 */
+#app > .n-config-provider {
+  height: 100%;
+}
+
 button,
 input,
 textarea,

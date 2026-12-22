@@ -312,7 +312,12 @@ tr[data-row-level='high'] > td {
   > .el-input-number,
   > .el-date-editor,
   > .el-time-picker,
-  > .el-autocomplete {
+  > .el-autocomplete,
+  > .n-input,
+  > .n-select,
+  > .n-input-number,
+  > .n-date-picker,
+  > .n-time-picker {
     width: 100%;
   }
 }
@@ -345,6 +350,14 @@ tr[data-row-level='high'] > td {
   .el-textarea__inner:focus,
   .el-textarea__inner.is-focus {
     box-shadow: 0 0 0 1px var(--el-color-danger) inset;
+  }
+
+  .n-input,
+  .n-base-selection,
+  .n-input-number {
+    --n-border: 1px solid var(--clarity-xtable-error-tip-bg);
+    --n-border-hover: 1px solid var(--clarity-xtable-error-tip-bg);
+    --n-border-focus: 1px solid var(--clarity-xtable-error-tip-bg);
   }
 }
 

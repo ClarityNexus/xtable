@@ -1,4 +1,4 @@
-import { shallowRef, inject, h, camelize, normalizeClass } from 'vue';
+import { shallowRef, inject, h, camelize, normalizeClass, nextTick } from 'vue';
 import {
   Button,
   Checkbox,
@@ -18,10 +18,12 @@ import {
   TextArea,
   TimePicker,
   Tooltip,
+  Modal,
 } from 'antdv-next';
-import { ElLoadingDirective, ElMessageBox } from 'element-plus';
 import { THEME_SCOPE_KEY } from '@claritynexus/shared';
-import './antdv-next-adapter.css';
+
+const themedControls =
+  /(?:Button|Checkbox|Input|Select(?:V2)?|StandardSelect|InputNumber|DatePicker|TimePicker|Radio|Slider|Switch|Textarea)$/;
 
 const placements = {
   'top-start': 'topLeft',
@@ -91,18 +93,79 @@ function mapPopup(props) {
 }
 
 /**
+ * 生成传送浮层的主题类名。
+ * @param {object|undefined} scope - 表格主题
+ * @param {string|undefined} extra - 调用方附加类名
+ * @returns {string} 浮层类名
+ */
+function popupClass(scope, extra) {
+  return normalizeClass([
+    extra,
+    scope?.theme && 'clarity-ui-popper',
+    scope?.theme && `clarity-ui-popper--${scope.theme}`,
+    scope?.size && `clarity-ui-popper--${scope.size}`,
+  ]);
+}
+
+/**
+ * 把表格主题写到已打开的传送浮层根节点，供密度 token 选择器命中。
+ * @param {object|undefined} scope - 表格主题
+ * @param {number} [attempt] - 浮层尚未挂载时的重试次数
+ */
+function stampPopupTheme(scope, attempt = 0) {
+  if (typeof document === 'undefined' || !scope?.theme) return;
+
+  nextTick(() => {
+    const nodes = document.querySelectorAll(
+      `.clarity-ui-popper--${scope.theme}`,
+    );
+
+    if (!nodes.length && attempt < 4) {
+      stampPopupTheme(scope, attempt + 1);
+
+      return;
+    }
+
+    for (const node of nodes) {
+      node.setAttribute('data-clarity-theme', scope.theme);
+    }
+  });
+}
+
+/**
+ * 在浮层打开后同步主题属性，同时保留调用方原有开关回调。
+ * @param {object} props - 控件属性
+ * @param {object|undefined} scope - 表格主题
+ * @param {'onOpenChange'|'afterOpenChange'} event - 浮层开关事件名
+ * @returns {object} 带主题同步回调的控件属性
+ */
+function withPopupTheme(props, scope, event = 'onOpenChange') {
+  const listener = props[event];
+
+  return {
+    ...props,
+    [event]: (...args) => {
+      dispatch(listener, ...args);
+      if (args[0] !== false) stampPopupTheme(scope);
+    },
+  };
+}
+
+/**
  * 创建转发属性、插槽和焦点方法的控件包装。
  * @param {string} name - 共享控件名
  * @param {Function} renderControl - 控件渲染函数
- * @param {boolean} themed - 是否读取表格主题
+ * @param {boolean} scoped - 是否向渲染函数提供表格主题
  * @returns {import('vue').Component} 控件包装组件
  */
-function wrap(name, renderControl, themed = false) {
+function wrap(name, renderControl, scoped = false) {
   return {
     name: `UiAntdvNext${name}`,
     inheritAttrs: false,
     setup(_, { attrs, slots, expose }) {
-      const themeScope = themed ? inject(THEME_SCOPE_KEY, null) : null;
+      const themeScope = inject(THEME_SCOPE_KEY, null);
+
+      const mark = themedControls.test(name);
 
       const controlRef = shallowRef();
 
@@ -123,10 +186,15 @@ function wrap(name, renderControl, themed = false) {
           props.size = 'medium';
         }
 
+        if (mark) {
+          props['data-clarity-ui-theme'] =
+            props['data-clarity-ui-theme'] ?? themeScope?.value?.theme;
+        }
+
         return renderControl(
           { ...props, ref: controlRef },
           slots,
-          themeScope?.value,
+          mark || scoped ? themeScope?.value : undefined,
         );
       };
     },
@@ -191,9 +259,10 @@ function renderInput(props, slots, component) {
  * @param {object} props - 共享选择器属性
  * @param {object} slots - 选择器插槽
  * @param {boolean} virtual - 是否默认启用虚拟选项
+ * @param {object|undefined} scope - 表格主题
  * @returns {import('vue').VNode} 选择器节点
  */
-function renderSelect(props, slots, virtual) {
+function renderSelect(props, slots, virtual, scope) {
   const {
     clearable,
     collapseTags,
@@ -235,7 +304,7 @@ function renderSelect(props, slots, virtual) {
   return h(
     Select,
     {
-      ...rest,
+      ...withPopupTheme(rest, scope),
       mode,
       showSearch: booleanAttr(filterable)
         ? { optionFilterProp: 'label' }
@@ -245,7 +314,9 @@ function renderSelect(props, slots, virtual) {
       listHeight: height ?? rest.listHeight,
       listItemHeight: itemHeight ?? rest.listItemHeight,
       maxTagCount: collapsed ? 1 : rest.maxTagCount,
-      ...(popperClass && { classes: { popup: { root: popperClass } } }),
+      classes: {
+        popup: { root: popupClass(scope, popperClass) },
+      },
     },
     selectSlots,
   );
@@ -256,18 +327,22 @@ function renderSelect(props, slots, virtual) {
  * @param {object} props - 共享日期属性
  * @param {object} slots - 日期控件插槽
  * @param {import('vue').Component} component - 日期或时间控件
+ * @param {object|undefined} scope - 表格主题
  * @returns {import('vue').VNode} 日期或时间控件节点
  */
-function renderPicker(props, slots, component) {
-  const { clearable, ...rest } = model(props, 'value', (value) =>
-    value === '' ? null : value,
+function renderPicker(props, slots, component, scope) {
+  const { clearable, popperClass, ...rest } = mapPopup(
+    model(props, 'value', (value) => (value === '' ? null : value)),
   );
 
   return h(
     component,
     {
-      ...rest,
+      ...withPopupTheme(rest, scope),
       allowClear: booleanAttr(clearable) ?? rest.allowClear,
+      classes: {
+        popup: { root: popupClass(scope, popperClass) },
+      },
     },
     slots,
   );
@@ -297,17 +372,22 @@ function renderPopover(props, slots, scope) {
 
   const popupWidth = width ?? (spreadsheet ? 160 : undefined);
 
-  const root = normalizeClass([
-    popperClass,
-    spreadsheet && 'clarity-antdv-next-popup--spreadsheet',
-  ]);
+  const root = popupClass(
+    scope,
+    normalizeClass([
+      popperClass,
+      spreadsheet && 'clarity-antdv-next-popup--spreadsheet',
+    ]),
+  );
 
   const content = slots.content ?? slots.default;
+
+  if (visible) stampPopupTheme(scope);
 
   return h(
     Popover,
     {
-      ...rest,
+      ...withPopupTheme(rest, scope, 'afterOpenChange'),
       open: visible,
       trigger: trigger === 'manual' ? [] : trigger,
       placement: Object.hasOwn(placements, placement)
@@ -345,9 +425,11 @@ function renderPopover(props, slots, scope) {
  * 将 Site 与共享表格控件契约接入 Antdv Next。
  * @returns {object} 共享组件、示例组件及全局工具的适配映射
  */
-export function createAntdvNextAdapter() {
-  const selectV2 = wrap('SelectV2', (props, slots) =>
-    renderSelect(props, slots, true),
+export function createAdapter() {
+  const selectV2 = wrap(
+    'SelectV2',
+    (props, slots, scope) => renderSelect(props, slots, true, scope),
+    true,
   );
 
   return {
@@ -402,8 +484,10 @@ export function createAntdvNextAdapter() {
     ),
     Select: selectV2,
     SelectV2: selectV2,
-    StandardSelect: wrap('StandardSelect', (props, slots) =>
-      renderSelect(props, slots, false),
+    StandardSelect: wrap(
+      'StandardSelect',
+      (props, slots, scope) => renderSelect(props, slots, false, scope),
+      true,
     ),
     Option: SelectOption,
     Checkbox: wrap('Checkbox', ({ size, onChange, ...props }, slots) =>
@@ -448,11 +532,16 @@ export function createAntdvNextAdapter() {
       ),
     ),
     Popover: wrap('Popover', renderPopover, true),
-    DatePicker: wrap('DatePicker', (props, slots) =>
-      renderPicker(props, slots, DatePicker),
+
+    DatePicker: wrap(
+      'DatePicker',
+      (props, slots, scope) => renderPicker(props, slots, DatePicker, scope),
+      true,
     ),
-    TimePicker: wrap('TimePicker', (props, slots) =>
-      renderPicker(props, slots, TimePicker),
+    TimePicker: wrap(
+      'TimePicker',
+      (props, slots, scope) => renderPicker(props, slots, TimePicker, scope),
+      true,
     ),
     Slider: wrap(
       'Slider',
@@ -485,8 +574,28 @@ export function createAntdvNextAdapter() {
           slots,
         ),
     ),
-    // The existing table directive and confirmation callers use Element's contracts.
-    LoadingDirective: ElLoadingDirective,
-    MessageBox: ElMessageBox,
+    Loading: wrap('Loading', ({ loading }, slots) =>
+      h(
+        Spin,
+        {
+          spinning: !!loading,
+          classes: { root: 'clarity-ui-loading-host' },
+        },
+        { default: () => slots.default?.() },
+      ),
+    ),
+    MessageBox: {
+      confirm(message, title, options = {}) {
+        return new Promise((resolve, reject) => {
+          Modal.confirm({
+            ...options,
+            title: title ?? options.title,
+            content: message,
+            onOk: () => resolve(true),
+            onCancel: () => reject(new Error('cancel')),
+          });
+        });
+      },
+    },
   };
 }

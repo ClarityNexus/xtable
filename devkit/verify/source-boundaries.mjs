@@ -13,7 +13,9 @@ const core = resolve(root, 'xtable');
  * @returns {boolean} 是否允许
  */
 export function isPublicPluginImport(id, packagesRoot = root) {
-  const match = /^@claritynexus\/(plugin-[^/]+)\/(utils|locales)\/(.+)$/.exec(id);
+  const match = /^@claritynexus\/(plugin-[^/]+)\/(utils|locales)\/(.+)$/.exec(
+    id,
+  );
   if (!match) return false;
   const [, name, domain, subpath] = match;
   const directory = resolve(packagesRoot, name);
@@ -90,7 +92,8 @@ export function checkSources(directory, independent) {
         `${file}: forbidden plugin import ${id}`,
       );
       assert.ok(
-        !id.includes('plugin-support') && !id.includes('@claritynexus/table-shared'),
+        !id.includes('plugin-support') &&
+          !id.includes('@claritynexus/table-shared'),
         `${file}: obsolete shared bridge ${id}`,
       );
 
@@ -135,7 +138,8 @@ export function checkPackageDependencies(packageName, metadata) {
   ]) {
     for (const name of Object.keys(dependencies || {})) {
       assert.ok(
-        name !== '@claritynexus/xtable' && name !== '@claritynexus/table-shared',
+        name !== '@claritynexus/xtable' &&
+          name !== '@claritynexus/table-shared',
         `${packageName}: forbidden package dependency ${name}`,
       );
     }
@@ -153,17 +157,38 @@ export function checkPackageDependencies(packageName, metadata) {
 
 checkSources(resolve(core, 'src'), false);
 
-for (const entry of readdirSync(root, { withFileTypes: true })) {
-  if (!entry.isDirectory() || !/^(?:shared$|plugin-)/.test(entry.name))
-    continue;
-
-  const directory = resolve(root, entry.name);
+/**
+ * 校验一个独立包的依赖声明与源码引用
+ * @param {string} packageName - 包目录标识
+ * @param {string} directory - 包根目录
+ */
+function checkIndependentPackage(packageName, directory) {
   const metadata = JSON.parse(
     readFileSync(resolve(directory, 'package.json'), 'utf8'),
   );
 
-  checkPackageDependencies(entry.name, metadata);
+  checkPackageDependencies(packageName, metadata);
   checkSources(resolve(directory, 'src'), true);
+}
+
+for (const entry of readdirSync(root, { withFileTypes: true })) {
+  if (!entry.isDirectory()) continue;
+
+  if (entry.name === 'ui') {
+    const uiRoot = resolve(root, 'ui');
+
+    for (const adapter of readdirSync(uiRoot, { withFileTypes: true })) {
+      if (!adapter.isDirectory()) continue;
+
+      checkIndependentPackage(adapter.name, resolve(uiRoot, adapter.name));
+    }
+
+    continue;
+  }
+
+  if (!/^(?:shared$|plugin-|ui-)/.test(entry.name)) continue;
+
+  checkIndependentPackage(entry.name, resolve(root, entry.name));
 }
 
 console.log(

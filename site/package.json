@@ -20,6 +20,9 @@
     "@claritynexus/plugin-range": "workspace:*",
     "@claritynexus/plugin-sparkline": "workspace:*",
     "@claritynexus/shared": "workspace:*",
+    "@claritynexus/ui-antdv-next": "workspace:*",
+    "@claritynexus/ui-element-plus": "workspace:*",
+    "@claritynexus/ui-naive-ui": "workspace:*",
     "@claritynexus/xtable": "workspace:*",
     "@codemirror/commands": "6.11.2",
     "@codemirror/lang-css": "6.3.1",
@@ -35,6 +38,7 @@
     "dayjs": "1.11.23",
     "element-plus": "2.14.7",
     "markdown-it": "14.3.4",
+    "naive-ui": "2.45.3",
     "vue": "3.5.47",
     "vue-i18n": "11.5.1"
   },

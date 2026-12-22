@@ -38,7 +38,7 @@ export async function waitDemoReady(page, name) {
 /** 打开指定示例并等待表格可见。 */
 export async function openDemo(page, name) {
   await page.goto('/');
-  await page.getByRole('button', { name: '在线体验', exact: true }).click();
+  await page.getByRole('button', { name: '查看示例', exact: true }).click();
   await page.getByRole('tab', { name, exact: true }).click();
   await waitDemoReady(page, name);
 }
@@ -58,7 +58,7 @@ export async function goHome(page) {
 
 /** 从首页进入示例并打开指定页签。 */
 export async function openExamples(page, name) {
-  await page.getByRole('button', { name: '在线体验', exact: true }).click();
+  await page.getByRole('button', { name: '查看示例', exact: true }).click();
   await page.getByRole('tab', { name, exact: true }).click();
   await waitDemoReady(page, name);
 }
@@ -79,13 +79,33 @@ export function table(page) {
 export const UI_INTEGRATION_LABELS = {
   'antdv-next': 'Antdv Next',
   'element-plus': 'Element Plus',
+  'naive-ui': 'Naive UI',
 };
+
+/** UI 集成 id 到控件类名前缀。 */
+export const UI_INTEGRATION_NS = {
+  'antdv-next': 'ant',
+  'element-plus': 'el',
+  'naive-ui': 'n',
+};
+
+/** 各库加载中可见节点。 */
+export const UI_LOADING_SELECTOR = {
+  'antdv-next': '.ant-spin-spinning',
+  'element-plus': '.el-loading-mask',
+  'naive-ui': '.n-spin-body',
+};
+
+/** 站点头当前组件库选择器，兼容 Naive 无 combobox 角色。 */
+export function integrationControl(page) {
+  const combo = page.getByRole('combobox', { name: '组件库', exact: true });
+  return combo.or(page.locator('.site-integration .n-base-selection-label'));
+}
 
 /** 通过站点头 SelectV2 切换 UI 集成。 */
 export async function chooseUiIntegration(page, id) {
   const label = UI_INTEGRATION_LABELS[id];
-  const control = page.getByRole('combobox', { name: '组件库', exact: true });
-  await chooseSelectOption(page, control, label);
+  await chooseSelectOption(page, integrationControl(page), label);
   await expect(page.locator('.site-integration')).toContainText(label);
 }
 
@@ -94,6 +114,9 @@ export async function switchOn(page, name, checked = true) {
   const input = page.getByRole('switch', { name, exact: true });
   if ((await input.getAttribute('aria-checked')) !== String(checked)) {
     await input.press('Enter');
+    if ((await input.getAttribute('aria-checked')) !== String(checked)) {
+      await input.click();
+    }
   }
   await expect(input).toHaveAttribute('aria-checked', String(checked));
 }
@@ -101,17 +124,29 @@ export async function switchOn(page, name, checked = true) {
 /** 在指定配置字段中选择下拉选项。 */
 export async function choose(page, label, option) {
   const field = page.locator('.control-field-block').filter({ hasText: label });
-  await chooseSelectOption(page, field.getByRole('combobox'), option);
+  await chooseSelectOption(
+    page,
+    field.getByRole('combobox').or(field.locator('.n-base-selection-label')),
+    option,
+  );
 }
 
 /** 打开虚拟下拉，选择可点击的选项并关闭多选浮层。 */
 export async function chooseSelectOption(page, control, option) {
   await control.scrollIntoViewIfNeeded();
-  await control.press('Enter');
-  await expect(control).toHaveAttribute('aria-expanded', 'true');
+  const naive = await control.evaluate((el) =>
+    Boolean(el.closest('.n-select') || el.classList.contains('n-select')),
+  );
+  if (naive) {
+    await control.click();
+  } else {
+    await control.press('Enter');
+    await expect(control).toHaveAttribute('aria-expanded', 'true');
+  }
   const popup = page.locator(
     '.ant-select-dropdown:not(.ant-select-dropdown-hidden):not([class*="-leave"]):visible, ' +
-      '.el-select__popper[aria-hidden="false"]:not([class*="-leave"]):visible',
+      '.el-select__popper[aria-hidden="false"]:not([class*="-leave"]):visible, ' +
+      '.n-base-select-menu:visible',
   );
   await expect(popup).toBeVisible();
   // Ant's virtual list has separate, non-clickable role=option nodes.
@@ -122,6 +157,11 @@ export async function chooseSelectOption(page, control, option) {
       popup
         .getByRole('option', { name: option, exact: true })
         .and(page.locator('.el-select__popper [role="option"]')),
+    )
+    .or(
+      popup
+        .locator('.n-base-select-option')
+        .filter({ has: page.getByText(option, { exact: true }) }),
     );
   if (!(await choice.isVisible())) {
     await popup.hover();
@@ -132,10 +172,7 @@ export async function chooseSelectOption(page, control, option) {
     await page.mouse.wheel(0, 240);
   }
   await choice.click();
-  if (
-    (await control.count()) &&
-    (await control.getAttribute('aria-expanded')) === 'true'
-  ) {
+  if ((await control.count()) && (await popup.isVisible())) {
     await control.press('Escape');
   }
   await expect(popup).toBeHidden();

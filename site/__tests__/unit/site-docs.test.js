@@ -67,9 +67,9 @@ describe('documentation', () => {
     );
     await wrapper.find('input').setValue('无匹配文档xyz');
     expect(wrapper.find('.docs-empty').exists()).toBe(true);
-    await wrapper.find('input').setValue('UI_ADAPTER_KEY');
+    await wrapper.find('input').setValue('resetColumnWidths');
     expect(wrapper.find('.docs-search-excerpt').text()).toContain(
-      'UI_ADAPTER_KEY',
+      'resetColumnWidths',
     );
     expect(wrapper.find('.docs-search-match').exists()).toBe(true);
     expect(wrapper.find('[aria-label="文档目录"]').text()).toContain(
