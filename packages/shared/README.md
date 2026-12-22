@@ -56,20 +56,41 @@ Worker 与无 DOM 宿主通过 `@claritynexus/shared/services/row-feature-meta` 
 | `provideUiAdapter(adapter)` | 组件 `setup` 内使用的 Vue `provide` 封装，提供给后代组件 |
 | `useUI()` | 在组件上下文读取适配器 |
 
-适配器按实际功能提供 `Button`、`Input`、`InputNumber`、`Select`、`Checkbox`、`CheckboxGroup`、`Radio`、`Icon`、`Popover`、`FixedSizeList`、`Slider`、`Segmented`、`DatePicker`、`TimePicker`、`Loading` 和 `MessageBox.confirm`。运行时仅检查是否注入；按需接入时须保证所用功能的控件可用。组件需透传 attrs、事件和插槽；双向绑定使用 `modelValue` / `update:modelValue`，并按调用方需要提供 `change` 等事件。`Select` 还需支持 `options` 数据。`Loading` 接收 `loading` 并包装默认插槽；未提供时使用内置遮罩。
+适配器需提供 `provideUiAdapter` 类型注释中列出的控件（`Button`、`Input`、`Select`、`DatePicker`、`Loading` 等）和 `MessageBox.confirm`。控件需透传 attrs、事件和插槽；双向绑定使用 `modelValue` / `update:modelValue`；`Select` 另需支持 `options`。`Loading` 接收 `loading` 并包装默认插槽，未提供时使用内置遮罩。
 
-官方适配包见 `@claritynexus/ui-element-plus`、`@claritynexus/ui-antdv-next`、`@claritynexus/ui-naive-ui` 与 `@claritynexus/ui-mdesign3`。可运行的表格接入示例见 [核心快速开始](../xtable/README.md#快速开始)。
+可运行的表格接入示例见 [核心快速开始](../xtable/README.md#快速开始)。
 
 ### 组件库接入
 
 表格的分页、筛选、编辑和确认框由 UI 适配器提供。按项目已使用的组件库安装**一个**官方适配包，在 `app.mount` 之前注册，并导入共享包、核心包与适配包的主题样式。关闭分页也需要适配器。
 
-| 组件库 | 适配包 | 额外样式 |
-| --- | --- | --- |
-| Antdv Next | `@claritynexus/ui-antdv-next` | 组件自行注入 |
-| Element Plus | `@claritynexus/ui-element-plus` | `element-plus/dist/index.css` |
-| Naive UI | `@claritynexus/ui-naive-ui` | 组件自行注入 |
-| Mdesign3 | `@claritynexus/ui-mdesign3` | `mdesign3/dist/index.css` |
+| 组件库 | 适配包 | UI 库依赖 | 额外样式 |
+| --- | --- | --- | --- |
+| Antdv Next | `@claritynexus/ui-antdv-next` | `antdv-next@^1.8.5` | 组件自行注入 |
+| Element Plus | `@claritynexus/ui-element-plus` | `element-plus@^2.14.7` | `element-plus/dist/index.css` |
+| Naive UI | `@claritynexus/ui-naive-ui` | `naive-ui@^2.45.3` | 组件自行注入 |
+| Mdesign3 | `@claritynexus/ui-mdesign3` | `mdesign3@^2.3.3` | `mdesign3/dist/index.css` |
+
+```bash
+pnpm add @claritynexus/xtable@trial @claritynexus/shared@trial <适配包>@trial vue@^3.5.42 vue-i18n@^11.4.22 <UI 库依赖>
+```
+
+以 Antdv Next 为例；换用其他组件库时替换适配包名。Element Plus 与 Mdesign3 的组件样式在独立 CSS 文件中，适配包不会打包，需在最前导入表中的额外样式，使适配包的主题变量能覆盖库的默认值。
+
+```js
+import { createApp } from 'vue';
+import { uiAdapter } from '@claritynexus/ui-antdv-next';
+import '@claritynexus/shared/theme/index.css';
+import '@claritynexus/xtable/theme/index.css';
+import '@claritynexus/ui-antdv-next/theme/index.css';
+import App from './App.vue';
+
+const app = createApp(App);
+app.use(uiAdapter);
+app.mount('#app');
+```
+
+[查看基础示例](/demos/data)，在「组件库」中选择 Antdv Next、Element Plus 或 Naive UI。本站暂不提供 Mdesign3 在线示例。
 
 `uiAdapter` 会创建默认适配器，并通过 `UI_ADAPTER_KEY` 注入应用。需要改个别控件时，先 `createAdapter()`，再把结果作为 `app.use` 的第二个参数传入：
 
@@ -88,97 +109,12 @@ app.mount('#app');
 
 自行实现适配器时，按上一节协议提供控件，再使用 `app.provide(UI_ADAPTER_KEY, adapter)` 注入。
 
-#### Antdv Next
-
-```bash
-pnpm add @claritynexus/xtable@trial @claritynexus/shared@trial @claritynexus/ui-antdv-next@trial vue@^3.5.42 vue-i18n@^11.4.22 antdv-next@^1.8.5
-```
-
-```js
-import { createApp } from 'vue';
-import { uiAdapter } from '@claritynexus/ui-antdv-next';
-import '@claritynexus/shared/theme/index.css';
-import '@claritynexus/xtable/theme/index.css';
-import '@claritynexus/ui-antdv-next/theme/index.css';
-import App from './App.vue';
-
-const app = createApp(App);
-app.use(uiAdapter);
-app.mount('#app');
-```
-
-加载遮罩使用 Antdv `Spin`，确认框使用 `Modal.confirm`。[查看基础示例](/demos/data)，在「组件库」中选择 Antdv Next。
-
-#### Element Plus
-
-```bash
-pnpm add @claritynexus/xtable@trial @claritynexus/shared@trial @claritynexus/ui-element-plus@trial vue@^3.5.42 vue-i18n@^11.4.22 element-plus@^2.14.7
-```
-
-```js
-import { createApp } from 'vue';
-import { uiAdapter } from '@claritynexus/ui-element-plus';
-import 'element-plus/dist/index.css';
-import '@claritynexus/shared/theme/index.css';
-import '@claritynexus/xtable/theme/index.css';
-import '@claritynexus/ui-element-plus/theme/index.css';
-import App from './App.vue';
-
-const app = createApp(App);
-app.use(uiAdapter);
-app.mount('#app');
-```
-
-需要导入 Element Plus 样式。加载遮罩使用 Element Plus 的 loading 指令。[查看基础示例](/demos/data)，在「组件库」中选择 Element Plus。
-
-#### Naive UI
-
-```bash
-pnpm add @claritynexus/xtable@trial @claritynexus/shared@trial @claritynexus/ui-naive-ui@trial vue@^3.5.42 vue-i18n@^11.4.22 naive-ui@^2.45.3
-```
-
-```js
-import { createApp } from 'vue';
-import { uiAdapter } from '@claritynexus/ui-naive-ui';
-import '@claritynexus/shared/theme/index.css';
-import '@claritynexus/xtable/theme/index.css';
-import '@claritynexus/ui-naive-ui/theme/index.css';
-import App from './App.vue';
-
-const app = createApp(App);
-app.use(uiAdapter);
-app.mount('#app');
-```
-
-加载遮罩使用 Naive `NSpin`。[查看基础示例](/demos/data)，在「组件库」中选择 Naive UI。
-
-#### Mdesign3
-
-```bash
-pnpm add @claritynexus/xtable@trial @claritynexus/shared@trial @claritynexus/ui-mdesign3@trial vue@^3.5.42 vue-i18n@^11.4.22 mdesign3@^2.3.3
-```
-
-```js
-import { createApp } from 'vue';
-import { uiAdapter } from '@claritynexus/ui-mdesign3';
-import 'mdesign3/dist/index.css';
-import '@claritynexus/shared/theme/index.css';
-import '@claritynexus/xtable/theme/index.css';
-import '@claritynexus/ui-mdesign3/theme/index.css';
-import App from './App.vue';
-
-const app = createApp(App);
-app.use(uiAdapter);
-app.mount('#app');
-```
-
-需要导入 Mdesign3 样式。加载遮罩使用 Mdesign3 的 loading 指令。本站暂不提供 Mdesign3 在线示例。
-
 ### 组件
 
 | 导出 | 说明 |
 | --- | --- |
 | `Empty` | 空状态，`text` 未指定时使用翻译文案 |
+| `Loading` | 加载遮罩，包装默认插槽；适配器未提供 `Loading` 时表格使用它作为兜底 |
 | `Typography`、`TypographyTitle`、`TypographyParagraph`、`TypographyLink`、`TypographyText` | 排版与文本展示 |
 | `Popper`、`Tooltip` | 浮层定位、触发和 tooltip 语义封装 |
 | `ContextMenu` | 右键菜单，支持子菜单 |
@@ -256,7 +192,7 @@ pnpm --filter @claritynexus/shared build
 pnpm --filter @claritynexus/shared test
 ```
 
-构建、类型支持状态与集成验证见[根 README](../../README.md#开发)。
+构建与集成验证见[根 README](../../README.md#开发)。
 
 ## 许可
 

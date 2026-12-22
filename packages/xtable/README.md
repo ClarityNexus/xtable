@@ -38,10 +38,10 @@ pnpm add @claritynexus/xtable@trial @claritynexus/shared@trial @claritynexus/ui-
 ```js
 import { createApp } from 'vue';
 import { uiAdapter } from '@claritynexus/ui-element-plus';
+import 'element-plus/dist/index.css';
 import '@claritynexus/shared/theme/index.css';
 import '@claritynexus/xtable/theme/index.css';
 import '@claritynexus/ui-element-plus/theme/index.css';
-import 'element-plus/dist/index.css';
 import App from './App.vue';
 
 const app = createApp(App);
@@ -88,7 +88,7 @@ function handleResetWidths() {
 
 `XTable`、具名导出 `ClarityXTable` 和默认导出引用同一组件。局部导入可直接用于模板；全局注册使用 `app.use(XTable)`，注册名称为 `ClarityXTable`。
 
-即使关闭分页，当前核心仍需 UI 适配器。未注入时 `useUI()` 抛错。自定义适配器需遵循 `modelValue` / `update:modelValue`、`change` 事件、attrs 与插槽透传约定，并提供包装默认插槽的 `Loading` 组件；未提供时使用共享包内置遮罩。详见 [共享包 API](../shared/README.md#主要-api)。
+即使关闭分页，当前核心仍需 UI 适配器。未注入时 `useUI()` 抛错。官方适配包与自定义适配器的接入方式见[组件库接入](../shared/README.md#组件库接入)；适配器协议见[共享包 API](../shared/README.md#主要-api)。
 
 ## 主要配置
 
@@ -112,7 +112,7 @@ function handleResetWidths() {
 | `showOverflowTooltip` | `true` | 显示单元格内容溢出提示 |
 | `tableLayout` | `'fixed'` | 列宽内容测量策略，支持 `'fixed'`、`'auto'` |
 | `fit` | `false` | 没有显式正数 `flex` 时，按基础宽度比例分配剩余宽度 |
-| `loading` | `false` | 加载状态，禁用分页操作 |
+| `loading` | `false` | 加载状态：显示适配器 `Loading` 遮罩（设置了 `loading` 插槽时显示插槽内容），并禁用分页与行选择 |
 | `emptyText` | 未设置 | 空数据文案 |
 | `cellEmptyText` | 未设置 | 空单元格文案 |
 
@@ -218,7 +218,7 @@ function handleResetWidths() {
 
 合并回调应为无副作用的确定性规则：数据、排序、筛选、分页、列配置或回调响应式依赖变化时重建索引，覆盖单元格不重复调用规则。任意回调首次索引最坏需要遍历当前页行列，成本为 `O(行数 × 列数)`，但不会创建同等规模的 DOM；仅配置列级规则时，未配置的列不执行回调。滚动只查询已建稀疏索引，不会按视窗增量重建；就地编辑若 bump `rowEpoch` 仍会整页重建（`spanMethod` 可读单元格值）。开发环境下当「当前页行数 × 叶列数」≥ `50000` 时会 `console.warn` 一次。超大页或频繁全量规则变化请配合分页 / 减小页宽；视窗增量索引为可选方向，默认未开启。
 
-大数据量建议：用 `shallowRef(rows)` 持有行数组，行对象保持 plain（避免对万行 `reactive` 深代理）。单元格字段更新走表格编辑 API / `updateRow`，由内部 `rowEpoch` 刷新可见窗；替换整表或筛选排序结果时会递增结构代数并重建行高索引。平铺数据在公共前后缀同引用时的尾追加 / 尾删 / 中插 / 中删走行索引增量路径，避免每次 O(n) 重建；`posByKey` 始终是源数据下标，选择 / 校验 / 滚动定位以筛选排序（及树展开）后的视图行为准。`tableLayout: 'auto'` 仅适合小数据列宽探测，大表请使用 `fixed`。行级旁路元数据（WeakMap，行身份替换时自动迁移）：编辑态、内部 id、树层级/序号，以及分组合成行描述。分组行本身是空壳对象，元数据在旁路表；导出业务数据仍可用 `removeVirtualProperties`。
+大数据量建议：用 `shallowRef(rows)` 持有行数组，行对象保持 plain（避免对万行 `reactive` 深代理）。单元格字段更新走表格编辑 API / `updateRow`，由内部 `rowEpoch` 刷新可见窗；替换整表或筛选排序结果时会递增结构代数并重建行高索引。平铺数据在公共前后缀同引用时的尾追加 / 尾删 / 中插 / 中删走行索引增量路径，避免每次 O(n) 重建；行键对应的索引始终是源数据下标，选择 / 校验 / 滚动定位以筛选排序（及树展开）后的视图行为准。`tableLayout: 'auto'` 仅适合小数据列宽探测，大表请使用 `fixed`。行级旁路元数据（WeakMap，行身份替换时自动迁移）：编辑态、内部 id、树层级/序号，以及分组合成行描述。分组行本身是空壳对象，元数据在旁路表；导出业务数据仍可用 `removeVirtualProperties`。
 
 `sortOrders`、`filterOptionValue`、`filterOptionValues` 的初始非空值会参与首轮本地结果计算，后续属性变化继续同步；无需宿主预处理或挂载后调用实例方法。`sortOrders` 支持按 `prop` 或列 key 查找列，key 与 `prop` 不同时仍按列的 `prop` 和排序器配置执行排序；字段匹配优先于列 key 匹配。两种筛选属性均全量同步；`filterOptionValues` 非 null 时优先（空对象表示清空），移除后恢复当前单值记录，单值记录设为 null 或空对象会清空旧条件。`paginationBehaviorOnFilter: 'first'` 监听结果视图替换，排序或源数据更新也可能触发页码恢复，不只响应筛选条件变化。
 
@@ -431,7 +431,7 @@ pnpm --filter @claritynexus/xtable test
 
 部署时保留核心构建产物中的 Worker `assets` 目录。严格 `worker-src 'self'` CSP 场景应检查消费端资源内联配置，例如 Vite 使用 `build.assetsInlineLimit: 0`。
 
-构建、类型支持状态与集成验证见[根 README](../../README.md#开发)。
+构建与集成验证见[根 README](../../README.md#开发)。
 
 ## 许可
 

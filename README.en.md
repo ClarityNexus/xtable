@@ -37,7 +37,7 @@ The MIT core is free to ship in products. Seven capability packs, including pivo
 | --- | --- |
 | ⚡ **Two-way virtualization** — rows and columns together; at 100k-row scale only the viewport is rendered, with pinned columns, multi-level headers, and cell merging still available | ✎ **Editing & validation** — cell editing, validation, undo / redo, context menus, keyboard navigation |
 | 🌲 **Tree & grouping** — tree rows, lazy loading, row grouping, expandable and summary rows | 🔍 **Sort & filter** — local or remote pagination, sorting and filtering; large datasets run in a Worker and do not block the UI |
-| 🧊 **Column management** — visibility, order, width, freezing, and row & column drag | 🎛 **UI adapter** — Element Plus or another UI library; editors reuse your existing components |
+| 🧊 **Column management** — visibility, order, width, freezing, and row & column drag | 🎛 **UI adapter** — official adapters for Element Plus, Antdv Next, Naive UI and Mdesign3; editors reuse your existing components |
 | 🌍 **Internationalization** — `zh-cn` / `en-us` / `it-it`, app-level or per-instance | 🧩 **Plugins** — pivot, export, range selection, find, conditional formatting, sparklines, and master-detail, opt in as needed |
 
 ## 📸 Live demos
@@ -64,6 +64,7 @@ More: [range selection](https://claritynexus.github.io/xtable/demos/range/) · [
 | --- | --- | --- |
 | [`@claritynexus/xtable`](packages/xtable/README.md) | Core grid: two-way virtualization, tree, grouping, editing, sort & filter, column management, keyboard navigation | MIT |
 | [`@claritynexus/shared`](packages/shared/README.md) | Shared utilities and types: virtual scrolling, DOM helpers, i18n | MIT |
+| [`@claritynexus/ui-element-plus`](packages/ui/element-plus/README.md) / [`ui-antdv-next`](packages/ui/antdv-next/README.md) / [`ui-naive-ui`](packages/ui/naive-ui/README.md) / [`ui-mdesign3`](packages/ui/mdesign3/README.md) | UI library adapters; install one to inject the table controls | MIT |
 | `@claritynexus/plugin-*` (7) | Pivot / export / range / find / conditional formatting / sparklines / master-detail | CXCPL |
 
 Plugin names and capabilities: [pricing & licensing](docs/plugin-commercial-licensing.md).
@@ -73,11 +74,11 @@ Plugin names and capabilities: [pricing & licensing](docs/plugin-commercial-lice
 ### 1. Install
 
 ```bash
-pnpm add @claritynexus/xtable@trial @claritynexus/shared@trial @claritynexus/ui-element-plus@trial vue@^3.5.42 vue-i18n@^11.4.22 element-plus@2.14.7
+pnpm add @claritynexus/xtable@trial @claritynexus/shared@trial @claritynexus/ui-element-plus@trial vue@^3.5.42 vue-i18n@^11.4.22 element-plus@^2.14.7
 ```
 
 > [!NOTE]
-> Public npm ships the MIT core only (`trial` tag, no sourcemaps). The seven plugins are CXCPL and **cannot** be installed from public npm — private channel after entitlement. No stable release yet; **trial is for evaluation only and grants no commercial license**.
+> Public npm ships the MIT packages only — core, shared and the UI adapters (`trial` tag, no sourcemaps). The seven plugins are CXCPL and **cannot** be installed from public npm — private channel after entitlement. No stable release yet; **trial is for evaluation only and grants no commercial license**.
 
 ### 2. Register a UI adapter package
 
@@ -133,20 +134,20 @@ const columns = [
 </template>
 ```
 
-Use a stable `row-key` and a constrained height for vertical virtualization. Tree children go in `children`; editable columns use a `component` editor with table `editable`. Trial packages ship no TypeScript entry yet. Merge per-package locales as in `main.js` above; `zh-cn` / `en-us` / `it-it` details in each package README.
+Use a stable `row-key` and a constrained height for vertical virtualization. Tree children go in `children`; editable columns use a `component` editor with table `editable`. Trial packages ship no TypeScript entry yet. Merge per-package locales as in the entry code above; `zh-cn` / `en-us` / `it-it` details in each package README.
 
 ## 📄 License & commercial plugins
 
 | Scope | License |
 | --- | --- |
-| [`xtable`](packages/xtable/LICENSE) · [`shared`](packages/shared/LICENSE) | **MIT** |
+| [`xtable`](packages/xtable/LICENSE) · [`shared`](packages/shared/LICENSE) · UI adapters ([Element Plus](packages/ui/element-plus/LICENSE) / [Antdv Next](packages/ui/antdv-next/LICENSE) / [Naive UI](packages/ui/naive-ui/LICENSE) / [Mdesign3](packages/ui/mdesign3/LICENSE)) | **MIT** |
 | Seven plugins and the manufacturing-scenes package | **CXCPL v1** |
 
 - [CXCPL v1 full text](docs/licenses/COMMERCIAL-PLUGIN-LICENSE.md) · [Pricing & licensing](docs/plugin-commercial-licensing.md) · [Order / deployment add-on](docs/sales/README.md)
 
 ## 🛠 Development
 
-This pnpm monorepo tracks only `@claritynexus/shared` and `@claritynexus/xtable`. Plugins and manufacturing scenes live in private repos — clone them into `packages/` when needed (directory name matches the repo name).
+This pnpm monorepo tracks `@claritynexus/shared`, `@claritynexus/xtable` and the four UI adapter packages under `packages/ui/`. Plugins and manufacturing scenes live in private repos — clone them into `packages/` when needed (directory name matches the repo name).
 
 <details>
 <summary><strong>Commands and engineering verification</strong></summary>
@@ -160,7 +161,7 @@ pnpm verify:delivery   # full integration check (≠ release approval)
 ```
 
 - Docs reuse package READMEs; maintenance notes in [site docs](site/README.md#文档站).
-- Tooling lives in [`devkit/`](devkit/README.md) and [`site/`](site/README.md). The core may publish to public npm (`trial`); plugins stay on the private registry. Do not bypass [`devkit/verify/release-approval.mjs`](devkit/verify/release-approval.mjs).
+- Tooling lives in [`devkit/`](devkit/README.md) and [`site/`](site/README.md). The core, shared and UI adapter packages may publish to public npm (`trial`); plugins stay on the private registry. Do not bypass [`devkit/verify/release-approval.mjs`](devkit/verify/release-approval.mjs).
 - Benchmarks: `pnpm benchmark:xtable`; browser scenarios in [Playwright](packages/xtable/__tests__/playwright/performance-virtual-scroll.spec.mjs).
 
 </details>

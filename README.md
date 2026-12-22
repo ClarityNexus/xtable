@@ -35,7 +35,7 @@
 | --- | --- |
 | ⚡ **双向虚拟滚动** — 行、列同时虚拟化，十万行量级只渲染可视区域；固定列、多级表头、单元格合并仍然可用 | ✎ **编辑与校验** — 单元格编辑、校验、撤销重做、右键菜单、键盘导航 |
 | 🌲 **树形与分组** — 树形数据、懒加载、行分组、展开行与汇总行 | 🔍 **排序筛选** — 本地或远程分页、排序筛选；大数据量走 Worker，不阻塞 UI |
-| 🧊 **列管理** — 列显隐、顺序、宽度、冻结，以及行列拖拽 | 🎛 **UI 适配器** — 接入 Element Plus 或其他 UI 库，编辑控件沿用现有组件 |
+| 🧊 **列管理** — 列显隐、顺序、宽度、冻结，以及行列拖拽 | 🎛 **UI 适配器** — 官方适配 Element Plus、Antdv Next、Naive UI 与 Mdesign3，编辑控件沿用现有组件 |
 | 🌍 **国际化** — `zh-cn` / `en-us` / `it-it`，应用级或实例级 | 🧩 **插件化** — 透视、导出、框选、查找、条件格式、迷你图、主从表按需接入 |
 
 ## 📸 在线示例
@@ -72,10 +72,10 @@
 ### 1. 安装
 
 ```bash
-pnpm add @claritynexus/xtable@trial @claritynexus/shared@trial @claritynexus/ui-element-plus@trial vue@^3.5.42 vue-i18n@^11.4.22 element-plus@2.14.7
+pnpm add @claritynexus/xtable@trial @claritynexus/shared@trial @claritynexus/ui-element-plus@trial vue@^3.5.42 vue-i18n@^11.4.22 element-plus@^2.14.7
 ```
 
-> [!NOTE] 公共 npm 仅有 MIT 核心（`trial` 标签，无 sourcemap）。七个插件为 CXCPL，**不能**从公共 npm 安装；授权后经私有渠道获取。正式版尚未发布；**trial 仅供试用，不授予商业许可**。
+> [!NOTE] 公共 npm 仅有 MIT 包（核心、共享包与 UI 适配包，`trial` 标签，无 sourcemap）。七个插件为 CXCPL，**不能**从公共 npm 安装；授权后经私有渠道获取。正式版尚未发布；**trial 仅供试用，不授予商业许可**。
 
 ### 2. 注册 UI 适配包
 
@@ -131,20 +131,20 @@ const columns = [
 </template>
 ```
 
-使用稳定的 `row-key` 并约束高度以启用纵向虚拟化。树形数据放 `children`；可编辑列用 `component` 编辑器并开启表格 `editable`。trial 包暂无 TypeScript 类型入口。语言资源按包合并（见上方 `main.js`）；`zh-cn` / `en-us` / `it-it` 细节见各包 README。
+使用稳定的 `row-key` 并约束高度以启用纵向虚拟化。树形数据放 `children`；可编辑列用 `component` 编辑器并开启表格 `editable`。trial 包暂无 TypeScript 类型入口。语言资源按包合并（见上方入口代码）；`zh-cn` / `en-us` / `it-it` 细节见各包 README。
 
 ## 📄 许可与商业插件
 
 | 范围 | 许可 |
 | --- | --- |
-| [`xtable`](packages/xtable/LICENSE) · [`shared`](packages/shared/LICENSE) | **MIT** |
+| [`xtable`](packages/xtable/LICENSE) · [`shared`](packages/shared/LICENSE) · UI 适配包（[Element Plus](packages/ui/element-plus/LICENSE) / [Antdv Next](packages/ui/antdv-next/LICENSE) / [Naive UI](packages/ui/naive-ui/LICENSE) / [Mdesign3](packages/ui/mdesign3/LICENSE)） | **MIT** |
 | 七个插件与制造场景包 | **CXCPL v1** |
 
 - [CXCPL v1 全文](docs/licenses/COMMERCIAL-PLUGIN-LICENSE.md) · [价目与授权](docs/plugin-commercial-licensing.md) · [订单 / 部署加购](docs/sales/README.md)
 
 ## 🛠 开发
 
-本仓是 pnpm monorepo，只跟踪 `@claritynexus/shared` 与 `@claritynexus/xtable`。插件与制造场景在独立私有仓，按需 clone 到 `packages/`（目录名与仓库名一致）。
+本仓是 pnpm monorepo，跟踪 `@claritynexus/shared`、`@claritynexus/xtable` 与 `packages/ui/` 下四个 UI 适配包。插件与制造场景在独立私有仓，按需 clone 到 `packages/`（目录名与仓库名一致）。
 
 <details>
 <summary><strong>常用命令与工程校验</strong></summary>
@@ -158,7 +158,7 @@ pnpm verify:delivery   # 完整集成验证（≠ 发布审批）
 ```
 
 - 文档复用各包 README，维护见[站点文档](site/README.md#文档站)。
-- 工具集中在 [`devkit/`](devkit/README.md) 与 [`site/`](site/README.md)；核心可发公共 npm（`trial`），插件仅私有源。勿绕过 [`devkit/verify/release-approval.mjs`](devkit/verify/release-approval.mjs)。
+- 工具集中在 [`devkit/`](devkit/README.md) 与 [`site/`](site/README.md)；核心、共享包与 UI 适配包可发公共 npm（`trial`），插件仅私有源。勿绕过 [`devkit/verify/release-approval.mjs`](devkit/verify/release-approval.mjs)。
 - 基准：`pnpm benchmark:xtable`；浏览器场景见 [Playwright](packages/xtable/__tests__/playwright/performance-virtual-scroll.spec.mjs)。
 
 </details>

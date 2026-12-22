@@ -1,6 +1,6 @@
 # @claritynexus/ui-antdv-next
 
-Clarity XTable 的 Antdv Next 适配包。安装本包与 `@claritynexus/xtable` 后即可注入表格所需控件，无需手写适配器或注册 loading 指令。
+Clarity XTable 的 Antdv Next 适配包，为表格提供所需的 UI 控件。
 
 ## 安装
 
@@ -23,4 +23,4 @@ app.use(uiAdapter);
 app.mount('#app');
 ```
 
-`uiAdapter` 会通过共享包的 `UI_ADAPTER_KEY` 注入适配器。需要局部覆盖时，可传入 `createAdapter()` 的返回值再改个别控件。加载遮罩使用 Antdv `Spin`，确认框使用 `Modal.confirm`。
+局部覆盖控件等进阶用法见[组件库接入](../../shared/README.md#组件库接入)。
