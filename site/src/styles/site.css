@@ -2772,6 +2772,7 @@
 
 .site-demo-toolbar .site-integration .n-base-selection-label {
   height: 28px;
+  background: transparent !important;
 }
 
 .site-demo-toolbar .site-integration .n-base-selection__border,

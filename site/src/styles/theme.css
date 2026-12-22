@@ -4,7 +4,7 @@
   --el-bg-color-page: var(--site-bg);
   --el-bg-color-overlay: var(--site-paper);
   --el-fill-color: var(--site-hair);
-  --el-fill-color-light: var(--site-bg);
+  --el-fill-color-light: var(--site-surface-hover);
   --el-fill-color-blank: var(--site-paper);
   --el-text-color-primary: var(--site-ink);
   --el-text-color-regular: var(--site-body);
