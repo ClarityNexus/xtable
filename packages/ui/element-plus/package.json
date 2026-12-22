@@ -1,6 +1,6 @@
 {
   "name": "@claritynexus/ui-element-plus",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "Element Plus UI adapter for Clarity XTable",
   "author": "niefz <fengzhao1.nie@midea.com>",
   "license": "MIT",
@@ -61,7 +61,7 @@
     "release:dry-run:npm": "node ../../../devkit/verify/release-approval.mjs --release --registry=npm && bumpp --dry-run"
   },
   "peerDependencies": {
-    "@claritynexus/shared": "0.1.0",
+    "@claritynexus/shared": "0.1.1",
     "vue": "^3.5.42",
     "element-plus": "^2.14.7"
   },

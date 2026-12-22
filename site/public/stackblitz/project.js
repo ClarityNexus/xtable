@@ -16,9 +16,9 @@ export const stackblitzProject = {
     "preview": "vite preview"
   },
   "dependencies": {
-    "@claritynexus/shared": "0.1.0",
-    "@claritynexus/ui-element-plus": "0.1.0",
-    "@claritynexus/xtable": "0.1.0",
+    "@claritynexus/shared": "0.1.1",
+    "@claritynexus/ui-element-plus": "0.1.1",
+    "@claritynexus/xtable": "0.1.1",
     "element-plus": "2.14.7",
     "vue": "3.5.34",
     "vue-i18n": "11.4.13"

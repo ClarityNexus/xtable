@@ -1,6 +1,6 @@
 {
   "name": "@claritynexus/shared",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "Shared runtime infrastructure and table extension contracts",
   "author": "niefz <fengzhao1.nie@midea.com>",
   "license": "MIT",
