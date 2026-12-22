@@ -8,8 +8,9 @@
  *
  * 注意：落地价目或 CXCPL 正文不等于已填写 approvals.commercialLicense，
  * 也不会把 policy.status 改为 approved。
- * MIT 核心（shared / xtable）可 trial → midea | npm；
- * 商业插件（MIDEA_PLUGIN_FOLDERS）仅可 trial → midea，禁止公共 npm。
+ * MIT 核心（shared / xtable / 公开适配包）可 trial → midea | npm；
+ * Mdesign3 适配包（MIDEA_ADAPTER_FOLDERS）与商业插件（MIDEA_PLUGIN_FOLDERS）
+ * 仅可 trial → midea，禁止公共 npm。
  * 正式 --release / beta|alpha|rc 仍要求 policy 全量审批（当前 pending 会挡）。
  */
 import assert from 'node:assert/strict';
@@ -61,8 +62,10 @@ const PUBLISHABLE_FOLDERS = [
   'ui-element-plus',
   'ui-antdv-next',
   'ui-naive-ui',
-  'ui-mdesign3',
 ];
+
+/** 允许仅向 midea 做 trial 发布的 MIT 适配包（禁止公共 npm） */
+const MIDEA_ADAPTER_FOLDERS = ['ui-mdesign3'];
 
 /** 允许仅向 midea 做 trial 发布的商业插件（禁止公共 npm） */
 const MIDEA_PLUGIN_FOLDERS = [
@@ -75,7 +78,11 @@ const MIDEA_PLUGIN_FOLDERS = [
   'plugin-master-detail',
 ];
 
-const folders = [...PUBLISHABLE_FOLDERS, ...MIDEA_PLUGIN_FOLDERS];
+const folders = [
+  ...PUBLISHABLE_FOLDERS,
+  ...MIDEA_ADAPTER_FOLDERS,
+  ...MIDEA_PLUGIN_FOLDERS,
+];
 
 const REGISTRY_KEYS = /** @type {const} */ (['midea', 'npm']);
 
@@ -130,6 +137,8 @@ assert.ok(['pending', 'approved'].includes(policy.status));
 for (const key of approvals) assert.ok(Object.hasOwn(policy.approvals, key));
 
 const corePublishableNames = new Set();
+
+const mideaAdapterNames = new Set();
 
 const mideaPluginNames = new Set();
 
@@ -260,7 +269,7 @@ function assertRegistryReleaseScripts(
 }
 
 /**
- * 断言商业插件未定义面向公共 npm 的 release 脚本。
+ * 断言包未定义面向公共 npm 的 release 脚本。
  * @param {Record<string, string>} scripts - `package.json` 的 `scripts`
  * @returns {void}
  */
@@ -270,7 +279,7 @@ function assertNoNpmReleaseScripts(scripts) {
       !/(?:^|:)npm$/.test(name) &&
         !name.includes(':npm:') &&
         !name.endsWith(':npm'),
-      `plugin must not define public-npm release script: ${name}`,
+      `package must not define public-npm release script: ${name}`,
     );
   }
   assert.equal(scripts['release:npm'], undefined);
@@ -309,6 +318,39 @@ for (const folder of PUBLISHABLE_FOLDERS) {
   for (const registryKey of REGISTRY_KEYS) {
     assertRegistryReleaseScripts(metadata.scripts, registryKey, folder);
   }
+}
+
+for (const folder of MIDEA_ADAPTER_FOLDERS) {
+  const directory = packageDirectory(folder);
+
+  const metadata = JSON.parse(
+    readFileSync(new URL(`${directory}/package.json`, root), 'utf8'),
+  );
+
+  const expectedName = expectedPackageName(folder);
+
+  assert.equal(metadata.name, expectedName);
+  mideaAdapterNames.add(metadata.name);
+  assert.equal(metadata.private, undefined);
+  assert.equal(metadata.license, 'MIT');
+  assert.deepEqual(metadata.publishConfig, { access: 'public' });
+  assert.ok(metadata.files.includes('LICENSE'));
+  assert.ok(metadata.files.includes('NOTICE.md'));
+  assertNoSourcemapFiles(metadata.files);
+
+  for (const file of ['LICENSE', 'NOTICE.md']) {
+    assert.ok(
+      readFileSync(new URL(`${directory}/${file}`, root), 'utf8').trim(),
+    );
+  }
+
+  assert.equal(
+    metadata.scripts.prepublishOnly,
+    `${verifyCommand(folder)} --trial --registry=midea`,
+    `${folder} prepublishOnly must require midea registry`,
+  );
+  assertNoNpmReleaseScripts(metadata.scripts);
+  assertRegistryReleaseScripts(metadata.scripts, 'midea', folder);
 }
 
 for (const folder of MIDEA_PLUGIN_FOLDERS) {
@@ -360,7 +402,7 @@ for (const folder of MIDEA_PLUGIN_FOLDERS) {
 
 assert.deepEqual(
   folders,
-  [...PUBLISHABLE_FOLDERS, ...MIDEA_PLUGIN_FOLDERS],
+  [...PUBLISHABLE_FOLDERS, ...MIDEA_ADAPTER_FOLDERS, ...MIDEA_PLUGIN_FOLDERS],
   'folder inventory drifted',
 );
 
@@ -372,8 +414,8 @@ const isRelease = process.argv.includes('--release');
 assert.ok(!(isTrial && isRelease), 'Use either --trial or --release, not both');
 
 /**
- * trial 发布时校验 cwd 的 `package.json`：仅允许核心或 midea 插件，插件必须指向 midea。
- * @param {'midea' | 'npm' | null} registryKey - 当前解析到的 registry；插件路径必须为 `midea`
+ * trial 发布时校验 cwd 的 `package.json`：公开核心、仅 midea 的适配包或商业插件。
+ * @param {'midea' | 'npm' | null} registryKey - 当前解析到的 registry；非公开包必须为 `midea`
  * @returns {void}
  */
 function assertTrialCwdPackage(registryKey) {
@@ -393,26 +435,31 @@ function assertTrialCwdPackage(registryKey) {
 
   const isCore = corePublishableNames.has(name);
 
+  const isMideaAdapter = mideaAdapterNames.has(name);
+
   const isPlugin = mideaPluginNames.has(name);
 
   assert.ok(
-    isCore || isPlugin,
-    `Trial publish is limited to core [${[...corePublishableNames].join(', ')}] or midea plugins [${[...mideaPluginNames].join(', ')}]`,
+    isCore || isMideaAdapter || isPlugin,
+    `Trial publish is limited to core [${[...corePublishableNames].join(', ')}], midea adapters [${[...mideaAdapterNames].join(', ')}] or midea plugins [${[...mideaPluginNames].join(', ')}]`,
   );
   assert.equal(cwdPackage.private, undefined);
   assert.deepEqual(cwdPackage.publishConfig, { access: 'public' });
   assertNoSourcemapFiles(cwdPackage.files || []);
 
-  if (!isPlugin) {
+  if (isCore) {
     return;
   }
 
   assert.equal(
     registryKey,
     'midea',
-    `Commercial plugin ${name} may only trial-publish to midea (got ${registryKey ?? 'none'})`,
+    `${name} may only trial-publish to midea (got ${registryKey ?? 'none'})`,
   );
-  assert.equal(cwdPackage.license, 'SEE LICENSE IN LICENSE');
+
+  if (isPlugin) {
+    assert.equal(cwdPackage.license, 'SEE LICENSE IN LICENSE');
+  }
 }
 
 if (isTrial || isRelease) {
@@ -453,6 +500,6 @@ if (isTrial || isRelease) {
   }
 } else {
   console.log(
-    `[release-approval] 初始化校验通过；核心 trial: ${[...corePublishableNames].join(', ')}（midea|npm）；插件 trial: ${[...mideaPluginNames].join(', ')}（仅 midea）；审批状态: ${policy.status}；策略: ${fileURLToPath(import.meta.url)}`,
+    `[release-approval] 初始化校验通过；核心 trial: ${[...corePublishableNames].join(', ')}（midea|npm）；适配包 trial: ${[...mideaAdapterNames].join(', ')}（仅 midea）；插件 trial: ${[...mideaPluginNames].join(', ')}（仅 midea）；审批状态: ${policy.status}；策略: ${fileURLToPath(import.meta.url)}`,
   );
 }

@@ -32,7 +32,7 @@
     "lint:prettier": "prettier --write .",
     "release:midea": "pnpm --filter @claritynexus/shared release:midea && pnpm --filter @claritynexus/xtable release:midea && pnpm --filter \"@claritynexus/ui-*\" release:midea",
     "release:plugins:midea": "pnpm --filter @claritynexus/plugin-pivot release:midea && pnpm --filter @claritynexus/plugin-find release:midea && pnpm --filter @claritynexus/plugin-format release:midea && pnpm --filter @claritynexus/plugin-sparkline release:midea && pnpm --filter @claritynexus/plugin-range release:midea && pnpm --filter @claritynexus/plugin-master-detail release:midea && pnpm --filter @claritynexus/plugin-export release:midea",
-    "release:npm": "pnpm --filter @claritynexus/shared release:npm && pnpm --filter @claritynexus/xtable release:npm && pnpm --filter \"@claritynexus/ui-*\" release:npm",
+    "release:npm": "pnpm --filter @claritynexus/shared release:npm && pnpm --filter @claritynexus/xtable release:npm && pnpm --filter @claritynexus/ui-element-plus --filter @claritynexus/ui-antdv-next --filter @claritynexus/ui-naive-ui release:npm",
     "release:beta:midea": "pnpm --filter @claritynexus/shared release:beta:midea && pnpm --filter @claritynexus/xtable release:beta:midea",
     "release:beta:npm": "pnpm --filter @claritynexus/shared release:beta:npm && pnpm --filter @claritynexus/xtable release:beta:npm",
     "release:alpha:midea": "pnpm --filter @claritynexus/shared release:alpha:midea && pnpm --filter @claritynexus/xtable release:alpha:midea",

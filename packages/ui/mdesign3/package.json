@@ -37,7 +37,7 @@
     "test": "vitest run",
     "build": "node build.mjs",
     "prebuild": "rimraf es cjs theme",
-    "prepublishOnly": "node ../../../devkit/verify/release-approval.mjs --trial",
+    "prepublishOnly": "node ../../../devkit/verify/release-approval.mjs --trial --registry=midea",
     "changelog": "commit-and-tag-version --skip.commit --skip.tag --skip.bump",
     "prerelease:midea": "node ../../../devkit/verify/release-approval.mjs --trial --registry=midea",
     "release:midea": "node ../../../devkit/verify/release-approval.mjs --trial --registry=midea && bumpp --execute \"sh -c 'pnpm build && pnpm publish --no-git-checks --tag trial --registry $(node ../../../devkit/verify/release-approval.mjs --print-registry --registry=midea)'\" --tag 'v%s' --commit 'release: v%s' --push",
@@ -48,17 +48,7 @@
     "prerelease:rc:midea": "node ../../../devkit/verify/release-approval.mjs --release --registry=midea",
     "release:rc:midea": "node ../../../devkit/verify/release-approval.mjs --release --registry=midea && bumpp --preid rc --execute \"sh -c 'pnpm build && pnpm publish --no-git-checks --tag rc --registry $(node ../../../devkit/verify/release-approval.mjs --print-registry --registry=midea)'\" --tag 'v%s' --commit 'release: v%s' --push",
     "prerelease:dry-run:midea": "node ../../../devkit/verify/release-approval.mjs --release --registry=midea",
-    "release:dry-run:midea": "node ../../../devkit/verify/release-approval.mjs --release --registry=midea && bumpp --dry-run",
-    "prerelease:npm": "node ../../../devkit/verify/release-approval.mjs --trial --registry=npm",
-    "release:npm": "node ../../../devkit/verify/release-approval.mjs --trial --registry=npm && bumpp --execute \"sh -c 'pnpm build && pnpm publish --no-git-checks --tag trial --registry $(node ../../../devkit/verify/release-approval.mjs --print-registry --registry=npm)'\" --tag 'v%s' --commit 'release: v%s' --push",
-    "prerelease:beta:npm": "node ../../../devkit/verify/release-approval.mjs --release --registry=npm",
-    "release:beta:npm": "node ../../../devkit/verify/release-approval.mjs --release --registry=npm && bumpp --preid beta --execute \"sh -c 'pnpm build && pnpm publish --no-git-checks --tag beta --registry $(node ../../../devkit/verify/release-approval.mjs --print-registry --registry=npm)'\" --tag 'v%s' --commit 'release: v%s' --push",
-    "prerelease:alpha:npm": "node ../../../devkit/verify/release-approval.mjs --release --registry=npm",
-    "release:alpha:npm": "node ../../../devkit/verify/release-approval.mjs --release --registry=npm && bumpp --preid alpha --execute \"sh -c 'pnpm build && pnpm publish --no-git-checks --tag alpha --registry $(node ../../../devkit/verify/release-approval.mjs --print-registry --registry=npm)'\" --tag 'v%s' --commit 'release: v%s' --push",
-    "prerelease:rc:npm": "node ../../../devkit/verify/release-approval.mjs --release --registry=npm",
-    "release:rc:npm": "node ../../../devkit/verify/release-approval.mjs --release --registry=npm && bumpp --preid rc --execute \"sh -c 'pnpm build && pnpm publish --no-git-checks --tag rc --registry $(node ../../../devkit/verify/release-approval.mjs --print-registry --registry=npm)'\" --tag 'v%s' --commit 'release: v%s' --push",
-    "prerelease:dry-run:npm": "node ../../../devkit/verify/release-approval.mjs --release --registry=npm",
-    "release:dry-run:npm": "node ../../../devkit/verify/release-approval.mjs --release --registry=npm && bumpp --dry-run"
+    "release:dry-run:midea": "node ../../../devkit/verify/release-approval.mjs --release --registry=midea && bumpp --dry-run"
   },
   "peerDependencies": {
     "@claritynexus/shared": "0.1.0",
