@@ -84,6 +84,7 @@ export const TypographyLink = _TypographyLink;
  */
 export const TypographyText = _TypographyText;
 export { UI_ADAPTER_KEY, provideUiAdapter, useUI } from './components/ui';
+export { default as Loading } from './components/loading';
 export { THEME_SCOPE_KEY } from './constants/theme';
 export {
   SELECTION_RANGE_KEY,

@@ -1,5 +1,9 @@
 import { computed, defineComponent, provide } from 'vue';
-import { THEME_SCOPE_KEY, TABLE_COMPONENT_KEY } from '@claritynexus/shared';
+import {
+  THEME_SCOPE_KEY,
+  TABLE_COMPONENT_KEY,
+  useUI,
+} from '@claritynexus/shared';
 import { gridRootAttrs } from './utils/grid-aria';
 import {
   resolveMergedProps,
@@ -73,6 +77,8 @@ const ClarityXTable = defineComponent({
 
     const { t } = useI18n();
 
+    const UI = useUI();
+
     const themeScope = computed(() => ({
       theme: props.theme,
       size: props.size,
@@ -82,6 +88,8 @@ const ClarityXTable = defineComponent({
 
     return () => {
       const fallthrough = wrapperAttrs();
+
+      const Loading = UI.Loading;
 
       return (
         <div
@@ -96,8 +104,8 @@ const ClarityXTable = defineComponent({
         >
           {slots.header?.()}
 
+          <Loading loading={props.loading && !slots.loading}>
           <div
-            v-loading={props.loading && !slots.loading}
             ref={tableElRef}
             class={tableClass.value}
             style={tableStyle.value}
@@ -168,6 +176,7 @@ const ClarityXTable = defineComponent({
               <div class="clarity-xtable--footer">{slots.footer()}</div>
             )}
           </div>
+          </Loading>
 
           <TablePager>{{ pagination: slots.pagination }}</TablePager>
         </div>

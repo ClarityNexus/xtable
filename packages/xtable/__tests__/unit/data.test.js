@@ -2,13 +2,8 @@ import { ref, reactive, computed, effectScope, nextTick } from 'vue';
 import { useTableData } from '../../src/hooks/use-table-data';
 import { useTableState } from '../../src/hooks/use-table-state';
 import { getRowId, isSameRowByKey } from '../../src/utils/row';
-import {
-  COLUMN_INDEX,
-  UI_ADAPTER_KEY,
-  getRowLevel,
-  getRowTreeIndex,
-} from '@claritynexus/shared';
-import { globalConfig, testUiAdapter } from './helpers/stubs';
+import { COLUMN_INDEX, getRowLevel, getRowTreeIndex } from '@claritynexus/shared';
+import { globalConfig } from './helpers/stubs';
 import { getRowsAndCols } from '../../src/utils/header';
 import { flush } from './helpers/async';
 import {
@@ -175,36 +170,21 @@ describe('功能：stateProps', () => {
 
   describe('loading', () => {
     it.each([false, true])(
-      'loading=%s binds the directive and reacts to state changes',
+      'loading=%s binds the Loading component and reacts to state changes',
       async (loading) => {
-        const update = vi.fn((el, binding) => {
-          el.toggleAttribute('data-test-loading', binding.value);
+        const wrapper = mountTable({
+          data: makeRows(2),
+          columns: baseColumns,
+          loading,
         });
-        const wrapper = mountTable(
-          {
-            data: makeRows(2),
-            columns: baseColumns,
-            loading,
-          },
-          {
-            global: {
-              ...globalConfig,
-              provide: { [UI_ADAPTER_KEY]: testUiAdapter },
-              directives: { loading: { mounted: update, updated: update } },
-            },
-          },
-        );
 
         await flush();
-        const root = wrapper.find('.clarity-xtable--grid').element;
-        expect(update).toHaveBeenCalled();
-        expect(root.hasAttribute('data-test-loading')).toBe(loading);
-        update.mockClear();
+        const host = wrapper.find('.clarity-ui-loading-host');
+        expect(host.exists()).toBe(true);
+        expect(host.attributes('data-test-loading')).toBe(String(loading));
         await wrapper.setProps({ loading: !loading });
         await flush();
-        expect(update.mock.calls.at(-1)[1].value).toBe(!loading);
-        expect(update.mock.calls.at(-1)[1].oldValue).toBe(loading);
-        expect(root.hasAttribute('data-test-loading')).toBe(!loading);
+        expect(host.attributes('data-test-loading')).toBe(String(!loading));
         wrapper.unmount();
       },
     );

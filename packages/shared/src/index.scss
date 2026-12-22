@@ -6,6 +6,7 @@
 @include meta.load-css('./styles/scrollbar');
 @include meta.load-css('./styles/virtual-list');
 @include meta.load-css('./styles/empty');
+@include meta.load-css('./styles/loading');
 @include meta.load-css('./styles/selection-frame');
 @include meta.load-css('./styles/typography');
 

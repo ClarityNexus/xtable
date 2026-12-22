@@ -255,7 +255,7 @@ describe('表格滚动条', () => {
     const { container } = screen;
 
     await waitForTracks(container);
-    const table = container.querySelector('.clarity-xtable');
+    const table = container.querySelector('.clarity-xtable--grid');
     const hTrack = container.querySelector(SCROLLBAR.hTrack);
     const vTrack = container.querySelector(SCROLLBAR.vTrack);
 
@@ -282,7 +282,7 @@ describe('表格滚动条', () => {
     const { container } = screen;
 
     await waitForTracks(container);
-    const table = container.querySelector('.clarity-xtable');
+    const table = container.querySelector('.clarity-xtable--grid');
     const vThumb = container.querySelector(SCROLLBAR.vThumb);
     const hThumb = container.querySelector(SCROLLBAR.hThumb);
 

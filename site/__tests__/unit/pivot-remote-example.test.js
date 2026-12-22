@@ -51,7 +51,6 @@ const mountExample = (realTable = false) =>
   mount(Remote, {
     global: {
       provide: { [UI_ADAPTER_KEY]: testUiAdapter },
-      directives: { loading: { mounted() {}, updated() {} } },
       stubs: {
         ...(realTable ? { ClarityXTable: ClarityTable } : {}),
         Layout: { template: '<div><slot name="table" /><slot /></div>' },

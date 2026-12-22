@@ -1,4 +1,5 @@
 import { provide, inject } from 'vue';
+import DefaultLoading from './loading';
 
 /**
  * 共享组件 UI 适配器的依赖注入键（跨 bundle，须 Symbol.for）
@@ -22,11 +23,36 @@ export const UI_ADAPTER_KEY = Symbol.for('clarity.ui.adapter');
  *   TimePicker: import('vue').Component,
  *   Slider: import('vue').Component,
  *   Segmented: import('vue').Component,
+ *   Loading?: import('vue').Component,
  *   MessageBox: {confirm: function(string, string, object=): Promise<*>}
  * }} adapter - UI 组件适配器，confirm 的选项与结果由接入 UI 库定义
  */
 export function provideUiAdapter(adapter) {
   provide(UI_ADAPTER_KEY, adapter);
+}
+
+const loadingFallbacks = new WeakMap();
+
+/**
+ * 为缺少 Loading 的适配器补上内置遮罩，同时保留原对象的后续变更
+ * @param {object} adapter - 已注入的 UI 适配器
+ * @returns {object} 可读取 Loading 的适配器
+ */
+function withLoadingFallback(adapter) {
+  let view = loadingFallbacks.get(adapter);
+
+  if (!view) {
+    view = new Proxy(adapter, {
+      get(target, key, receiver) {
+        if (key === 'Loading' && target.Loading == null) return DefaultLoading;
+
+        return Reflect.get(target, key, receiver);
+      },
+    });
+    loadingFallbacks.set(adapter, view);
+  }
+
+  return view;
 }
 
 /**
@@ -45,6 +71,7 @@ export function provideUiAdapter(adapter) {
  *   TimePicker: import('vue').Component,
  *   Slider: import('vue').Component,
  *   Segmented: import('vue').Component,
+ *   Loading: import('vue').Component,
  *   MessageBox: {confirm: function(string, string, object=): Promise<*>}
  * }} UI 组件适配器，confirm 的选项与结果由接入 UI 库定义
  * @throws {Error} 当前上下文未提供 UI 适配器时抛出
@@ -58,5 +85,5 @@ export function useUI() {
     );
   }
 
-  return adapter;
+  return withLoadingFallback(adapter);
 }
