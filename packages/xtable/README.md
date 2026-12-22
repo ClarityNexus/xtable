@@ -26,52 +26,26 @@ Clarity XTable 的 Vue 3 社区核心表格，提供数据展示、编辑和行�
 ## 安装
 
 ```bash
-pnpm add @claritynexus/xtable@trial @claritynexus/shared@trial vue@^3.5.42 vue-i18n@^11.4.22
+pnpm add @claritynexus/xtable@trial @claritynexus/shared@trial @claritynexus/ui-element-plus@trial vue@^3.5.42 vue-i18n@^11.4.22 element-plus@^2.14.7
 ```
 
-核心依赖共享包，并由应用提供 UI 适配器。示例版本与当前仓库锁定一致，精确 peer 范围以本包 `package.json` 为准。本包已配置公开访问，安装仍取决于包源与实际发行状态，见[快速开始 · 发行说明](../../README.md#-快速开始)。以下示例使用 Element Plus；也可实现符合共享协议的其他 UI 集成。
-
-```bash
-pnpm add element-plus
-```
+核心、共享包与 UI 适配包需一并安装，并由适配包注入控件。示例版本与当前仓库锁定一致。本包已配置公开访问，安装仍取决于包源与实际发行状态，见[快速开始 · 发行说明](../../README.md#-快速开始)。以下示例使用 Element Plus 适配包；也可改用 Antdv Next、Naive UI 或 Mdesign3 适配包，或自行实现符合共享协议的适配器。
 
 ## 快速开始
 
-应用入口 `main.js` 配置 UI 适配器、加载指令和样式。这里提供核心常用控件，插件使用额外控件时需继续扩展适配器：
+应用入口 `main.js` 注册 UI 适配包和样式：
 
 ```js
 import { createApp } from 'vue';
-import {
-  ElButton,
-  ElInput,
-  ElInputNumber,
-  ElSelectV2,
-  ElCheckbox,
-  ElCheckboxGroup,
-  ElRadio,
-  ElPopover,
-  ElMessageBox,
-  ElLoadingDirective,
-} from 'element-plus';
-import { UI_ADAPTER_KEY } from '@claritynexus/shared';
+import { uiAdapter } from '@claritynexus/ui-element-plus';
 import '@claritynexus/shared/theme/index.css';
 import '@claritynexus/xtable/theme/index.css';
+import '@claritynexus/ui-element-plus/theme/index.css';
 import 'element-plus/dist/index.css';
 import App from './App.vue';
 
 const app = createApp(App);
-app.provide(UI_ADAPTER_KEY, {
-  Button: ElButton,
-  Input: ElInput,
-  InputNumber: ElInputNumber,
-  Select: ElSelectV2,
-  Checkbox: ElCheckbox,
-  CheckboxGroup: ElCheckboxGroup,
-  Radio: ElRadio,
-  Popover: ElPopover,
-  MessageBox: ElMessageBox,
-});
-app.directive('loading', ElLoadingDirective);
+app.use(uiAdapter);
 app.mount('#app');
 ```
 
@@ -114,7 +88,7 @@ function handleResetWidths() {
 
 `XTable`、具名导出 `ClarityXTable` 和默认导出引用同一组件。局部导入可直接用于模板；全局注册使用 `app.use(XTable)`，注册名称为 `ClarityXTable`。
 
-即使关闭分页，当前核心仍需 UI 适配器。未注入时 `useUI()` 抛错；未注册 `loading` 指令时会出现 Vue 警告且没有默认加载遮罩。自定义适配器需遵循 `modelValue` / `update:modelValue`、`change` 事件、attrs 与插槽透传约定，详见 [共享包 API](../shared/README.md#主要-api)。
+即使关闭分页，当前核心仍需 UI 适配器。未注入时 `useUI()` 抛错。自定义适配器需遵循 `modelValue` / `update:modelValue`、`change` 事件、attrs 与插槽透传约定，并提供包装默认插槽的 `Loading` 组件；未提供时使用共享包内置遮罩。详见 [共享包 API](../shared/README.md#主要-api)。
 
 ## 主要配置
 

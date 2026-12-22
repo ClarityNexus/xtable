@@ -10,25 +10,48 @@ test('UI library guides expand by keyboard without adding a Mdesign3 demo', asyn
     .click();
   await expect(page).toHaveURL(/\/docs\/shared#(?:组件库接入|%)/);
 
+  const article = page.locator('.docs-article');
+  await expect(
+    article.locator('table').filter({ hasText: '@claritynexus/ui-antdv-next' }),
+  ).toBeVisible();
+  await expect(article).toContainText('app.use(uiAdapter, adapter)');
+
   const guides = page.locator('.docs-integration');
   await expect(guides.locator('summary')).toHaveText([
     'Antdv Next',
     'Element Plus',
+    'Naive UI',
     'Mdesign3',
   ]);
 
   const ant = guides.nth(0);
   const element = guides.nth(1);
-  const mdesign = guides.nth(2);
+  const naive = guides.nth(2);
+  const mdesign = guides.nth(3);
   await expect(ant).toHaveJSProperty('open', true);
   await expect(element).toHaveJSProperty('open', false);
+  await expect(naive).toHaveJSProperty('open', false);
   await expect(mdesign).toHaveJSProperty('open', false);
+  await expect(ant.locator('.docs-code')).toHaveCount(2);
+  await expect(ant).toContainText(
+    "import { uiAdapter } from '@claritynexus/ui-antdv-next'",
+  );
+  await naive.locator('summary').press('Enter');
+  await expect(naive).toContainText(
+    "import { uiAdapter } from '@claritynexus/ui-naive-ui'",
+  );
   await mdesign.locator('summary').press('Enter');
+  await expect(mdesign).toContainText(
+    "import { uiAdapter } from '@claritynexus/ui-mdesign3'",
+  );
   await expect(
-    mdesign.getByText('没有在线演示', { exact: false }),
+    mdesign.getByText('本站暂不提供 Mdesign3 在线示例', { exact: false }),
   ).toBeVisible();
   await expect(mdesign.getByRole('link')).toHaveCount(0);
   await element.locator('summary').press('Space');
+  await expect(element).toContainText(
+    "import { uiAdapter } from '@claritynexus/ui-element-plus'",
+  );
   await element.getByRole('link', { name: '查看基础示例' }).click();
   await expect(page).toHaveURL(/\/demos\/data$/);
 });

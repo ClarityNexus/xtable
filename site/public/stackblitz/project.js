@@ -17,6 +17,7 @@ export const stackblitzProject = {
   },
   "dependencies": {
     "@claritynexus/shared": "0.1.0",
+    "@claritynexus/ui-element-plus": "0.1.0",
     "@claritynexus/xtable": "0.1.0",
     "element-plus": "2.14.7",
     "vue": "3.5.34",
@@ -49,14 +50,14 @@ export default defineConfig({
 });
 `,
     'src/main.js': `import { createApp } from 'vue';
-import { ElInput, ElLoadingDirective } from 'element-plus';
 import { createI18n } from 'vue-i18n';
-import { UI_ADAPTER_KEY } from '@claritynexus/shared';
+import { uiAdapter } from '@claritynexus/ui-element-plus';
 import sharedEn from '@claritynexus/shared/locales/en-us';
 import tableEn from '@claritynexus/xtable/locales/en-us';
 import 'element-plus/dist/index.css';
 import '@claritynexus/shared/theme/index.css';
 import '@claritynexus/xtable/theme/index.css';
+import '@claritynexus/ui-element-plus/theme/index.css';
 import App from './App.vue';
 
 const i18n = createI18n({ legacy: false, locale: 'en-us' });
@@ -64,8 +65,7 @@ i18n.global.mergeLocaleMessage('en-us', sharedEn);
 i18n.global.mergeLocaleMessage('en-us', tableEn);
 
 const app = createApp(App);
-app.provide(UI_ADAPTER_KEY, { Input: ElInput });
-app.directive('loading', ElLoadingDirective);
+app.use(uiAdapter);
 app.use(i18n);
 app.mount('#app');
 `,

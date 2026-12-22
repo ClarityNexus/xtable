@@ -73,26 +73,26 @@ Plugin names and capabilities: [pricing & licensing](docs/plugin-commercial-lice
 ### 1. Install
 
 ```bash
-pnpm add @claritynexus/xtable@trial @claritynexus/shared@trial vue@^3.5.42 vue-i18n@^11.4.22 element-plus@2.14.7
+pnpm add @claritynexus/xtable@trial @claritynexus/shared@trial @claritynexus/ui-element-plus@trial vue@^3.5.42 vue-i18n@^11.4.22 element-plus@2.14.7
 ```
 
 > [!NOTE]
 > Public npm ships the MIT core only (`trial` tag, no sourcemaps). The seven plugins are CXCPL and **cannot** be installed from public npm — private channel after entitlement. No stable release yet; **trial is for evaluation only and grants no commercial license**.
 
-### 2. Set up the UI adapter
+### 2. Register a UI adapter package
 
-Register the adapter, `loading` directive, i18n and styles **before** `app.mount`. Required even with pagination off; full mapping in the [core adapter example](packages/xtable/README.md#快速开始).
+Register the adapter package, i18n and styles **before** `app.mount`. Required even with pagination off. `@claritynexus/ui-antdv-next`, `@claritynexus/ui-naive-ui` and `@claritynexus/ui-mdesign3` are also available.
 
 ```js
 import { createApp } from 'vue';
-import { ElInput, ElLoadingDirective } from 'element-plus';
 import { createI18n } from 'vue-i18n';
-import { UI_ADAPTER_KEY } from '@claritynexus/shared';
+import { uiAdapter } from '@claritynexus/ui-element-plus';
 import sharedEn from '@claritynexus/shared/locales/en-us';
 import tableEn from '@claritynexus/xtable/locales/en-us';
 import 'element-plus/dist/index.css';
 import '@claritynexus/shared/theme/index.css';
 import '@claritynexus/xtable/theme/index.css';
+import '@claritynexus/ui-element-plus/theme/index.css';
 import App from './App.vue';
 
 const i18n = createI18n({ legacy: false, locale: 'en-us' });
@@ -100,8 +100,7 @@ i18n.global.mergeLocaleMessage('en-us', sharedEn);
 i18n.global.mergeLocaleMessage('en-us', tableEn);
 
 const app = createApp(App);
-app.provide(UI_ADAPTER_KEY, { Input: ElInput });
-app.directive('loading', ElLoadingDirective);
+app.use(uiAdapter);
 app.use(i18n);
 app.mount('#app');
 ```

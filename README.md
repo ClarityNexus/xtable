@@ -23,17 +23,15 @@
   <img src="https://img.shields.io/badge/i18n-%E4%B8%AD%20%2F%20EN%20%2F%20IT-2F5FF0" alt="国际化" />
 </p>
 
-<strong>Vue 3 企业级高性能数据表格</strong> —— 双向虚拟滚动 · 可编辑 · 树形与分组<br />
-MIT 核心可商用进产品；透视、导出等七个能力包另行授权。编辑控件通过适配器复用现有 UI 库。
+<strong>Vue 3 企业级高性能数据表格</strong> —— 双向虚拟滚动 · 可编辑 · 树形与分组<br /> MIT 核心可商用进产品；透视、导出等七个能力包另行授权。编辑控件通过适配器复用现有 UI 库。
 
 </div>
 
-> [!TIP]
-> **先看效果再决定**：[官网演示](https://claritynexus.github.io/xtable/) 可交互体验；[StackBlitz 最小示例](https://claritynexus.github.io/xtable/stackblitz/) 基于公共 npm，无需 clone。
+> [!TIP] > **先看效果再决定**：[官网演示](https://claritynexus.github.io/xtable/) 可交互体验；[StackBlitz 最小示例](https://claritynexus.github.io/xtable/stackblitz/) 基于公共 npm，无需 clone。
 
 ## ✨ 功能特性
 
-| | |
+|  |  |
 | --- | --- |
 | ⚡ **双向虚拟滚动** — 行、列同时虚拟化，十万行量级只渲染可视区域；固定列、多级表头、单元格合并仍然可用 | ✎ **编辑与校验** — 单元格编辑、校验、撤销重做、右键菜单、键盘导航 |
 | 🌲 **树形与分组** — 树形数据、懒加载、行分组、展开行与汇总行 | 🔍 **排序筛选** — 本地或远程分页、排序筛选；大数据量走 Worker，不阻塞 UI |
@@ -51,7 +49,7 @@ MIT 核心可商用进产品；透视、导出等七个能力包另行授权。�
 </div>
 
 | [⚡ 虚拟滚动](https://claritynexus.github.io/xtable/demos/virtual/) | [🌲 树形数据](https://claritynexus.github.io/xtable/demos/tree/) |
-| :---: | :---: |
+| :-: | :-: |
 | [![虚拟滚动示例](.github/assets/demo-virtual.png)](https://claritynexus.github.io/xtable/demos/virtual/) | [![树形数据示例](.github/assets/demo-tree.png)](https://claritynexus.github.io/xtable/demos/tree/) |
 | [✎ 编辑与拖拽](https://claritynexus.github.io/xtable/demos/edit/) | [📊 透视分析](https://claritynexus.github.io/xtable/demos/pivot/) |
 | [![编辑与拖拽示例](.github/assets/demo-edit.png)](https://claritynexus.github.io/xtable/demos/edit/) | [![透视分析示例](.github/assets/demo-pivot.png)](https://claritynexus.github.io/xtable/demos/pivot/) |
@@ -64,6 +62,7 @@ MIT 核心可商用进产品；透视、导出等七个能力包另行授权。�
 | --- | --- | --- |
 | [`@claritynexus/xtable`](packages/xtable/README.md) | 核心表格：双向虚拟滚动、树形、分组、编辑、排序筛选、列管理、键盘导航 | MIT |
 | [`@claritynexus/shared`](packages/shared/README.md) | 共享工具与类型：虚拟滚动、DOM 工具、国际化 | MIT |
+| [`@claritynexus/ui-element-plus`](packages/ui/element-plus/README.md) / [`ui-antdv-next`](packages/ui/antdv-next/README.md) / [`ui-naive-ui`](packages/ui/naive-ui/README.md) / [`ui-mdesign3`](packages/ui/mdesign3/README.md) | 组件库适配包，安装后即可注入表格控件 | MIT |
 | `@claritynexus/plugin-*`（7） | 透视 / 导出 / 框选 / 查找 / 条件格式 / 迷你图 / 主从表 | CXCPL |
 
 插件包名与能力见[价目与授权说明](docs/plugin-commercial-licensing.md)。
@@ -73,26 +72,25 @@ MIT 核心可商用进产品；透视、导出等七个能力包另行授权。�
 ### 1. 安装
 
 ```bash
-pnpm add @claritynexus/xtable@trial @claritynexus/shared@trial vue@^3.5.42 vue-i18n@^11.4.22 element-plus@2.14.7
+pnpm add @claritynexus/xtable@trial @claritynexus/shared@trial @claritynexus/ui-element-plus@trial vue@^3.5.42 vue-i18n@^11.4.22 element-plus@2.14.7
 ```
 
-> [!NOTE]
-> 公共 npm 仅有 MIT 核心（`trial` 标签，无 sourcemap）。七个插件为 CXCPL，**不能**从公共 npm 安装；授权后经私有渠道获取。正式版尚未发布；**trial 仅供试用，不授予商业许可**。
+> [!NOTE] 公共 npm 仅有 MIT 核心（`trial` 标签，无 sourcemap）。七个插件为 CXCPL，**不能**从公共 npm 安装；授权后经私有渠道获取。正式版尚未发布；**trial 仅供试用，不授予商业许可**。
 
-### 2. 配置 UI 适配器
+### 2. 注册 UI 适配包
 
-在 `app.mount` 之前注册适配器、`loading` 指令、i18n 与样式。**关闭分页也需要适配器**；完整组件映射见[核心适配器示例](packages/xtable/README.md#快速开始)。
+在 `app.mount` 之前注册适配包、i18n 与样式。**关闭分页也需要适配器**。也可改用 `@claritynexus/ui-antdv-next`、`@claritynexus/ui-naive-ui` 或 `@claritynexus/ui-mdesign3`。
 
 ```js
 import { createApp } from 'vue';
-import { ElInput, ElLoadingDirective } from 'element-plus';
 import { createI18n } from 'vue-i18n';
-import { UI_ADAPTER_KEY } from '@claritynexus/shared';
+import { uiAdapter } from '@claritynexus/ui-element-plus';
 import sharedZh from '@claritynexus/shared/locales/zh-cn';
 import tableZh from '@claritynexus/xtable/locales/zh-cn';
 import 'element-plus/dist/index.css';
 import '@claritynexus/shared/theme/index.css';
 import '@claritynexus/xtable/theme/index.css';
+import '@claritynexus/ui-element-plus/theme/index.css';
 import App from './App.vue';
 
 const i18n = createI18n({ legacy: false, locale: 'zh-cn' });
@@ -100,8 +98,7 @@ i18n.global.mergeLocaleMessage('zh-cn', sharedZh);
 i18n.global.mergeLocaleMessage('zh-cn', tableZh);
 
 const app = createApp(App);
-app.provide(UI_ADAPTER_KEY, { Input: ElInput });
-app.directive('loading', ElLoadingDirective);
+app.use(uiAdapter);
 app.use(i18n);
 app.mount('#app');
 ```
