@@ -4,7 +4,7 @@ import { h, nextTick, reactive, ref, shallowRef } from 'vue';
 import { render } from 'vitest-browser-vue';
 import { UI_ADAPTER_KEY } from '@claritynexus/shared';
 import { XTable } from '@claritynexus/xtable';
-import { createAntdvNextAdapter } from '../../../../site/src/hooks/antdv-next-adapter';
+import { createAdapter as createAntdvNextAdapter } from '@claritynexus/ui-antdv-next';
 import { mountTable } from './support/mount-table';
 
 describe('表格分页', () => {
@@ -367,7 +367,6 @@ async function mountPagination(props) {
     {
       global: {
         provide: { [UI_ADAPTER_KEY]: ui },
-        directives: { loading: ui.LoadingDirective },
       },
     },
   );
@@ -727,7 +726,6 @@ describe('自定义分页插槽', () => {
     const screen = await render(Demo, {
       global: {
         provide: { [UI_ADAPTER_KEY]: ui },
-        directives: { loading: ui.LoadingDirective },
       },
     });
 

@@ -4,12 +4,18 @@ import {
   chooseUiIntegration,
   switchOn,
   UI_INTEGRATION_LABELS,
+  UI_INTEGRATION_NS,
+  UI_LOADING_SELECTOR,
 } from './memory-helpers.mjs';
 
-const integrations = [
-  ['antdv-next', 'ant'],
-  ['element-plus', 'el'],
-];
+const integrations = Object.keys(UI_INTEGRATION_LABELS);
+
+/** 各库分页与面板按钮选择器。 */
+const BUTTON_SELECTOR = {
+  'antdv-next': '.ant-btn',
+  'element-plus': '.el-button',
+  'naive-ui': '.n-button',
+};
 
 test('UI integrations switch controls, table pagination, filters and loading', async ({
   page,
@@ -22,7 +28,8 @@ test('UI integrations switch controls, table pagination, filters and loading', a
   const table = page.locator('.site-table-wrapper .clarity-xtable');
   const names = table.locator('tr[data-v-row-key] td[data-v-col-key="name"]');
 
-  for (const [id, namespace] of integrations) {
+  for (const id of integrations) {
+    const namespace = UI_INTEGRATION_NS[id];
     await chooseUiIntegration(page, id);
     await expect(names).toHaveCount(50);
     await switchOn(page, '分页');
@@ -30,17 +37,14 @@ test('UI integrations switch controls, table pagination, filters and loading', a
     await page.getByRole('button', { name: '跳到第2页', exact: true }).click();
     await expect(names.first()).toContainText('产品11');
     const pager = page.locator('.site-table-wrapper .clarity-pager');
-    await expect(
-      pager.locator(id === 'antdv-next' ? '.ant-btn' : '.el-button').first(),
-    ).toBeVisible();
+    await expect(pager.locator(BUTTON_SELECTOR[id]).first()).toBeVisible();
     await expect(pager.locator(`.${namespace}-select`)).toBeVisible();
     await pager.getByRole('button', { name: '下一页', exact: true }).click();
     await expect(names.first()).toContainText('产品21');
     await pager.getByRole('button', { name: '上一页', exact: true }).click();
     await expect(names.first()).toContainText('产品11');
 
-    // Both adapters use Element Plus's loading directive.
-    const loading = table.locator('.el-loading-mask');
+    const loading = table.locator(UI_LOADING_SELECTOR[id]);
     await switchOn(page, '加载状态');
     await expect(loading).toBeVisible();
     await switchOn(page, '加载状态', false);
@@ -48,26 +52,21 @@ test('UI integrations switch controls, table pagination, filters and loading', a
     await expect(names.first()).toContainText('产品11');
     await switchOn(page, '分页', false);
     await expect(names).toHaveCount(50);
+    await expectFilteredCategories();
   }
 
-  await chooseUiIntegration(page, 'antdv-next');
-  await page.getByRole('tab', { name: '排序与筛选', exact: true }).click();
-  await expectFilteredCategories();
-  await page.getByRole('tab', { name: '基础', exact: true }).click();
   await chooseUiIntegration(page, 'element-plus');
   await switchOn(page, '分页');
   await page.getByRole('button', { name: '跳到第2页', exact: true }).click();
   await chooseUiIntegration(page, 'antdv-next');
   await expect(names.first()).toContainText('产品11');
   await expect(page.locator('.clarity-pager .ant-select')).toBeVisible();
+  await chooseUiIntegration(page, 'naive-ui');
+  await expect(names.first()).toContainText('产品11');
+  await expect(page.locator('.clarity-pager .n-select')).toBeVisible();
   await chooseUiIntegration(page, 'element-plus');
   await expect(names.first()).toContainText('产品11');
   await switchOn(page, '分页', false);
-
-  await page.getByRole('tab', { name: '排序与筛选', exact: true }).click();
-  await expect(page.locator('.site-demo-view')).toBeVisible();
-  expect(errors).toEqual([]);
-  await expectFilteredCategories();
 
   await page.reload();
   await expect(page.locator('.site-integration')).toContainText(
@@ -135,14 +134,17 @@ test('the retired stored integration falls back to Antdv Next', async ({
   ).toHaveClass(/\bant-switch\b/);
 });
 
-test('both integrations support slot select options and cell editors', async ({
+test('all integrations support slot select options and cell editors', async ({
   page,
 }) => {
   const errors = [];
   page.on('pageerror', (error) => errors.push(error.message));
   await page.goto('/');
   await page.getByRole('button', { name: '查看示例', exact: true }).click();
-  for (const [id, namespace] of [...integrations].reverse()) {
+  const ids = [...integrations].reverse();
+  for (const [index, id] of ids.entries()) {
+    const namespace = UI_INTEGRATION_NS[id];
+    const next = ids[(index + 1) % ids.length];
     await chooseUiIntegration(page, id);
     expect(
       await page.evaluate(() => localStorage.getItem('clarity-ui-integration')),
@@ -170,12 +172,9 @@ test('both integrations support slot select options and cell editors', async ({
     await expect(cell.locator(`.${namespace}-input`)).toBeVisible();
     await cell.locator('input').fill(`${id} edited product`);
     await cell.locator('input').press('Enter');
-    await chooseUiIntegration(
-      page,
-      id === 'antdv-next' ? 'element-plus' : 'antdv-next',
-    );
+    await chooseUiIntegration(page, next);
     await expect(
-      cell.locator(id === 'antdv-next' ? '.el-input' : '.ant-input'),
+      cell.locator(`.${UI_INTEGRATION_NS[next]}-input`),
     ).toBeVisible();
     await expect(cell.locator('input')).toHaveValue(`${id} edited product`);
     await switchOn(page, '可编辑', false);
@@ -227,7 +226,7 @@ test('Element Plus controls and teleported selects inherit site CSS variables', 
   }
 });
 
-test('both UI integrations render every demo without runtime errors', async ({
+test('all UI integrations render every demo without runtime errors', async ({
   page,
 }) => {
   const errors = [];
@@ -241,8 +240,8 @@ test('both UI integrations render every demo without runtime errors', async ({
   });
   await page.goto('/');
   await page.getByRole('button', { name: '查看示例', exact: true }).click();
-  for (const [id, namespace] of integrations) {
-    const button = id === 'antdv-next' ? '.ant-btn' : '.el-button';
+  for (const id of integrations) {
+    const namespace = UI_INTEGRATION_NS[id];
     await chooseUiIntegration(page, id);
     await page.getByRole('tab', { name: '排序与筛选', exact: true }).click();
     for (const tab of await page.getByRole('tab').all()) {
@@ -252,7 +251,7 @@ test('both UI integrations render every demo without runtime errors', async ({
       await expect(
         page
           .locator(
-            `.site-demo-view :is(${button}, .${namespace}-select, .${namespace}-switch):visible`,
+            `.site-demo-view :is(${BUTTON_SELECTOR[id]}, .${namespace}-select, .${namespace}-switch):visible`,
           )
           .first(),
       ).toBeVisible();

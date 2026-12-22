@@ -214,6 +214,54 @@ const GH_URL = `https://github.com/${GH_REPO}`;
 
 const starLabel = ref('Star');
 
+const page = ref('home');
+
+const docPage = ref('overview');
+
+const docAnchor = ref('');
+
+const currentDemo = ref(demos[0].id);
+
+const lastDemo = ref({ features: demos[0].id, scenes: scenes[0].id });
+
+const demoScroll = ref(null);
+
+const demoFade = ref({ start: false, end: false });
+
+const demoBar = ref({ x: 0, y: 0, w: 0 });
+
+let barObserver;
+
+const mainScroll = ref(null);
+
+const shellScrolled = ref(false);
+
+/** 主滚动区滚动进度，驱动顶栏与英雄区过渡 */
+let shellScrollRaf = 0;
+
+/** 首页与专业插件页共用站级页脚；文档 / 示例工作台不挂 */
+const showSiteFoot = computed(
+  () => page.value === 'home' || page.value === 'plugins',
+);
+
+const current = computed(() =>
+  demos.find((demo) => demo.id === currentDemo.value),
+);
+
+const directory = computed(() =>
+  current.value.group === 'scene' ? 'scenes' : 'features',
+);
+
+const visibleDemos = computed(() =>
+  demos.filter((demo) =>
+    directory.value === 'scenes'
+      ? demo.group === 'scene'
+      : demo.group !== 'scene',
+  ),
+);
+
+const demoView = computed(() => current.value.component);
+
 /**
  * 使用千位分隔符展示完整 star 数量
  * @param {number} count star 数量
@@ -243,49 +291,6 @@ async function loadStars() {
     /* 私有仓或网络失败时保持 Star */
   }
 }
-
-const page = ref('home');
-
-/** 首页与专业插件页共用站级页脚；文档 / 示例工作台不挂 */
-const showSiteFoot = computed(
-  () => page.value === 'home' || page.value === 'plugins',
-);
-
-const docPage = ref('overview');
-
-const docAnchor = ref('');
-
-const currentDemo = ref(demos[0].id);
-
-const lastDemo = ref({ features: demos[0].id, scenes: scenes[0].id });
-
-const demoScroll = ref(null);
-
-const demoFade = ref({ start: false, end: false });
-
-const demoBar = ref({ x: 0, y: 0, w: 0 });
-
-let barObserver;
-
-const current = computed(() =>
-  demos.find((demo) => demo.id === currentDemo.value),
-);
-
-const directory = computed(() =>
-  current.value.group === 'scene' ? 'scenes' : 'features',
-);
-
-const visibleDemos = computed(() =>
-  demos.filter((demo) =>
-    directory.value === 'scenes'
-      ? demo.group === 'scene'
-      : demo.group !== 'scene',
-  ),
-);
-
-const demoView = computed(() => current.value.component);
-
-const mainScroll = ref(null);
 
 /**
  * 应用文档路由状态
@@ -550,8 +555,6 @@ function focusMain() {
   mainScroll.value?.focus();
 }
 
-syncRoute();
-
 /**
  * 切换目录并恢复该目录上次访问的工作台
  * @param {string} id - 目录标识
@@ -559,11 +562,6 @@ syncRoute();
 function selectDirectory(id) {
   selectDemo(lastDemo.value[id]);
 }
-
-const shellScrolled = ref(false);
-
-/** 主滚动区滚动进度，驱动顶栏与英雄区过渡 */
-let shellScrollRaf = 0;
 
 /**
  * 同步全页滚动进度到 CSS 变量，并标记顶栏滚动态
@@ -595,6 +593,37 @@ function onShellScroll() {
   shellScrollRaf = requestAnimationFrame(syncShellScroll);
 }
 
+/**
+ * 页切换 leave 完成后再归零滚动，避免离场动画中途跳顶造成抖动
+ */
+function onPageFadeAfterLeave() {
+  if (mainScroll.value) mainScroll.value.scrollTop = 0;
+
+  nextTick(syncShellScroll);
+}
+
+syncRoute();
+
+watch(integration, setIntegration);
+
+watch(demoScroll, (el) => {
+  if (el) barObserver?.observe(el);
+
+  nextTick(syncDemoChrome);
+});
+
+watch([page, currentDemo], () => {
+  nextTick(() => {
+    scrollActiveDemo();
+    syncDemoChrome();
+    syncShellScroll();
+  });
+});
+
+watch(docPage, () => {
+  if (page.value === 'docs' && mainScroll.value) mainScroll.value.scrollTop = 0;
+});
+
 onMounted(() => {
   window.addEventListener('popstate', syncRoute);
   barObserver = new ResizeObserver(() => syncDemoChrome());
@@ -612,33 +641,6 @@ onBeforeUnmount(() => {
   window.removeEventListener('resize', syncDemoChrome);
 
   if (shellScrollRaf) cancelAnimationFrame(shellScrollRaf);
-});
-
-watch(demoScroll, (el) => {
-  if (el) barObserver?.observe(el);
-
-  nextTick(syncDemoChrome);
-});
-
-watch([page, currentDemo], () => {
-  nextTick(() => {
-    scrollActiveDemo();
-    syncDemoChrome();
-    syncShellScroll();
-  });
-});
-
-/**
- * 页切换 leave 完成后再归零滚动，避免离场动画中途跳顶造成抖动
- */
-function onPageFadeAfterLeave() {
-  if (mainScroll.value) mainScroll.value.scrollTop = 0;
-
-  nextTick(syncShellScroll);
-}
-
-watch(docPage, () => {
-  if (page.value === 'docs' && mainScroll.value) mainScroll.value.scrollTop = 0;
 });
 </script>
 
@@ -837,7 +839,6 @@ watch(docPage, () => {
                   v-model="integration"
                   class="site-integration"
                   :options="integrations"
-                  @change="setIntegration"
                 />
               </div>
               <nav

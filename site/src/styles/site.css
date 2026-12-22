@@ -2738,7 +2738,7 @@
 
 .site-demo-toolbar .site-integration {
   flex: 0 0 auto;
-  width: 118px;
+  width: 156px;
 }
 
 .site-integration-label {
@@ -2750,7 +2750,10 @@
 }
 
 .site-demo-toolbar .site-integration.ant-select,
-.site-demo-toolbar .site-integration .el-select__wrapper {
+.site-demo-toolbar .site-integration .el-select__wrapper,
+.site-demo-toolbar .site-integration .n-base-selection {
+  --n-height: 28px;
+
   height: 28px;
   min-height: 28px !important;
   padding-inline: 10px !important;
@@ -2767,15 +2770,27 @@
     box-shadow var(--m-out) var(--m-ease);
 }
 
+.site-demo-toolbar .site-integration .n-base-selection-label {
+  height: 28px;
+}
+
+.site-demo-toolbar .site-integration .n-base-selection__border,
+.site-demo-toolbar .site-integration .n-base-selection__state-border {
+  display: none;
+}
+
 .site-demo-toolbar .site-integration.ant-select:hover,
-.site-demo-toolbar .site-integration .el-select__wrapper:hover {
+.site-demo-toolbar .site-integration .el-select__wrapper:hover,
+.site-demo-toolbar .site-integration .n-base-selection:hover {
   background: color-mix(in srgb, var(--site-ink) 6%, transparent) !important;
   box-shadow: 0 0 0 1px color-mix(in srgb, var(--site-ink) 16%, transparent) !important;
 }
 
 .site-demo-toolbar .site-integration .ant-select-content,
 .site-demo-toolbar .site-integration .el-select__selected-item,
-.site-demo-toolbar .site-integration .el-select__placeholder {
+.site-demo-toolbar .site-integration .el-select__placeholder,
+.site-demo-toolbar .site-integration .n-base-selection-label,
+.site-demo-toolbar .site-integration .n-base-selection-input {
   font-size: 12px;
   font-weight: 500;
   color: var(--site-ink);

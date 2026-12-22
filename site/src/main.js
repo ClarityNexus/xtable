@@ -21,6 +21,7 @@ import { ConfigProvider } from 'antdv-next';
 import antZhCN from 'antdv-next/locale/zh_CN';
 import { ElConfigProvider } from 'element-plus';
 import elementZhCN from 'element-plus/es/locale/lang/zh-cn';
+import { NConfigProvider, zhCN as naiveZhCN } from 'naive-ui';
 
 import sharedZhCN from '@claritynexus/shared/locales/zh-cn';
 import sharedEnUS from '@claritynexus/shared/locales/en-us';
@@ -38,7 +39,7 @@ import formatZhCN from '@claritynexus/plugin-format/locales/zh-cn';
 import formatEnUS from '@claritynexus/plugin-format/locales/en-us';
 
 import {
-  createUiAdapterComponent,
+  createSiteUiComponent,
   useUiIntegration,
 } from './hooks/use-ui-integration';
 import App from './App.vue';
@@ -56,7 +57,7 @@ import './styles/plugins.css';
 
 document.documentElement.dataset.motion = '';
 
-/** 为两套示例组件提供中文本地化 */
+/** 为示例组件库提供中文本地化 */
 const RootProviders = {
   name: 'RootProviders',
   setup() {
@@ -70,7 +71,12 @@ const RootProviders = {
               ElConfigProvider,
               { locale: elementZhCN },
               {
-                default: () => h(App),
+                default: () =>
+                  h(
+                    NConfigProvider,
+                    { locale: naiveZhCN },
+                    { default: () => h(App) },
+                  ),
               },
             ),
         },
@@ -120,38 +126,6 @@ const app = createApp(RootProviders);
 
 const { adapter, componentNames } = useUiIntegration();
 
-const loadingDirectives = new WeakMap();
-
-app.directive('loading', {
-  mounted(el, binding) {
-    const directive = adapter.LoadingDirective;
-
-    directive._context = app._context;
-    loadingDirectives.set(el, directive);
-    directive.mounted(el, binding);
-  },
-  updated(el, binding) {
-    const previous = loadingDirectives.get(el);
-
-    const directive = adapter.LoadingDirective;
-
-    if (previous !== directive) {
-      previous?.unmounted(el, binding);
-      directive._context = app._context;
-      loadingDirectives.set(el, directive);
-      directive.mounted(el, binding);
-
-      return;
-    }
-
-    directive.updated(el, binding);
-  },
-  unmounted(el, binding) {
-    loadingDirectives.get(el)?.unmounted(el, binding);
-    loadingDirectives.delete(el);
-  },
-});
-
 registerTablePlugins(app, [
   ExportPlugin,
   PivotPlugin,
@@ -187,14 +161,7 @@ app.use(i18n);
 app.use(MotionPlugin);
 
 for (const name of componentNames) {
-  app.component(
-    `Ui${name}`,
-    createUiAdapterComponent({
-      name: `Ui${name}`,
-      getComponent: () =>
-        name === 'Select' ? adapter.StandardSelect : adapter[name],
-    }),
-  );
+  app.component(`Ui${name}`, createSiteUiComponent(name));
 }
 
 app.provide(UI_ADAPTER_KEY, adapter);
