@@ -28,6 +28,10 @@
   @include table_drag_tree.styles;
   @include table_empty_variant.styles;
 
+  &--grid {
+    @include table_root.table;
+  }
+
   > .clarity-ui-loading-host,
   > .ant-spin,
   > .ant-spin-nested-loading,
@@ -62,9 +66,5 @@
   > .ant-spin-nested-loading:has(.clarity-xtable--flex-height),
   > .n-spin-container:has(.clarity-xtable--flex-height) {
     height: 100%;
-  }
-
-  &--grid {
-    @include table_root.table;
   }
 }

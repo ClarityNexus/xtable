@@ -62,6 +62,17 @@ function toNaiveDateFormat(value) {
 }
 
 /**
+ * 将共享尺寸映射到 Naive Tag
+ * @param {string|undefined} size - 共享尺寸
+ * @returns {'small'|'medium'|'large'} Naive Tag 尺寸
+ */
+function tagSize(size) {
+  if (size === 'small' || size === 'large') return size;
+
+  return 'medium';
+}
+
+/**
  * 生成传送浮层的主题类名。
  * @param {object|undefined} scope - 表格主题
  * @param {string|undefined} extra - 调用方附加类名
@@ -484,8 +495,7 @@ export function createAdapter() {
         NTag,
         {
           ...props,
-          size:
-            size === 'small' ? 'small' : size === 'large' ? 'large' : 'medium',
+          size: tagSize(size),
           type: props.color ? undefined : (tagTypes[type] ?? type),
           bordered: effect === 'plain' ? true : props.bordered,
         },

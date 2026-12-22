@@ -89,7 +89,7 @@ const ClarityXTable = defineComponent({
     return () => {
       const fallthrough = wrapperAttrs();
 
-      const Loading = UI.Loading;
+      const { Loading } = UI;
 
       return (
         <div
@@ -105,77 +105,77 @@ const ClarityXTable = defineComponent({
           {slots.header?.()}
 
           <Loading loading={props.loading && !slots.loading}>
-          <div
-            ref={tableElRef}
-            class={tableClass.value}
-            style={tableStyle.value}
-            {...gridRootAttrs({
-              label: t('clarity.xtable.grid'),
-              rowCount:
-                (props.showHeader ? headerRenderRows.value.length : 0) +
-                pagedData.value.length +
-                (props.showSummary ? 1 : 0) +
-                (expandedKeysSet.value?.size || 0),
-              columnCount: allLeafColumns.value.length,
-              multiselectable: !!props.rowSelection,
-              readOnly: !props.editable,
-              tree: !!props.treeProps,
-            })}
-          >
-            <div class="clarity-xtable--col-resize-guide">
-              <span class="clarity-xtable--resize-readout" />
-            </div>
-            {props.rowResize ? (
-              <div class="clarity-xtable--row-resize-guide">
+            <div
+              ref={tableElRef}
+              class={tableClass.value}
+              style={tableStyle.value}
+              {...gridRootAttrs({
+                label: t('clarity.xtable.grid'),
+                rowCount:
+                  (props.showHeader ? headerRenderRows.value.length : 0) +
+                  pagedData.value.length +
+                  (props.showSummary ? 1 : 0) +
+                  (expandedKeysSet.value?.size || 0),
+                columnCount: allLeafColumns.value.length,
+                multiselectable: !!props.rowSelection,
+                readOnly: !props.editable,
+                tree: !!props.treeProps,
+              })}
+            >
+              <div class="clarity-xtable--col-resize-guide">
                 <span class="clarity-xtable--resize-readout" />
               </div>
-            ) : null}
+              {props.rowResize ? (
+                <div class="clarity-xtable--row-resize-guide">
+                  <span class="clarity-xtable--resize-readout" />
+                </div>
+              ) : null}
 
-            {host.renderSlots('chrome')}
+              {host.renderSlots('chrome')}
 
-            <TableHeader
-              renderColumns={headerRenderColumns.value}
-              headerRenderRows={headerRenderRows.value}
-              visibleTableWidth={headerVisibleTableWidth.value}
-              totalColumnWidth={totalColumnWidth.value}
-              leftFixedCount={leftFixedCount.value}
-              spacerCol={headerSpacerCol.value}
-              layoutWidths={layoutWidths.value}
-            />
+              <TableHeader
+                renderColumns={headerRenderColumns.value}
+                headerRenderRows={headerRenderRows.value}
+                visibleTableWidth={headerVisibleTableWidth.value}
+                totalColumnWidth={totalColumnWidth.value}
+                leftFixedCount={leftFixedCount.value}
+                spacerCol={headerSpacerCol.value}
+                layoutWidths={layoutWidths.value}
+              />
 
-            <TableBody
-              renderColumns={renderColumns.value}
-              visibleTableWidth={visibleTableWidth.value}
-              totalColumnWidth={totalColumnWidth.value}
-              layoutWidths={layoutWidths.value}
-              list={visibleRows.value}
-              listStartY={listStartY.value}
-              stickyGroupRow={stickyGroupRow.value}
-            >
-              {{
-                empty: slots.empty,
-                append: slots.append,
-                loading: slots.loading,
-              }}
-            </TableBody>
-
-            <TableContextMenuHost />
-
-            {host.renderSlots('overlay')}
-
-            {props.loading && slots.loading ? (
-              <div
-                class="clarity-xtable--loading"
-                role="status"
+              <TableBody
+                renderColumns={renderColumns.value}
+                visibleTableWidth={visibleTableWidth.value}
+                totalColumnWidth={totalColumnWidth.value}
+                layoutWidths={layoutWidths.value}
+                list={visibleRows.value}
+                listStartY={listStartY.value}
+                stickyGroupRow={stickyGroupRow.value}
               >
-                {slots.loading()}
-              </div>
-            ) : null}
+                {{
+                  empty: slots.empty,
+                  append: slots.append,
+                  loading: slots.loading,
+                }}
+              </TableBody>
 
-            {slots.footer && (
-              <div class="clarity-xtable--footer">{slots.footer()}</div>
-            )}
-          </div>
+              <TableContextMenuHost />
+
+              {host.renderSlots('overlay')}
+
+              {props.loading && slots.loading ? (
+                <div
+                  class="clarity-xtable--loading"
+                  role="status"
+                >
+                  {slots.loading()}
+                </div>
+              ) : null}
+
+              {slots.footer && (
+                <div class="clarity-xtable--footer">{slots.footer()}</div>
+              )}
+            </div>
           </Loading>
 
           <TablePager>{{ pagination: slots.pagination }}</TablePager>
