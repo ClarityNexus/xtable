@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { userEvent } from 'vitest/browser';
-import { mountTableWithApi } from './helpers/mount-table';
+import { mountTableWithApi } from '@claritynexus/devkit/helpers/browser/mount-table';
 import { getCells } from './helpers/table-locators';
 
 describe('表格筛选', () => {

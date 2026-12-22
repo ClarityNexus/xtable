@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { mountTable } from './helpers/mount-table';
+import { mountTable } from '@claritynexus/devkit/helpers/browser/mount-table';
 
 describe('合计行', () => {
   it('显示所有可见行的销量总和', async () => {

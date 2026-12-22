@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { mountTable } from './helpers/mount-table';
+import { mountTable } from '@claritynexus/devkit/helpers/browser/mount-table';
 
 describe('列显示和隐藏', () => {
   it('通过右键菜单隐藏列后可以从菜单恢复', async () => {

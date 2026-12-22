@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { mountTableWithApi } from '../helpers/mount-table';
+import { mountTableWithApi } from '@claritynexus/devkit/helpers/browser/mount-table';
 
 describe('分页和编辑历史一起使用', () => {
   it('修改当前页以外的数据后翻页、撤销和重做仍显示正确内容', async () => {

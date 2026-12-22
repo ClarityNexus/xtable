@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { h } from 'vue';
-import { mountTable } from './helpers/mount-table';
+import { mountTable } from '@claritynexus/devkit/helpers/browser/mount-table';
 
 describe('表格展示', () => {
   it('斑马纹、空数据和自定义插槽显示正确内容', async () => {

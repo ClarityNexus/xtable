@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { userEvent } from 'vitest/browser';
 import { getTargetRowAndCell } from '../../../src/utils/scroll.js';
-import { mountTableWithApi } from '../helpers/mount-table';
+import { mountTableWithApi } from '@claritynexus/devkit/helpers/browser/mount-table';
 
 describe('分组和虚拟滚动一起使用', () => {
   it('滚动到分组中的目标行时忽略粘性分组行副本', async () => {

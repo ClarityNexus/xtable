@@ -5,7 +5,7 @@ import { render } from 'vitest-browser-vue';
 import { UI_ADAPTER_KEY } from '@claritynexus/shared';
 import { XTable } from '@claritynexus/xtable';
 import { createAdapter as createAntdvNextAdapter } from '@claritynexus/ui-antdv-next';
-import { mountTable } from './helpers/mount-table';
+import { mountTable } from '@claritynexus/devkit/helpers/browser/mount-table';
 
 describe('表格分页', () => {
   it('点击分页按钮时切换可见行', async () => {

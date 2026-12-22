@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from 'vitest';
-import { mountTable } from './helpers/mount-table';
+import { mountTable } from '@claritynexus/devkit/helpers/browser/mount-table';
 
 describe('右键菜单', () => {
   it('右键单元格后显示菜单并把当前行传给菜单操作', async () => {

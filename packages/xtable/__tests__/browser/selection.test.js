@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { userEvent } from 'vitest/browser';
-import { mountTable, mountTableWithApi } from './helpers/mount-table';
+import { mountTable, mountTableWithApi } from '@claritynexus/devkit/helpers/browser/mount-table';
 
 describe('行选择', () => {
   it('勾选单行后只选中这一行', async () => {

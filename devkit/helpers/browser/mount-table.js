@@ -13,6 +13,7 @@ function withTableGlobals(global = {}) {
   };
 }
 
+/** 挂载带有真实 UI adapter 的 XTable */
 export function mountTable(options = {}) {
   return render(XTable, {
     ...options,
@@ -22,6 +23,7 @@ export function mountTable(options = {}) {
   });
 }
 
+/** 挂载带有响应式 props 和公开实例引用的 XTable */
 export async function mountTableWithApi(options = {}) {
   const { props, attrs, slots, global, ...renderOptions } = options;
   const tableRef = shallowRef(null);

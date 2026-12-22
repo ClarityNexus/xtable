@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { mountTable } from './helpers/mount-table';
+import { mountTable } from '@claritynexus/devkit/helpers/browser/mount-table';
 
 describe('列配置', () => {
   it('多级表头、条件列和枚举配置显示正确内容', async () => {

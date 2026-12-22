@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { mountTableWithApi } from '../helpers/mount-table';
+import { mountTableWithApi } from '@claritynexus/devkit/helpers/browser/mount-table';
 import { getCells } from '../helpers/table-locators';
 
 describe('分页和筛选一起使用', () => {

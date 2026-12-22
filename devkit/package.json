@@ -7,6 +7,7 @@
   "exports": {
     "./vitest/config": "./vitest/config.mjs",
     "./vitest/setup": "./vitest/setup.js",
+    "./helpers/*": "./helpers/*.js",
     "./playwright/config": "./playwright/config.mjs",
     "./config": "./build/config.mjs",
     "./build": "./build/build.mjs",

@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict';
 import { createRequire } from 'node:module';
+import { existsSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import vue from '@vitejs/plugin-vue';
@@ -7,6 +8,7 @@ import vueJsx from '@vitejs/plugin-vue-jsx';
 import { playwright } from '@vitest/browser-playwright';
 import { mergeConfig } from 'vitest/config';
 import { createAliases } from '../build/config.mjs';
+import { packageDirectory } from '../package-directories.mjs';
 
 const require = createRequire(new URL('../../package.json', import.meta.url));
 
@@ -42,8 +44,8 @@ export const testPackages = {
 
 /** 各包单测所需的别名范围（裁剪全仓别名） */
 export const packageAliasSets = {
-  shared: ['shared', 'plugin-pivot'],
-  xtable: Object.keys(testPackages),
+  shared: ['shared'],
+  xtable: ['shared', 'xtable', 'ui-antdv-next'],
   'ui-element-plus': ['shared', 'ui-element-plus'],
   'ui-antdv-next': ['shared', 'ui-antdv-next'],
   'ui-naive-ui': ['shared', 'ui-naive-ui'],
@@ -51,28 +53,54 @@ export const packageAliasSets = {
   'plugin-export': [
     'shared',
     'xtable',
+    'ui-antdv-next',
     'plugin-export',
     'plugin-format',
     'plugin-pivot',
   ],
-  'plugin-find': ['shared', 'xtable', 'plugin-find'],
-  'plugin-format': ['shared', 'xtable', 'plugin-format', 'plugin-pivot'],
+  'plugin-find': [
+    'shared',
+    'xtable',
+    'ui-antdv-next',
+    'plugin-find',
+    'plugin-export',
+  ],
+  'plugin-format': [
+    'shared',
+    'xtable',
+    'ui-antdv-next',
+    'plugin-format',
+    'plugin-pivot',
+    'plugin-sparkline',
+  ],
   'plugin-master-detail': [
     'shared',
     'xtable',
+    'ui-antdv-next',
     'plugin-master-detail',
     'plugin-pivot',
   ],
   'plugin-pivot': [
     'shared',
     'xtable',
+    'ui-antdv-next',
     'plugin-pivot',
+    'plugin-range',
+    'plugin-find',
     'plugin-export',
     'plugin-format',
+    'plugin-sparkline',
     'plugin-master-detail',
   ],
-  'plugin-range': ['shared', 'xtable', 'plugin-range'],
-  'plugin-sparkline': ['shared', 'plugin-sparkline'],
+  'plugin-range': [
+    'shared',
+    'xtable',
+    'ui-antdv-next',
+    'plugin-range',
+    'plugin-find',
+    'plugin-format',
+  ],
+  'plugin-sparkline': ['shared', 'xtable', 'plugin-sparkline'],
   site: Object.keys(testPackages),
 };
 
@@ -145,6 +173,19 @@ function createTestProjects(unitInclude, browserInclude) {
   ];
 }
 
+function getExistingTestPackages() {
+  return Object.fromEntries(
+    Object.entries(testPackages).filter(([name]) =>
+      existsSync(
+        new URL(
+          `../../packages/${packageDirectory(name)}/package.json`,
+          import.meta.url,
+        ),
+      ),
+    ),
+  );
+}
+
 /**
  * 按包裁剪别名并统一单测 include 的 Vitest 配置
  * @param {keyof typeof packageAliasSets} name - 包目录名或 site
@@ -171,7 +212,7 @@ export function createVitestConfig(name) {
 }
 
 export default {
-  ...createConfig(testPackages, {
+  ...createConfig(getExistingTestPackages(), {
     projects: createTestProjects(
       [
         'devkit/vitest/workspace/**/*.test.js',

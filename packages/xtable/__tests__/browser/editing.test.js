@@ -17,7 +17,7 @@ import {
 } from '@claritynexus/shared';
 import { useValidate } from '../../src/hooks/use-validate';
 import { ERROR_KEY_SEP } from '../../src/utils/row';
-import { mountTableWithApi } from './helpers/mount-table';
+import { mountTableWithApi } from '@claritynexus/devkit/helpers/browser/mount-table';
 
 const baseColumns = [
   { prop: 'name', label: '名称', key: 'name' },

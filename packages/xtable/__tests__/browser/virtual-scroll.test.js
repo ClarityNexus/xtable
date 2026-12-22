@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { userEvent } from 'vitest/browser';
-import { mountTableWithApi } from './helpers/mount-table';
+import { mountTableWithApi } from '@claritynexus/devkit/helpers/browser/mount-table';
 import { makeRows } from './helpers/table-fixtures';
 
 // 挂载测量用的虚拟表格并定位到第 50 行

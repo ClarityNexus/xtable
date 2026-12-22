@@ -1,7 +1,7 @@
 import { afterEach, describe, expect, it } from 'vitest';
 import { userEvent } from 'vitest/browser';
 import { h, nextTick } from 'vue';
-import { mountTableWithApi } from './helpers/mount-table';
+import { mountTableWithApi } from '@claritynexus/devkit/helpers/browser/mount-table';
 
 const ROW_EDGE = 'clarity-xtable--row-edge';
 const ROW_GUIDE = 'clarity-xtable--row-resize-guide';

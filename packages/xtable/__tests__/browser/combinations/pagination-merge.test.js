@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { mountTableWithApi } from '../helpers/mount-table';
+import { mountTableWithApi } from '@claritynexus/devkit/helpers/browser/mount-table';
 
 describe('分页和单元格合并一起使用', () => {
   it.each([false, true])('虚拟滚动为 %s 时合并范围不会跨页', async (virtualScrollY) => {

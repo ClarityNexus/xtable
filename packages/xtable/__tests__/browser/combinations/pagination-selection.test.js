@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { mountTable } from '../helpers/mount-table';
+import { mountTable } from '@claritynexus/devkit/helpers/browser/mount-table';
 
 describe('分页和选择一起使用', () => {
   it('翻页再返回后仍能看到已选中的产品', async () => {

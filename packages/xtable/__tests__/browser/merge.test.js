@@ -1,8 +1,6 @@
-import { h } from 'vue';
 import { describe, expect, it } from 'vitest';
 import { userEvent } from 'vitest/browser';
-import { RangePlugin } from '@claritynexus/plugin-range';
-import { mountTable, mountTableWithApi } from './helpers/mount-table';
+import { mountTable, mountTableWithApi } from '@claritynexus/devkit/helpers/browser/mount-table';
 
 // 生成每个单元格内容都能识别行列位置的数据
 function makeMergeRows(rowCount, columnCount) {
@@ -355,92 +353,6 @@ describe('单元格合并', () => {
         .poll(() => bodyInner.querySelectorAll('tr[data-v-row-key]').length)
         .toBeLessThan(30);
     }
-  });
-
-  it('视口外的合并主单元格仍可点击、选择和键盘编辑', async () => {
-    const Editor = {
-      props: ['modelValue'],
-      emits: ['update:modelValue'],
-      setup:
-        (props, { emit }) =>
-        () =>
-          h('input', {
-            value: props.modelValue,
-            onInput: (event) => emit('update:modelValue', event.target.value),
-          }),
-    };
-    const events = [];
-    const screen = await mountTableWithApi({
-      props: {
-        height: 240,
-        buffer: 0,
-        columnBuffer: 0,
-        virtualScrollX: true,
-        virtualScrollY: true,
-        pager: false,
-        rowKey: 'id',
-        data: Array.from({ length: 60 }, (_, rowIndex) => ({
-          id: String(rowIndex),
-          value: `owner:${rowIndex}`,
-        })),
-        columns: Array.from({ length: 14 }, (_, columnIndex) => ({
-          key: `c${columnIndex}`,
-          prop: 'value',
-          width: 100,
-          component: () => Editor,
-        })),
-        cellFocus: true,
-        editable: 'DBLCLICK',
-        plugins: [RangePlugin],
-        rangeSelection: true,
-        onCellClick: (row, column) =>
-          events.push(['click', row.id, column.key]),
-        onCellContextmenu: (row, column) =>
-          events.push(['context', row.id, column.key]),
-        spanMethod: ({ rowIndex, columnIndex }) =>
-          rowIndex === 0 && columnIndex === 1 ? [30, 8] : [1, 1],
-      },
-      attrs: { style: { width: '600px' } },
-    });
-    const body = screen.container.querySelector(
-      '.clarity-xtable--body-wrapper',
-    );
-
-    await userEvent.wheel(body, { delta: { x: 80, y: 40 } });
-    await expect.poll(() => body.scrollLeft).toBeGreaterThan(0);
-    await expect.poll(() => body.scrollTop).toBeGreaterThan(0);
-    screen.tableRef.value.scrollToCell('20', 'c5');
-    const owner = () =>
-      screen.container.querySelector(
-        '.clarity-xtable--body-inner td[data-v-owner-row-key="0"][data-v-col-key="c1"]',
-      );
-    await expect.poll(() => owner()?.textContent.trim()).toBe('owner:0');
-
-    await userEvent.click(owner());
-    expect(events.at(-1)).toEqual(['click', '0', 'c1']);
-    expect(screen.tableRef.value.getSelectionBox()).toMatchObject({
-      rowStart: 0,
-      columnStart: 1,
-    });
-    await expect
-      .element(
-        screen.container.querySelector('.clarity-xtable--selection-frame'),
-      )
-      .toBeVisible();
-
-    await userEvent.click(owner(), { button: 'right' });
-    expect(events.at(-1)).toEqual(['context', '0', 'c1']);
-    await userEvent.keyboard('{Escape}');
-    await userEvent.click(owner());
-    await userEvent.keyboard('{Enter}');
-    await expect.poll(() => owner().querySelector('input')).not.toBeNull();
-    await userEvent.click(owner().querySelector('input'));
-    await userEvent.keyboard('{ControlOrMeta>}a{/ControlOrMeta}edited owner');
-    await userEvent.keyboard('{Tab}');
-    await expect
-      .poll(() => screen.tableRef.value.dataSource.data[0].value)
-      .toBe('edited owner');
-    expect(screen.tableRef.value.dataSource.data[20].value).toBe('owner:20');
   });
 
   it('冻结行中的合并片段按冻结范围裁剪并复用合并规则', async () => {
