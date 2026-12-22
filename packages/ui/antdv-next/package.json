@@ -1,0 +1,80 @@
+{
+  "name": "@claritynexus/ui-antdv-next",
+  "version": "0.1.0",
+  "description": "Antdv Next UI adapter for Clarity XTable",
+  "author": "niefz <fengzhao1.nie@midea.com>",
+  "license": "MIT",
+  "keywords": [
+    "xtable",
+    "antdv-next",
+    "adapter",
+    "vue3"
+  ],
+  "sideEffects": [
+    "**/*.css",
+    "**/*.scss"
+  ],
+  "exports": {
+    ".": {
+      "import": "./es/index.mjs",
+      "require": "./cjs/index.js"
+    },
+    "./theme/*": "./theme/*"
+  },
+  "main": "./cjs/index.js",
+  "module": "./es/index.mjs",
+  "style": "./theme/index.css",
+  "files": [
+    "es",
+    "cjs",
+    "theme",
+    "README.md",
+    "LICENSE",
+    "NOTICE.md",
+    "!**/*.map"
+  ],
+  "scripts": {
+    "test": "vitest run",
+    "build": "node build.mjs",
+    "prebuild": "rimraf es cjs theme",
+    "prepublishOnly": "node ../../../devkit/verify/release-approval.mjs --trial",
+    "changelog": "commit-and-tag-version --skip.commit --skip.tag --skip.bump",
+    "prerelease:midea": "node ../../../devkit/verify/release-approval.mjs --trial --registry=midea",
+    "release:midea": "node ../../../devkit/verify/release-approval.mjs --trial --registry=midea && bumpp --execute \"sh -c 'pnpm build && pnpm publish --no-git-checks --tag trial --registry $(node ../../../devkit/verify/release-approval.mjs --print-registry --registry=midea)'\" --tag 'v%s' --commit 'release: v%s' --push",
+    "prerelease:beta:midea": "node ../../../devkit/verify/release-approval.mjs --release --registry=midea",
+    "release:beta:midea": "node ../../../devkit/verify/release-approval.mjs --release --registry=midea && bumpp --preid beta --execute \"sh -c 'pnpm build && pnpm publish --no-git-checks --tag beta --registry $(node ../../../devkit/verify/release-approval.mjs --print-registry --registry=midea)'\" --tag 'v%s' --commit 'release: v%s' --push",
+    "prerelease:alpha:midea": "node ../../../devkit/verify/release-approval.mjs --release --registry=midea",
+    "release:alpha:midea": "node ../../../devkit/verify/release-approval.mjs --release --registry=midea && bumpp --preid alpha --execute \"sh -c 'pnpm build && pnpm publish --no-git-checks --tag alpha --registry $(node ../../../devkit/verify/release-approval.mjs --print-registry --registry=midea)'\" --tag 'v%s' --commit 'release: v%s' --push",
+    "prerelease:rc:midea": "node ../../../devkit/verify/release-approval.mjs --release --registry=midea",
+    "release:rc:midea": "node ../../../devkit/verify/release-approval.mjs --release --registry=midea && bumpp --preid rc --execute \"sh -c 'pnpm build && pnpm publish --no-git-checks --tag rc --registry $(node ../../../devkit/verify/release-approval.mjs --print-registry --registry=midea)'\" --tag 'v%s' --commit 'release: v%s' --push",
+    "prerelease:dry-run:midea": "node ../../../devkit/verify/release-approval.mjs --release --registry=midea",
+    "release:dry-run:midea": "node ../../../devkit/verify/release-approval.mjs --release --registry=midea && bumpp --dry-run",
+    "prerelease:npm": "node ../../../devkit/verify/release-approval.mjs --trial --registry=npm",
+    "release:npm": "node ../../../devkit/verify/release-approval.mjs --trial --registry=npm && bumpp --execute \"sh -c 'pnpm build && pnpm publish --no-git-checks --tag trial --registry $(node ../../../devkit/verify/release-approval.mjs --print-registry --registry=npm)'\" --tag 'v%s' --commit 'release: v%s' --push",
+    "prerelease:beta:npm": "node ../../../devkit/verify/release-approval.mjs --release --registry=npm",
+    "release:beta:npm": "node ../../../devkit/verify/release-approval.mjs --release --registry=npm && bumpp --preid beta --execute \"sh -c 'pnpm build && pnpm publish --no-git-checks --tag beta --registry $(node ../../../devkit/verify/release-approval.mjs --print-registry --registry=npm)'\" --tag 'v%s' --commit 'release: v%s' --push",
+    "prerelease:alpha:npm": "node ../../../devkit/verify/release-approval.mjs --release --registry=npm",
+    "release:alpha:npm": "node ../../../devkit/verify/release-approval.mjs --release --registry=npm && bumpp --preid alpha --execute \"sh -c 'pnpm build && pnpm publish --no-git-checks --tag alpha --registry $(node ../../../devkit/verify/release-approval.mjs --print-registry --registry=npm)'\" --tag 'v%s' --commit 'release: v%s' --push",
+    "prerelease:rc:npm": "node ../../../devkit/verify/release-approval.mjs --release --registry=npm",
+    "release:rc:npm": "node ../../../devkit/verify/release-approval.mjs --release --registry=npm && bumpp --preid rc --execute \"sh -c 'pnpm build && pnpm publish --no-git-checks --tag rc --registry $(node ../../../devkit/verify/release-approval.mjs --print-registry --registry=npm)'\" --tag 'v%s' --commit 'release: v%s' --push",
+    "prerelease:dry-run:npm": "node ../../../devkit/verify/release-approval.mjs --release --registry=npm",
+    "release:dry-run:npm": "node ../../../devkit/verify/release-approval.mjs --release --registry=npm && bumpp --dry-run"
+  },
+  "peerDependencies": {
+    "@claritynexus/shared": "0.1.0",
+    "vue": "^3.5.42",
+    "antdv-next": "^1.8.5"
+  },
+  "devDependencies": {
+    "@claritynexus/shared": "workspace:*",
+    "@claritynexus/devkit": "workspace:*",
+    "@vue/test-utils": "2.4.6",
+    "rimraf": "5.0.5",
+    "vitest": "catalog:",
+    "vue": "3.5.47",
+    "antdv-next": "1.8.5"
+  },
+  "publishConfig": {
+    "access": "public"
+  }
+}

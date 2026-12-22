@@ -1,0 +1,82 @@
+@mixin tokens {
+  $control: '[data-clarity-ui-theme="spreadsheet"]';
+
+  #{$control} {
+    font-size: var(--clarity-xtable-font-size);
+    color: var(--clarity-xtable-font-color);
+  }
+
+  .n-button#{$control} {
+    height: var(--clarity-xtable-control-height);
+    padding: 0 var(--clarity-xtable-control-padding-h);
+    font-size: var(--clarity-xtable-font-size);
+    border-radius: 0;
+    box-shadow: none;
+  }
+
+  .n-button--primary-type#{$control} {
+    background: var(--clarity-xtable-color-primary);
+  }
+
+  .clarity-xtable--cell-selection .n-checkbox#{$control} {
+    height: var(--clarity-xtable-editor-height);
+  }
+
+  .n-checkbox#{$control} {
+    height: var(--clarity-xtable-control-height);
+    margin-right: 0;
+    font-size: var(--clarity-xtable-font-size);
+  }
+
+  .clarity-pager-buttons
+    .n-button#{$control}
+    + .n-button#{$control} {
+    margin-left: 0;
+  }
+
+  .clarity-pager-sizes {
+    .n-select#{$control} {
+      width: 100%;
+    }
+
+    #{$control} .n-base-selection {
+      min-height: var(--clarity-xtable-control-height);
+      font-size: var(--clarity-xtable-font-size);
+      border-radius: 0;
+    }
+  }
+
+  .clarity-xtable--cell-editor > #{$control} {
+    min-height: var(--clarity-xtable-editor-height);
+    font-size: var(--clarity-xtable-font-size);
+
+    &.n-input,
+    &.n-select,
+    &.n-date-picker,
+    .n-input,
+    .n-base-selection {
+      min-height: var(--clarity-xtable-editor-height);
+      background: var(--clarity-xtable-row-bg);
+      border-radius: 0;
+    }
+  }
+
+  .clarity-xtable--filter-popper.clarity-naive-popup--spreadsheet,
+  .clarity-xtable--filter-popper[data-clarity-theme='spreadsheet'],
+  .clarity-xtable--filter-popper.clarity-ui-popper--spreadsheet {
+    min-width: 0;
+    max-width: calc(100vw - 16px);
+    padding: var(--clarity-xtable-filter-padding);
+    font-size: var(--clarity-xtable-font-size);
+    line-height: 1.4;
+    background: var(--clarity-xtable-row-bg);
+    border-radius: 0;
+    box-shadow: var(--clarity-xtable-popup-shadow);
+
+    .clarity-xtable--filter-popover-group > .n-checkbox-group {
+      display: flex;
+      flex-direction: column;
+      gap: var(--clarity-xtable-filter-option-gap);
+    }
+  }
+}

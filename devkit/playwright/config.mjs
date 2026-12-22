@@ -18,6 +18,7 @@ export default defineConfig({
   testIgnore: ['**/.recovery-bak/**'],
   testMatch: [
     'packages/*/__tests__/playwright/*.spec.mjs',
+    'packages/ui/*/__tests__/playwright/*.spec.mjs',
     'site/__tests__/playwright/*.spec.mjs',
   ],
   fullyParallel: true,

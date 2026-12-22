@@ -38,7 +38,7 @@ function manifests() {
 
 describe('runtime peer contract', () => {
   it('checks all nine current runtime package manifests including private plugins without building', () => {
-    expect(verifyPeerContract(resolve(__dirname, '../../..'))).toBe(9);
+    expect(verifyPeerContract(resolve(__dirname, '../../..'))).toBe(12);
   });
 
   it('includes private plugins, excludes scene packs, and rejects invalid private peers without rewriting manifests', () => {

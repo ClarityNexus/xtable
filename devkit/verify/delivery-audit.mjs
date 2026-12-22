@@ -12,12 +12,17 @@ import { createRequire } from 'node:module';
 import { tmpdir } from 'node:os';
 import { basename, dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { packageDirectory } from '../package-directories.mjs';
 
 const root = fileURLToPath(new URL('../..', import.meta.url));
 
 const folders = [
   'shared',
   'xtable',
+  'ui-element-plus',
+  'ui-antdv-next',
+  'ui-naive-ui',
+  'ui-mdesign3',
   'plugin-pivot',
   'plugin-range',
   'plugin-find',
@@ -54,7 +59,12 @@ function locateDependency(name, parent) {
   if (name.startsWith('@claritynexus/')) {
     const folder = name === '@claritynexus/xtable' ? 'xtable' : name.slice(9);
 
-    const local = join(root, 'packages', folder, 'package.json');
+    const local = join(
+      root,
+      'packages',
+      packageDirectory(folder),
+      'package.json',
+    );
 
     if (existsSync(local)) return local;
   }
@@ -156,7 +166,7 @@ function artifactFiles(directory) {
 }
 
 const packages = folders.map((folder) => {
-  const directory = join(root, 'packages', folder);
+  const directory = join(root, 'packages', packageDirectory(folder));
 
   const id = collect(join(directory, 'package.json'));
 

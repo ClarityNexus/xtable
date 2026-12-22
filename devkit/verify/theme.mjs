@@ -1,15 +1,44 @@
 import assert from 'node:assert/strict';
 import { execFileSync } from 'node:child_process';
-import { readdirSync, readFileSync } from 'node:fs';
+import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { compile } from 'sass';
 
 const packages = new URL('../../packages/', import.meta.url);
 
-for (const folder of readdirSync(packages, { withFileTypes: true })) {
-  if (!folder.isDirectory()) continue;
-  const root = new URL(`${folder.name}/`, packages);
+/**
+ * 列举带 package.json 的包根，包含 packages/ui 下的适配包
+ * @returns {Array<{ name: string, root: URL }>} 包目录
+ */
+function listPackageRoots() {
+  const roots = [];
+
+  for (const folder of readdirSync(packages, { withFileTypes: true })) {
+    if (!folder.isDirectory()) continue;
+
+    const root = new URL(`${folder.name}/`, packages);
+
+    if (existsSync(new URL('package.json', root))) {
+      roots.push({ name: folder.name, root });
+      continue;
+    }
+
+    for (const child of readdirSync(root, { withFileTypes: true })) {
+      if (!child.isDirectory()) continue;
+
+      const childRoot = new URL(`${child.name}/`, root);
+
+      if (existsSync(new URL('package.json', childRoot)))
+        roots.push({ name: `${folder.name}/${child.name}`, root: childRoot });
+    }
+  }
+
+  return roots;
+}
+
+for (const folder of listPackageRoots()) {
+  const root = folder.root;
   const require = createRequire(new URL('package.json', root));
   const metadata = require('./package.json');
 

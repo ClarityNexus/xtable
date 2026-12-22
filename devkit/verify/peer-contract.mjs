@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import { readFileSync, readdirSync } from 'node:fs';
+import { existsSync, readFileSync, readdirSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
@@ -64,19 +64,33 @@ export function assertPeerContract(manifests) {
 export function verifyPeerContract(root) {
   const directory = resolve(root, 'packages');
 
-  const manifests = readdirSync(directory, { withFileTypes: true })
-    .filter((entry) => entry.isDirectory())
-    .map((entry) =>
-      JSON.parse(
-        readFileSync(resolve(directory, entry.name, 'package.json'), 'utf8'),
-      ),
-    )
-    .filter(
-      (manifest) =>
-        manifest.name === '@claritynexus/shared' ||
-        manifest.name === '@claritynexus/xtable' ||
-        manifest.name.startsWith('@claritynexus/plugin-'),
-    );
+  /**
+   * 读取一层或 `ui/` 分组下的包清单
+   * @param {string} folder - 待扫描目录
+   * @returns {object[]} 包清单
+   */
+  function readManifests(folder) {
+    return readdirSync(folder, { withFileTypes: true })
+      .filter((entry) => entry.isDirectory())
+      .flatMap((entry) => {
+        const packageRoot = resolve(folder, entry.name);
+
+        const manifest = resolve(packageRoot, 'package.json');
+
+        if (existsSync(manifest))
+          return [JSON.parse(readFileSync(manifest, 'utf8'))];
+
+        return readManifests(packageRoot);
+      });
+  }
+
+  const manifests = readManifests(directory).filter(
+    (manifest) =>
+      manifest.name === '@claritynexus/shared' ||
+      manifest.name === '@claritynexus/xtable' ||
+      manifest.name.startsWith('@claritynexus/ui-') ||
+      manifest.name.startsWith('@claritynexus/plugin-'),
+  );
 
   return assertPeerContract(manifests);
 }

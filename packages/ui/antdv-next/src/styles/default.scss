@@ -1,0 +1,72 @@
+@mixin tokens {
+  $control: '[data-clarity-ui-theme="default"]';
+
+  .clarity-xtable--cell-editor > #{$control} {
+    min-height: var(--clarity-xtable-editor-height);
+    font-size: var(--clarity-xtable-font-size);
+
+    &.ant-input,
+    &.ant-input-affix-wrapper,
+    &.ant-input-number,
+    &.ant-select,
+    &.ant-picker {
+      min-height: var(--clarity-xtable-editor-height);
+      padding-inline: 8px;
+      border-radius: var(--clarity-xtable-border-radius-small);
+    }
+  }
+
+  .clarity-xtable--cell-selection .ant-checkbox-wrapper#{$control} {
+    height: var(--clarity-xtable-editor-height);
+    margin-inline-end: 0;
+  }
+
+  .clarity-pager-buttons
+    .ant-btn#{$control}
+    + .ant-btn#{$control} {
+    margin-inline-start: 0;
+  }
+
+  .clarity-pager {
+    .ant-btn#{$control} {
+      height: var(--clarity-xtable-control-height);
+      padding: 0 var(--clarity-xtable-control-padding-h);
+      font-size: var(--clarity-xtable-font-size);
+    }
+
+    .ant-select#{$control} {
+      width: 100%;
+      height: var(--clarity-xtable-control-height);
+      min-height: var(--clarity-xtable-control-height);
+      font-size: var(--clarity-xtable-font-size);
+    }
+  }
+
+  .clarity-xtable--filter-popover-group > .ant-checkbox-group {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+
+  .clarity-xtable--filter-popper[data-clarity-theme='default'],
+  .clarity-xtable--filter-popper.clarity-ui-popper--default {
+    min-width: 180px;
+    max-width: calc(100vw - 16px);
+    padding: var(--clarity-xtable-filter-padding);
+    font-size: var(--clarity-xtable-font-size);
+    border-radius: var(--clarity-xtable-border-radius);
+    box-shadow: var(--clarity-xtable-popup-shadow);
+
+    .clarity-xtable--filter-popover-group > .ant-checkbox-group {
+      display: flex;
+      flex-direction: column;
+      gap: var(--clarity-xtable-filter-option-gap);
+    }
+
+    .ant-checkbox-wrapper,
+    .ant-btn {
+      height: var(--clarity-xtable-control-height);
+      font-size: var(--clarity-xtable-font-size);
+    }
+  }
+}

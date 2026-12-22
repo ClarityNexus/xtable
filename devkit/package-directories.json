@@ -1,0 +1,16 @@
+{
+  "shared": "shared",
+  "xtable": "xtable",
+  "ui-element-plus": "ui/element-plus",
+  "ui-antdv-next": "ui/antdv-next",
+  "ui-naive-ui": "ui/naive-ui",
+  "ui-mdesign3": "ui/mdesign3",
+  "plugin-pivot": "plugin-pivot",
+  "plugin-range": "plugin-range",
+  "plugin-find": "plugin-find",
+  "plugin-format": "plugin-format",
+  "plugin-sparkline": "plugin-sparkline",
+  "plugin-export": "plugin-export",
+  "plugin-master-detail": "plugin-master-detail",
+  "manufacturing-scenes": "manufacturing-scenes"
+}

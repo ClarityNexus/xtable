@@ -1,0 +1,83 @@
+@mixin tokens {
+  $control: '[data-clarity-ui-theme="spreadsheet"]';
+
+  #{$control} {
+    font-size: var(--clarity-xtable-font-size);
+    color: var(--clarity-xtable-font-color);
+  }
+
+  .ant-btn#{$control} {
+    height: var(--clarity-xtable-control-height);
+    padding: 0 var(--clarity-xtable-control-padding-h);
+    font-size: var(--clarity-xtable-font-size);
+    border-radius: 0;
+    box-shadow: none;
+  }
+
+  .ant-btn-color-primary#{$control},
+  .ant-btn-primary#{$control} {
+    background: var(--clarity-xtable-color-primary);
+    border-color: var(--clarity-xtable-color-primary);
+  }
+
+  .clarity-xtable--cell-selection .ant-checkbox-wrapper#{$control} {
+    height: var(--clarity-xtable-editor-height);
+  }
+
+  .ant-checkbox-wrapper#{$control} {
+    height: var(--clarity-xtable-control-height);
+    margin-inline-end: 0;
+    font-size: var(--clarity-xtable-font-size);
+  }
+
+  .clarity-pager-buttons
+    .ant-btn#{$control}
+    + .ant-btn#{$control} {
+    margin-inline-start: 0;
+  }
+
+  .clarity-pager-sizes {
+    .ant-select#{$control} {
+      width: 100%;
+      height: var(--clarity-xtable-control-height);
+      min-height: var(--clarity-xtable-control-height);
+      font-size: var(--clarity-xtable-font-size);
+      border-radius: 0;
+    }
+  }
+
+  .clarity-xtable--cell-editor > #{$control} {
+    min-height: var(--clarity-xtable-editor-height);
+    font-size: var(--clarity-xtable-font-size);
+
+    &.ant-input,
+    &.ant-input-affix-wrapper,
+    &.ant-input-number,
+    &.ant-select,
+    &.ant-picker {
+      min-height: var(--clarity-xtable-editor-height);
+      padding-inline: 4px;
+      background: var(--clarity-xtable-row-bg);
+      border-radius: 0;
+    }
+  }
+
+  .clarity-xtable--filter-popper.clarity-antdv-next-popup--spreadsheet,
+  .clarity-xtable--filter-popper[data-clarity-theme='spreadsheet'],
+  .clarity-xtable--filter-popper.clarity-ui-popper--spreadsheet {
+    min-width: 0;
+    max-width: calc(100vw - 16px);
+    padding: var(--clarity-xtable-filter-padding);
+    font-size: var(--clarity-xtable-font-size);
+    line-height: 1.4;
+    background: var(--clarity-xtable-row-bg);
+    border-radius: 0;
+    box-shadow: var(--clarity-xtable-popup-shadow);
+
+    .clarity-xtable--filter-popover-group > .ant-checkbox-group {
+      display: flex;
+      flex-direction: column;
+      gap: var(--clarity-xtable-filter-option-gap);
+    }
+  }
+}

@@ -26,6 +26,10 @@ export const testPackages = {
   'manufacturing-scenes': [],
   shared: ['locales'],
   xtable: ['locales', 'utils'],
+  'ui-element-plus': [],
+  'ui-antdv-next': [],
+  'ui-naive-ui': [],
+  'ui-mdesign3': [],
   'plugin-pivot': ['locales', 'utils'],
   'plugin-range': ['locales'],
   'plugin-find': ['locales'],
@@ -39,6 +43,10 @@ export const testPackages = {
 export const packageAliasSets = {
   shared: ['shared', 'plugin-pivot'],
   xtable: Object.keys(testPackages),
+  'ui-element-plus': ['shared', 'ui-element-plus'],
+  'ui-antdv-next': ['shared', 'ui-antdv-next'],
+  'ui-naive-ui': ['shared', 'ui-naive-ui'],
+  'ui-mdesign3': ['shared', 'ui-mdesign3'],
   'plugin-export': [
     'shared',
     'xtable',
@@ -163,10 +171,12 @@ export default {
       [
         'devkit/vitest/workspace/**/*.test.js',
         'packages/*/__tests__/unit/**/*.test.js',
+        'packages/ui/*/__tests__/unit/**/*.test.js',
         'site/__tests__/unit/**/*.test.js',
       ],
       [
         'packages/*/__tests__/browser/**/*.test.js',
+        'packages/ui/*/__tests__/browser/**/*.test.js',
         'site/__tests__/browser/**/*.test.js',
       ],
     ),

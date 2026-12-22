@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import { existsSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
+import { packageDirectory } from '../package-directories.mjs';
 
 const root = new URL('../../packages/', import.meta.url);
 
@@ -20,9 +21,11 @@ export function createAliases(packages, internal = false) {
   const aliases = {};
 
   for (const [name, paths] of Object.entries(packages)) {
-    const source = new URL(`${name}/src/`, root);
+    const directory = packageDirectory(name);
 
-    const readme = new URL(`${name}/README.md`, root);
+    const source = new URL(`${directory}/src/`, root);
+
+    const readme = new URL(`${directory}/README.md`, root);
 
     if (existsSync(readme)) {
       aliases[`@claritynexus/${name}/README.md`] = fileURLToPath(readme);
@@ -37,10 +40,9 @@ export function createAliases(packages, internal = false) {
       aliases[`@claritynexus/${name}/theme/index.css`] = fileURLToPath(
         new URL('index.scss', source),
       );
-      aliases[`@claritynexus/${name}/theme/src`] = fileURLToPath(source).replace(
-        /\/$/,
-        '',
-      );
+      aliases[`@claritynexus/${name}/theme/src`] = fileURLToPath(
+        source,
+      ).replace(/\/$/, '');
     }
 
     if (internal) {
@@ -48,13 +50,12 @@ export function createAliases(packages, internal = false) {
         /\/$/,
         '',
       );
-      const testing = new URL(`${name}/__tests__/unit/`, root);
+      const testing = new URL(`${directory}/__tests__/unit/`, root);
 
       if (existsSync(testing)) {
-        aliases[`@claritynexus/${name}/testing`] = fileURLToPath(testing).replace(
-          /\/$/,
-          '',
-        );
+        aliases[`@claritynexus/${name}/testing`] = fileURLToPath(
+          testing,
+        ).replace(/\/$/, '');
       }
     }
 

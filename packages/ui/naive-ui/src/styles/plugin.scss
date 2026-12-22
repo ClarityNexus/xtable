@@ -1,0 +1,45 @@
+@use '@claritynexus/shared/theme/src/styles/var.scss' as density;
+
+@mixin theme {
+  @include density.scope('.clarity-ui-popper');
+
+  // 传送浮层可能尚未写入 data-clarity-theme，按主题类补齐电子表格密度
+  .clarity-ui-popper--spreadsheet {
+    @include density.tokens(spreadsheet, default);
+  }
+
+  .clarity-ui-popper--spreadsheet.clarity-ui-popper--small {
+    @include density.tokens(spreadsheet, small);
+  }
+
+  .clarity-ui-popper--spreadsheet.clarity-ui-popper--large {
+    @include density.tokens(spreadsheet, large);
+  }
+
+  .n-spin-container.clarity-ui-loading-host,
+  .clarity-ui-loading-host.n-spin-container {
+    width: 100%;
+  }
+}
+
+@mixin tokens {
+  .clarity-ui-popper.n-base-select-menu,
+  .clarity-ui-popper.n-date-panel {
+    font-size: var(--clarity-xtable-font-size);
+
+    .n-base-select-option {
+      min-height: var(--clarity-xtable-control-height);
+      padding: 0 var(--clarity-xtable-control-padding-h);
+      font-size: var(--clarity-xtable-font-size);
+      line-height: var(--clarity-xtable-control-height);
+    }
+  }
+
+  .clarity-ui-popper--spreadsheet.n-base-select-menu,
+  .clarity-ui-popper--spreadsheet.n-date-panel,
+  .clarity-ui-popper--spreadsheet.n-popover {
+    color: var(--clarity-xtable-font-color);
+    background: var(--clarity-xtable-row-bg);
+    border-radius: var(--clarity-xtable-border-radius);
+  }
+}
