@@ -75,7 +75,7 @@ test('homepage start panel keeps dark code chrome and step switching', async ({
   page,
 }) => {
   await page.goto('/');
-  await expect(page.locator('#site-guide-title')).toHaveText('装进你的页面');
+  await expect(page.locator('#site-guide-title')).toHaveText('开始使用');
   const screen = page.locator('.site-start-screen');
   await expect(screen).toBeAttached();
   await expect(screen).toHaveClass(/site-code-block/);
@@ -407,9 +407,12 @@ test('all documentation pages render with working local chapter links', async ({
   page,
 }, testInfo) => {
   await page.goto('/docs/overview');
-  const links = await page
-    .locator('.docs-sidebar nav a')
-    .evaluateAll((items) => items.map((item) => item.getAttribute('href')));
+  const links = await page.locator('.docs-sidebar nav a').evaluateAll((items) =>
+    items
+      .map((item) => item.getAttribute('href'))
+      // 「包装分档与目录」指向 /plugins 页面，不属于文档章节
+      .filter((href) => href?.includes('/docs/')),
+  );
   for (const link of links) {
     await page.goto(link);
     await expect(page.locator('.docs-article h1')).toBeVisible();
@@ -464,7 +467,9 @@ test('docs support deep links, search, chapter navigation and example handoff', 
     .getByRole('navigation', { name: '文档目录', exact: true })
     .getByRole('link', { name: '核心表格与 API', exact: true })
     .click();
-  await expect(page.locator('.docs-article h1')).toHaveText('@claritynexus/xtable');
+  await expect(page.locator('.docs-article h1')).toHaveText(
+    '@claritynexus/xtable',
+  );
   await page
     .locator('.docs-article')
     .getByRole('link', { name: '主要配置', exact: true })
@@ -484,9 +489,13 @@ test('docs support deep links, search, chapter navigation and example handoff', 
   await expect(page).toHaveURL(/\/demos\/data$/);
   await expect(page.locator('.site-demo-view')).toBeVisible();
   await page.goBack();
-  await expect(page.locator('.docs-article h1')).toHaveText('@claritynexus/xtable');
+  await expect(page.locator('.docs-article h1')).toHaveText(
+    '@claritynexus/xtable',
+  );
   await page.reload();
-  await expect(page.locator('.docs-article h1')).toHaveText('@claritynexus/xtable');
+  await expect(page.locator('.docs-article h1')).toHaveText(
+    '@claritynexus/xtable',
+  );
   expect(errors).toEqual([]);
 });
 
