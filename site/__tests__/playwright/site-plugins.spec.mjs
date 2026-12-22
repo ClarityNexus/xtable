@@ -68,3 +68,26 @@ test('docs sidebar bridges to plugins catalog and back via context link', async 
     .click();
   await expect(page).toHaveURL(/\/plugins$/);
 });
+
+test('first plugins visit keeps the footer below the fold until the hero mounts', async ({
+  page,
+}) => {
+  await page.route('**/site-plugins.vue*', async (route) => {
+    await new Promise((resolve) => setTimeout(resolve, 600));
+    await route.continue();
+  });
+  await page.goto('/');
+  await page.getByRole('link', { name: '插件', exact: true }).first().click();
+
+  await expect(page.locator('.site-plugins-pending')).toBeVisible();
+  await expect(page.locator('.site-plugins-hero h1')).toHaveCount(0);
+
+  const footTop = await page.locator('.site-foot').evaluate((foot) =>
+    Math.round(foot.getBoundingClientRect().top),
+  );
+  expect(footTop).toBeGreaterThanOrEqual(page.viewportSize().height);
+
+  await expect(
+    page.getByRole('heading', { name: '按业务装配专业能力', exact: true }),
+  ).toBeVisible();
+});

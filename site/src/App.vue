@@ -1,6 +1,7 @@
 <script setup>
 import {
   defineAsyncComponent,
+  h,
   ref,
   computed,
   watch,
@@ -44,9 +45,18 @@ const SiteDocs = defineAsyncComponent(
   () => import('./components/site-docs.vue'),
 );
 
-const SitePlugins = defineAsyncComponent(
-  () => import('./components/site-plugins.vue'),
-);
+/** 插件页分包加载时占满主滚动区，避免页脚先进入视口 */
+const SitePluginsPending = {
+  name: 'SitePluginsPending',
+  render: () =>
+    h('div', { class: 'site-plugins-pending', 'aria-hidden': 'true' }),
+};
+
+const SitePlugins = defineAsyncComponent({
+  loader: () => import('./components/site-plugins.vue'),
+  loadingComponent: SitePluginsPending,
+  delay: 0,
+});
 
 const SiteSource = defineAsyncComponent(
   () => import('./components/site-source.vue'),
