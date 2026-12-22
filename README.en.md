@@ -78,11 +78,11 @@ pnpm add @claritynexus/xtable@trial @claritynexus/shared@trial @claritynexus/ui-
 ```
 
 > [!NOTE]
-> Public npm ships the MIT packages only — core, shared and the UI adapters (`trial` tag, no sourcemaps). The seven plugins are CXCPL and **cannot** be installed from public npm — private channel after entitlement. No stable release yet; **trial is for evaluation only and grants no commercial license**.
+> Public npm ships the MIT packages only — core, shared, and the Element Plus / Antdv Next / Naive UI adapters (`trial` tag, no sourcemaps). `@claritynexus/ui-mdesign3` and the seven plugins **cannot** be installed from public npm; the Mdesign3 adapter uses the midea registry, and plugins are CXCPL via a private channel after entitlement. No stable release yet; **trial is for evaluation only and grants no commercial license**.
 
 ### 2. Register a UI adapter package
 
-Register the adapter package, i18n and styles **before** `app.mount`. Required even with pagination off. `@claritynexus/ui-antdv-next`, `@claritynexus/ui-naive-ui` and `@claritynexus/ui-mdesign3` are also available.
+Register the adapter package, i18n and styles **before** `app.mount`. Required even with pagination off. `@claritynexus/ui-antdv-next`, `@claritynexus/ui-naive-ui` and `@claritynexus/ui-mdesign3` are also available; the Mdesign3 adapter is not installed from public npm.
 
 ```js
 import { createApp } from 'vue';
@@ -161,7 +161,7 @@ pnpm verify:delivery   # full integration check (≠ release approval)
 ```
 
 - Docs reuse package READMEs; maintenance notes in [site docs](site/README.md#文档站).
-- Tooling lives in [`devkit/`](devkit/README.md) and [`site/`](site/README.md). The core, shared and UI adapter packages may publish to public npm (`trial`); plugins stay on the private registry. Do not bypass [`devkit/verify/release-approval.mjs`](devkit/verify/release-approval.mjs).
+- Tooling lives in [`devkit/`](devkit/README.md) and [`site/`](site/README.md). The core, shared and Element Plus / Antdv Next / Naive UI adapter packages may publish to public npm (`trial`); the Mdesign3 adapter and plugins stay on the private registry. Do not bypass [`devkit/verify/release-approval.mjs`](devkit/verify/release-approval.mjs).
 - Benchmarks: `pnpm benchmark:xtable`; browser scenarios in [Playwright](packages/xtable/__tests__/playwright/performance-virtual-scroll.spec.mjs).
 
 </details>

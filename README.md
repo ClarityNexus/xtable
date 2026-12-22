@@ -75,11 +75,11 @@
 pnpm add @claritynexus/xtable@trial @claritynexus/shared@trial @claritynexus/ui-element-plus@trial vue@^3.5.42 vue-i18n@^11.4.22 element-plus@^2.14.7
 ```
 
-> [!NOTE] 公共 npm 仅有 MIT 包（核心、共享包与 UI 适配包，`trial` 标签，无 sourcemap）。七个插件为 CXCPL，**不能**从公共 npm 安装；授权后经私有渠道获取。正式版尚未发布；**trial 仅供试用，不授予商业许可**。
+> [!NOTE] 公共 npm 仅有 MIT 包（核心、共享包，以及 Element Plus / Antdv Next / Naive UI 适配包，`trial` 标签，无 sourcemap）。`@claritynexus/ui-mdesign3` 与七个插件都不能从公共 npm 安装；Mdesign3 适配包走 midea 源，插件为 CXCPL，授权后经私有渠道获取。正式版尚未发布；**trial 仅供试用，不授予商业许可**。
 
 ### 2. 注册 UI 适配包
 
-在 `app.mount` 之前注册适配包、i18n 与样式。**关闭分页也需要适配器**。也可改用 `@claritynexus/ui-antdv-next`、`@claritynexus/ui-naive-ui` 或 `@claritynexus/ui-mdesign3`。
+在 `app.mount` 之前注册适配包、i18n 与样式。**关闭分页也需要适配器**。也可改用 `@claritynexus/ui-antdv-next`、`@claritynexus/ui-naive-ui` 或 `@claritynexus/ui-mdesign3`（后者不从公共 npm 安装）。
 
 ```js
 import { createApp } from 'vue';
@@ -158,7 +158,7 @@ pnpm verify:delivery   # 完整集成验证（≠ 发布审批）
 ```
 
 - 文档复用各包 README，维护见[站点文档](site/README.md#文档站)。
-- 工具集中在 [`devkit/`](devkit/README.md) 与 [`site/`](site/README.md)；核心、共享包与 UI 适配包可发公共 npm（`trial`），插件仅私有源。勿绕过 [`devkit/verify/release-approval.mjs`](devkit/verify/release-approval.mjs)。
+- 工具集中在 [`devkit/`](devkit/README.md) 与 [`site/`](site/README.md)；核心、共享包与 Element Plus / Antdv Next / Naive UI 适配包可发公共 npm（`trial`），Mdesign3 适配包与插件仅私有源。勿绕过 [`devkit/verify/release-approval.mjs`](devkit/verify/release-approval.mjs)。
 - 基准：`pnpm benchmark:xtable`；浏览器场景见 [Playwright](packages/xtable/__tests__/playwright/performance-virtual-scroll.spec.mjs)。
 
 </details>

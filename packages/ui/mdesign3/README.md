@@ -4,6 +4,8 @@ Clarity XTable 的 Mdesign3 适配包，为表格提供所需的 UI 控件。
 
 ## 安装
 
+本包不发布到公共 npm。请从工作区或 midea 源安装。
+
 ```bash
 pnpm add @claritynexus/xtable@trial @claritynexus/shared@trial @claritynexus/ui-mdesign3@trial vue@^3.5.42 vue-i18n@^11.4.22 mdesign3@^2.3.3
 ```

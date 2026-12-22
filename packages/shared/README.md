@@ -69,7 +69,7 @@ Worker 与无 DOM 宿主通过 `@claritynexus/shared/services/row-feature-meta` 
 | Antdv Next | `@claritynexus/ui-antdv-next` | `antdv-next@^1.8.5` | 组件自行注入 |
 | Element Plus | `@claritynexus/ui-element-plus` | `element-plus@^2.14.7` | `element-plus/dist/index.css` |
 | Naive UI | `@claritynexus/ui-naive-ui` | `naive-ui@^2.45.3` | 组件自行注入 |
-| Mdesign3 | `@claritynexus/ui-mdesign3` | `mdesign3@^2.3.3` | `mdesign3/dist/index.css` |
+| Mdesign3 | `@claritynexus/ui-mdesign3`（不发布到公共 npm） | `mdesign3@^2.3.3` | `mdesign3/dist/index.css` |
 
 ```bash
 pnpm add @claritynexus/xtable@trial @claritynexus/shared@trial <适配包>@trial vue@^3.5.42 vue-i18n@^11.4.22 <UI 库依赖>
