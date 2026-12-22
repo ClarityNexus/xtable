@@ -114,7 +114,7 @@ describe('表格布局', () => {
     });
 
     const tableElement = screen.container.querySelector('.clarity-xtable');
-    const wrapper = tableElement.closest('.clarity-xtable--wrapper');
+    const wrapper = tableElement.closest('.clarity-xtable');
     expect(tableElement.getBoundingClientRect().width).toBe(0);
 
     wrapper.style.display = '';

@@ -44,7 +44,7 @@ function mountColumnTable({ columns = DEFAULT_COLUMNS, width, ...props } = {}) {
 }
 
 function wrapperOf(container) {
-  return container.querySelector('.clarity-xtable--wrapper');
+  return container.querySelector('.clarity-xtable');
 }
 
 function headerRows(container) {
