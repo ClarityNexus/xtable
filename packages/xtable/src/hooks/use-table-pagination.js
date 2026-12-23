@@ -102,12 +102,15 @@ export function useTablePagination({
   }
 
   /**
-   * 更新每页行数、重置页码并派发变更事件
+   * 更新每页行数并重置页码，再派发变更事件
    * @param {number} pageSize - 新每页行数
    */
   function onSizeChange(pageSize) {
     setPageSize(pageSize);
-    resetPageNo();
+
+    // 页码不为第一页时重置并派发页码事件，避免已经在第一页时重复派发
+    if (pagination[props.fields.pageNo] !== 1) onPageChange(1);
+
     emit('size-change', pageSize);
     emit('update:pageSize', pageSize);
   }

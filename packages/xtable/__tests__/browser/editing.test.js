@@ -1,6 +1,15 @@
-import { defineComponent, ref, shallowRef, reactive, computed, h } from 'vue';
-import { mount } from '@vue/test-utils';
-import { vi } from 'vitest';
+import {
+  computed,
+  defineComponent,
+  h,
+  nextTick,
+  reactive,
+  ref,
+  shallowRef,
+} from 'vue';
+import { userEvent } from 'vitest/browser';
+import { describe, expect, it, vi } from 'vitest';
+import { render } from 'vitest-browser-vue';
 import {
   createGroupFooterRow,
   createGroupRow,
@@ -8,13 +17,64 @@ import {
 } from '@claritynexus/shared';
 import { useValidate } from '../../src/hooks/use-validate';
 import { ERROR_KEY_SEP } from '../../src/utils/row';
-import { flush, drainTimers } from './helpers/async';
-import {
-  makeRows,
-  baseColumns,
-  mountTable,
-  autoCleanupDom,
-} from './helpers/mount-table';
+import { mountTableWithApi } from '@claritynexus/devkit/helpers/browser/mount-table';
+
+const baseColumns = [
+  { prop: 'name', label: '名称', key: 'name' },
+  { prop: 'id', label: 'ID', key: 'id' },
+];
+
+function makeRows(count) {
+  return Array.from({ length: count }, (_, index) => ({
+    id: `r${index}`,
+    name: `产品${index}`,
+  }));
+}
+
+const flush = async () => {
+  await nextTick();
+  await nextTick();
+};
+
+const drainTimers = async () => {
+  await new Promise((resolve) => setTimeout(resolve, 0));
+};
+
+async function mountEditorTable(props) {
+  return mountTableWithApi({ props: { rowKey: 'id', ...props } });
+}
+
+function getEditor(screen) {
+  return screen.getByRole('textbox', { name: '编辑输入框' });
+}
+
+function hasNode(screen, selector) {
+  return screen.container.querySelector(selector) !== null;
+}
+
+async function blurEditor(screen) {
+  // 点测试夹具中的按钮让编辑器收到真实 blur 和 focusout 事件
+  let focusTarget = screen.container.querySelector(
+    '[data-editor-focus-target]',
+  );
+  if (!focusTarget) {
+    focusTarget = screen.container.ownerDocument.createElement('button');
+    focusTarget.type = 'button';
+    focusTarget.tabIndex = 0;
+    focusTarget.dataset.editorFocusTarget = '';
+    focusTarget.textContent = '结束编辑';
+    screen.container.append(focusTarget);
+    focusTarget = screen.container.querySelector('[data-editor-focus-target]');
+  }
+
+  const editor = getEditor(screen).nth(0);
+  await userEvent.click(editor);
+  await expect.element(editor).toHaveFocus();
+  await userEvent.click(focusTarget);
+  await expect.element(editor).not.toHaveFocus();
+  focusTarget.remove();
+  await flush();
+}
 
 /**
  * 组装校验错误映射键
@@ -38,10 +98,12 @@ function createEditor() {
     setup(props, { emit, attrs }) {
       return () =>
         h('input', {
+          'aria-label': '编辑输入框',
           value: props.modelValue ?? '',
           disabled: props.disabled,
           onInput: (event) => emit('update:modelValue', event.target.value),
           onBlur: (event) => attrs.onBlur?.(event),
+          onFocusout: (event) => attrs.onFocusout?.(event),
         });
     },
   });
@@ -50,35 +112,116 @@ function createEditor() {
 /**
  * 挂载仅使用 useValidate 的夹具，便于隔离异步取消与错误映射场景
  * @param {object} options - useValidate 入参
- * @returns {{
- *   wrapper: import('@vue/test-utils').VueWrapper,
- *   validation: ReturnType<typeof useValidate>
- * }} 包装器与校验 API
+ * @returns {{ screen: object, validation: ReturnType<typeof useValidate> }}
+ * 浏览器渲染结果与校验 API
  */
-function mountValidate(options) {
+async function mountValidate(options) {
   let validation;
 
-  const wrapper = mount(
+  const screen = await render(
     defineComponent({
       setup() {
         validation = useValidate(options);
 
-        return () => null;
+        return () => h('div');
       },
     }),
   );
 
-  return { wrapper, validation };
+  return { screen, validation };
 }
 
 describe('编辑与校验场景', () => {
-  autoCleanupDom();
+  it('双击单元格后输入名称并按 Enter 保存', async () => {
+    const screen = await mountEditorTable({
+      editable: 'DBLCLICK_ALL',
+      data: [{ id: 'a', name: '原来的名称' }],
+      columns: [
+        { prop: 'name', label: '名称', key: 'name', component: createEditor },
+      ],
+    });
+
+    await screen.getByRole('gridcell', { name: '原来的名称' }).dblClick();
+    const editor = getEditor(screen);
+    await editor.fill('修改后的名称');
+    await expect.element(editor).toHaveValue('修改后的名称');
+    await userEvent.keyboard('{Enter}');
+    await expect
+      .poll(() => screen.tableRef.value.dataSource.data[0].name)
+      .toBe('修改后的名称');
+    screen.unmount();
+  });
+
+  it('保存后可用快捷键撤销和重做', async () => {
+    const screen = await mountEditorTable({
+      editable: 'DBLCLICK_ALL',
+      cellFocus: true,
+      data: [
+        { id: 'a', name: '原来的名称', model: 'M-1000' },
+        { id: 'b', name: '第二个产品', model: 'M-2000' },
+      ],
+      columns: [
+        { prop: 'name', label: '名称', component: createEditor },
+        { prop: 'model', label: '型号' },
+      ],
+    });
+    const name = screen.getByRole('gridcell', { name: '原来的名称' });
+
+    await name.dblClick();
+    const editor = getEditor(screen);
+    await editor.fill('修改后的名称');
+    await userEvent.keyboard('{Enter}');
+    await expect
+      .poll(() => screen.tableRef.value.dataSource.data[0].name)
+      .toBe('修改后的名称');
+
+    await screen.getByRole('gridcell', { name: 'M-1000' }).click();
+    await userEvent.keyboard('{ControlOrMeta>}z{/ControlOrMeta}');
+    await expect
+      .poll(() => screen.tableRef.value.dataSource.data[0].name)
+      .toBe('原来的名称');
+    await userEvent.keyboard(
+      '{ControlOrMeta>}{Shift>}z{/Shift}{/ControlOrMeta}',
+    );
+    await expect
+      .poll(() => screen.tableRef.value.dataSource.data[0].name)
+      .toBe('修改后的名称');
+    screen.unmount();
+  });
+
+  it('校验失败后保留编辑框并允许修正内容', async () => {
+    const screen = await mountEditorTable({
+      editable: 'DBLCLICK_ALL',
+      data: [{ id: 'a', name: '原来的名称' }],
+      columns: [
+        {
+          prop: 'name',
+          label: '名称',
+          component: createEditor,
+          required: true,
+        },
+      ],
+    });
+
+    await screen.getByRole('gridcell', { name: '原来的名称' }).dblClick();
+    const editor = getEditor(screen);
+    await editor.fill('');
+    await expect(screen.tableRef.value.validate()).rejects.toBeTruthy();
+    await expect.element(editor).toBeVisible();
+    await expect.element(editor).toHaveValue('');
+
+    screen.tableRef.value.clearValidate();
+    await editor.fill('修正后的名称');
+    await expect(screen.tableRef.value.validate()).resolves.toBeDefined();
+    await expect.element(editor).toHaveValue('修正后的名称');
+    screen.unmount();
+  });
 
   describe('trim 与失焦提交', () => {
     it('默认字段校验在失焦去空格提交后重新执行', async () => {
       const editor = createEditor();
 
-      const wrapper = mountTable({
+      const screen = await mountEditorTable({
         data: [{ id: 'a', name: 'initial' }],
         editable: 'ALL',
         columns: [
@@ -87,24 +230,20 @@ describe('编辑与校验场景', () => {
       });
 
       await flush();
-      await wrapper.find('input').setValue('   ');
+      await getEditor(screen).fill('   ');
       await flush();
-      expect(wrapper.find('.clarity-xtable--cell-editor-error').exists()).toBe(
-        false,
-      );
-      await wrapper.find('input').trigger('focusout');
+      expect(hasNode(screen, '.clarity-xtable--cell-editor-error')).toBe(false);
+      await blurEditor(screen);
       await flush();
-      expect(wrapper.vm.dataSource.data[0].name).toBe('');
-      expect(wrapper.find('.clarity-xtable--cell-editor-error').exists()).toBe(
-        true,
-      );
-      wrapper.unmount();
+      expect(screen.tableRef.value.dataSource.data[0].name).toBe('');
+      expect(hasNode(screen, '.clarity-xtable--cell-editor-error')).toBe(true);
+      screen.unmount();
     });
 
     it('列级 trim 在表级关闭时仍可去空格', async () => {
       const editor = createEditor();
 
-      const wrapper = mountTable({
+      const screen = await mountEditorTable({
         data: [{ id: 'a', name: '  x  ' }],
         editable: 'ALL',
         trim: false,
@@ -112,16 +251,16 @@ describe('编辑与校验场景', () => {
       });
 
       await flush();
-      await wrapper.find('input').trigger('focusout');
+      await blurEditor(screen);
       await flush();
-      expect(wrapper.vm.dataSource.data[0].name).toBe('x');
-      wrapper.unmount();
+      expect(screen.tableRef.value.dataSource.data[0].name).toBe('x');
+      screen.unmount();
     });
 
     it('表级 trim 在列未配置时生效', async () => {
       const editor = createEditor();
 
-      const wrapper = mountTable({
+      const screen = await mountEditorTable({
         data: [{ id: 'a', name: '  y  ' }],
         editable: 'ALL',
         trim: true,
@@ -129,16 +268,16 @@ describe('编辑与校验场景', () => {
       });
 
       await flush();
-      await wrapper.find('input').trigger('focusout');
+      await blurEditor(screen);
       await flush();
-      expect(wrapper.vm.dataSource.data[0].name).toBe('y');
-      wrapper.unmount();
+      expect(screen.tableRef.value.dataSource.data[0].name).toBe('y');
+      screen.unmount();
     });
 
     it('只读列失焦不提交 trim', async () => {
       const editor = createEditor();
 
-      const wrapper = mountTable({
+      const screen = await mountEditorTable({
         data: [{ id: 'a', name: '  z  ' }],
         editable: 'ALL',
         columns: [
@@ -152,10 +291,9 @@ describe('编辑与校验场景', () => {
       });
 
       await flush();
-      await wrapper.find('input').trigger('focusout');
-      await flush();
-      expect(wrapper.vm.dataSource.data[0].name).toBe('  z  ');
-      wrapper.unmount();
+      await expect.element(getEditor(screen)).toBeDisabled();
+      expect(screen.tableRef.value.dataSource.data[0].name).toBe('  z  ');
+      screen.unmount();
     });
   });
 
@@ -163,30 +301,26 @@ describe('编辑与校验场景', () => {
     it('未配置 trigger 时每次输入都会校验', async () => {
       const editor = createEditor();
 
-      const wrapper = mountTable({
+      const screen = await mountEditorTable({
         data: [{ id: 'a', name: 'ok' }],
         editable: 'ALL',
         columns: [{ prop: 'name', component: () => editor, required: true }],
       });
 
       await flush();
-      await wrapper.find('input').setValue('');
+      await getEditor(screen).fill('');
       await flush();
-      expect(wrapper.find('.clarity-xtable--cell-editor-error').exists()).toBe(
-        true,
-      );
-      await wrapper.find('input').setValue('filled');
+      expect(hasNode(screen, '.clarity-xtable--cell-editor-error')).toBe(true);
+      await getEditor(screen).fill('filled');
       await flush();
-      expect(wrapper.find('.clarity-xtable--cell-editor-error').exists()).toBe(
-        false,
-      );
-      wrapper.unmount();
+      expect(hasNode(screen, '.clarity-xtable--cell-editor-error')).toBe(false);
+      screen.unmount();
     });
 
     it('配置 trigger=blur 时仅失焦校验且输入过程不标错', async () => {
       const editor = createEditor();
 
-      const wrapper = mountTable({
+      const screen = await mountEditorTable({
         data: [{ id: 'a', name: 'ok' }],
         editable: 'ALL',
         columns: [
@@ -200,23 +334,19 @@ describe('编辑与校验场景', () => {
       });
 
       await flush();
-      await wrapper.find('input').setValue('');
+      await getEditor(screen).fill('');
       await flush();
-      expect(wrapper.find('.clarity-xtable--cell-editor-error').exists()).toBe(
-        false,
-      );
-      await wrapper.find('input').trigger('blur');
+      expect(hasNode(screen, '.clarity-xtable--cell-editor-error')).toBe(false);
+      await blurEditor(screen);
       await flush();
-      expect(wrapper.find('.clarity-xtable--cell-editor-error').exists()).toBe(
-        true,
-      );
-      wrapper.unmount();
+      expect(hasNode(screen, '.clarity-xtable--cell-editor-error')).toBe(true);
+      screen.unmount();
     });
 
     it('rules.trigger=blur 时与列级 trigger 等价，仅失焦校验', async () => {
       const editor = createEditor();
 
-      const wrapper = mountTable({
+      const screen = await mountEditorTable({
         data: [{ id: 'a', name: 'ok' }],
         editable: 'ALL',
         columns: [
@@ -231,26 +361,23 @@ describe('编辑与校验场景', () => {
       });
 
       await flush();
-      await wrapper.find('input').setValue('');
+      await getEditor(screen).fill('');
       await flush();
-      expect(wrapper.find('.clarity-xtable--cell-editor-error').exists()).toBe(
-        false,
-      );
-      await wrapper.find('input').trigger('blur');
+      expect(hasNode(screen, '.clarity-xtable--cell-editor-error')).toBe(false);
+      await blurEditor(screen);
       await flush();
-      expect(wrapper.find('.clarity-xtable--cell-editor-error').exists()).toBe(
-        true,
-      );
-      expect(wrapper.find('.clarity-xtable--cell-editor-msg').text()).toBe(
-        'name required',
-      );
-      wrapper.unmount();
+      expect(hasNode(screen, '.clarity-xtable--cell-editor-error')).toBe(true);
+      expect(
+        screen.container.querySelector('.clarity-xtable--cell-editor-msg')
+          .textContent,
+      ).toBe('name required');
+      screen.unmount();
     });
 
     it('rules 含 trigger 时 number 必填仍能通过有效数字', async () => {
       const rows = shallowRef([{ id: 'a', qty: 9311 }]);
 
-      const { wrapper, validation } = mountValidate({
+      const { screen, validation } = await mountValidate({
         props: { rowKey: 'id' },
         tableColumns: ref([
           {
@@ -282,13 +409,13 @@ describe('编辑与校验场景', () => {
       expect(validation.validateErrorMap.value).toEqual({
         [errKey('a', 'qty')]: 'qty required',
       });
-      wrapper.unmount();
+      screen.unmount();
     });
 
     it('trigger 存在时 tbody focusout 只 trim 不顺带校验', async () => {
       const editor = createEditor();
 
-      const wrapper = mountTable({
+      const screen = await mountEditorTable({
         data: [{ id: 'a', name: '  ' }],
         editable: 'ALL',
         columns: [
@@ -303,13 +430,11 @@ describe('编辑与校验场景', () => {
       });
 
       await flush();
-      await wrapper.find('input').trigger('focusout');
+      await blurEditor(screen);
       await flush();
-      expect(wrapper.vm.dataSource.data[0].name).toBe('');
-      expect(wrapper.find('.clarity-xtable--cell-editor-error').exists()).toBe(
-        false,
-      );
-      wrapper.unmount();
+      expect(screen.tableRef.value.dataSource.data[0].name).toBe('');
+      expect(hasNode(screen, '.clarity-xtable--cell-editor-error')).toBe(false);
+      screen.unmount();
     });
   });
 
@@ -317,7 +442,7 @@ describe('编辑与校验场景', () => {
     it('校验失败时使用 help 作为 title，showMessage=false 时回退 extra', async () => {
       const editor = createEditor();
 
-      const withHelp = mountTable({
+      const withHelp = await mountEditorTable({
         data: [{ id: 'a', name: '' }],
         editable: 'ALL',
         columns: [
@@ -332,15 +457,17 @@ describe('编辑与校验场景', () => {
       });
 
       await flush();
-      await withHelp.find('input').setValue('x');
-      await withHelp.find('input').setValue('');
+      await getEditor(withHelp).fill('x');
+      await getEditor(withHelp).fill('');
       await flush();
       expect(
-        withHelp.find('.clarity-xtable--cell-editor').attributes('title'),
+        withHelp.container
+          .querySelector('.clarity-xtable--cell-editor')
+          .getAttribute('title'),
       ).toBe('必填说明');
       withHelp.unmount();
 
-      const hidden = mountTable({
+      const hidden = await mountEditorTable({
         data: [{ id: 'a', name: '' }],
         editable: 'ALL',
         columns: [
@@ -356,14 +483,14 @@ describe('编辑与校验场景', () => {
       });
 
       await flush();
-      await hidden.find('input').setValue('x');
-      await hidden.find('input').setValue('');
+      await getEditor(hidden).fill('x');
+      await getEditor(hidden).fill('');
       await flush();
-      expect(hidden.find('.clarity-xtable--cell-editor-error').exists()).toBe(
-        true,
-      );
+      expect(hasNode(hidden, '.clarity-xtable--cell-editor-error')).toBe(true);
       expect(
-        hidden.find('.clarity-xtable--cell-editor').attributes('title'),
+        hidden.container
+          .querySelector('.clarity-xtable--cell-editor')
+          .getAttribute('title'),
       ).toBe('补充');
       hidden.unmount();
     });
@@ -382,7 +509,7 @@ describe('编辑与校验场景', () => {
 
       const scrolled = [];
 
-      const { wrapper, validation } = mountValidate({
+      const { screen, validation } = await mountValidate({
         props: { rowKey: 'id', editable: 'ALL' },
         tableColumns: ref([{ prop: 'name', required: true }]),
         filteredData: rows,
@@ -406,7 +533,7 @@ describe('编辑与校验场景', () => {
       await flush();
       expect(scrolled.at(-1)).toEqual(['b', 'name']);
       raf.mockRestore();
-      wrapper.unmount();
+      screen.unmount();
     });
 
     it('同字段旧异步校验不能覆盖已完成后重新启动的任务', async () => {
@@ -414,7 +541,7 @@ describe('编辑与校验场景', () => {
 
       const pending = [];
 
-      const { wrapper, validation } = mountValidate({
+      const { screen, validation } = await mountValidate({
         props: { rowKey: 'id', editable: 'ALL' },
         tableColumns: ref([
           {
@@ -446,7 +573,7 @@ describe('编辑与校验场景', () => {
       expect(validation.validateErrorMap.value).toEqual({
         [errKey('a', 'name')]: 'current',
       });
-      wrapper.unmount();
+      screen.unmount();
     });
 
     it.each(['remove', 'replace', 'clear'])(
@@ -462,7 +589,7 @@ describe('编辑与校验场景', () => {
 
         const pending = {};
 
-        const { wrapper, validation } = mountValidate({
+        const { screen, validation } = await mountValidate({
           props: { rowKey: 'id', editable: 'ALL' },
           tableColumns: ref(
             ['name', 'other'].map((prop) => ({
@@ -494,8 +621,10 @@ describe('编辑与校验场景', () => {
 
         pending.name(new Error('stale'));
         await nameTask;
-        expect(validation.validateErrorMap.value[errKey('a', 'name')]).toBeUndefined();
-        wrapper.unmount();
+        expect(
+          validation.validateErrorMap.value[errKey('a', 'name')],
+        ).toBeUndefined();
+        screen.unmount();
       },
     );
 
@@ -504,7 +633,7 @@ describe('编辑与校验场景', () => {
 
       const pending = [];
 
-      const { wrapper, validation } = mountValidate({
+      const { screen, validation } = await mountValidate({
         props: { rowKey: 'id', editable: 'ALL' },
         tableColumns: ref([
           {
@@ -528,8 +657,10 @@ describe('编辑与校验场景', () => {
       pending[1]?.();
       await expect(tableTask).resolves.toBeDefined();
       await cellTask;
-      expect(validation.validateErrorMap.value[errKey('a', 'name')]).toBeUndefined();
-      wrapper.unmount();
+      expect(
+        validation.validateErrorMap.value[errKey('a', 'name')],
+      ).toBeUndefined();
+      screen.unmount();
     });
 
     it('卸载后迟到的异步校验结果不写入错误映射', async () => {
@@ -537,7 +668,7 @@ describe('编辑与校验场景', () => {
 
       let resolveValidator;
 
-      const { wrapper, validation } = mountValidate({
+      const { screen, validation } = await mountValidate({
         props: { rowKey: 'id', editable: 'ALL' },
         tableColumns: ref([
           {
@@ -555,7 +686,7 @@ describe('编辑与校验场景', () => {
 
       const task = validation.validateCell(row, 'name');
 
-      wrapper.unmount();
+      screen.unmount();
       resolveValidator(new Error('late'));
       await task;
       expect(validation.validateErrorMap.value).toEqual({});
@@ -564,7 +695,7 @@ describe('编辑与校验场景', () => {
     it('无规则字段的 validateCell 直接通过', async () => {
       const row = { id: 'a', name: 'x' };
 
-      const { wrapper, validation } = mountValidate({
+      const { screen, validation } = await mountValidate({
         props: { rowKey: 'id', editable: 'ALL' },
         tableColumns: ref([{ prop: 'name' }]),
         filteredData: shallowRef([row]),
@@ -573,7 +704,7 @@ describe('编辑与校验场景', () => {
 
       await expect(validation.validateCell(row, 'name')).resolves.toBe(true);
       expect(validation.validateErrorMap.value).toEqual({});
-      wrapper.unmount();
+      screen.unmount();
     });
 
     it('分组标题与尾行不参与整表校验，仅校验业务叶子', async () => {
@@ -594,7 +725,7 @@ describe('编辑与校验场景', () => {
 
       const viewRows = shallowRef([group, leaf, footer]);
 
-      const { wrapper, validation } = mountValidate({
+      const { screen, validation } = await mountValidate({
         props: { rowKey: 'id', editable: 'ALL' },
         tableColumns: ref([{ prop: 'name', required: true }]),
         filteredData: shallowRef([leaf]),
@@ -606,7 +737,7 @@ describe('编辑与校验场景', () => {
         validation.validate(undefined, undefined, false),
       ).resolves.toEqual([leaf]);
       expect(validation.validateErrorMap.value).toEqual({});
-      wrapper.unmount();
+      screen.unmount();
     });
 
     it('折叠行 validate 写入错误但不滚动（不在 viewRows）', async () => {
@@ -623,7 +754,7 @@ describe('编辑与校验场景', () => {
 
       const scrolled = [];
 
-      const { wrapper, validation } = mountValidate({
+      const { screen, validation } = await mountValidate({
         props: {
           rowKey: 'id',
           editable: 'ALL',
@@ -651,10 +782,12 @@ describe('编辑与校验场景', () => {
       await expect(
         validation.validate(child, undefined, true),
       ).rejects.toThrow();
-      expect(validation.validateErrorMap.value[errKey('c', 'name')]).toBeTruthy();
+      expect(
+        validation.validateErrorMap.value[errKey('c', 'name')],
+      ).toBeTruthy();
       expect(scrolled).toEqual([]);
       raf.mockRestore();
-      wrapper.unmount();
+      screen.unmount();
     });
 
     it('树表整表校验只覆盖 viewRows，折叠子行不参与；展开后纳入', async () => {
@@ -668,7 +801,7 @@ describe('编辑与校验场景', () => {
 
       const filteredData = shallowRef([root]);
 
-      const { wrapper, validation } = mountValidate({
+      const { screen, validation } = await mountValidate({
         props: {
           rowKey: 'id',
           editable: 'ALL',
@@ -703,8 +836,10 @@ describe('编辑与校验场景', () => {
       expect(validation.validateErrorMap.value).toEqual({
         [errKey('c', 'name')]: 'name is required',
       });
-      expect(validation.validateErrorMap.value[errKey('r', 'name')]).toBeUndefined();
-      wrapper.unmount();
+      expect(
+        validation.validateErrorMap.value[errKey('r', 'name')],
+      ).toBeUndefined();
+      screen.unmount();
     });
 
     it('指定折叠行仍可按行校验，整表范围仍不含该行', async () => {
@@ -714,7 +849,7 @@ describe('编辑与校验场景', () => {
 
       const viewRows = shallowRef([root]);
 
-      const { wrapper, validation } = mountValidate({
+      const { screen, validation } = await mountValidate({
         props: {
           rowKey: 'id',
           editable: 'ALL',
@@ -739,14 +874,16 @@ describe('编辑与校验场景', () => {
       await expect(
         validation.validate(child, undefined, false),
       ).rejects.toThrow();
-      expect(validation.validateErrorMap.value[errKey('c', 'name')]).toBeTruthy();
+      expect(
+        validation.validateErrorMap.value[errKey('c', 'name')],
+      ).toBeTruthy();
 
       validation.clearValidate();
       await expect(
         validation.validate(undefined, undefined, false),
       ).resolves.toEqual([root]);
       expect(validation.validateErrorMap.value).toEqual({});
-      wrapper.unmount();
+      screen.unmount();
     });
 
     it('树表存活行按 viewRows 差量清理，不依赖源序 flatRows', async () => {
@@ -760,7 +897,7 @@ describe('编辑与校验场景', () => {
 
       const filteredData = shallowRef([a, b]);
 
-      const { wrapper, validation } = mountValidate({
+      const { screen, validation } = await mountValidate({
         props: {
           rowKey: 'id',
           editable: 'ALL',
@@ -788,15 +925,23 @@ describe('编辑与校验场景', () => {
       await expect(
         validation.validate(undefined, undefined, false),
       ).rejects.toThrow();
-      expect(validation.validateErrorMap.value[errKey('a', 'name')]).toBeTruthy();
-      expect(validation.validateErrorMap.value[errKey('b', 'name')]).toBeTruthy();
+      expect(
+        validation.validateErrorMap.value[errKey('a', 'name')],
+      ).toBeTruthy();
+      expect(
+        validation.validateErrorMap.value[errKey('b', 'name')],
+      ).toBeTruthy();
 
       // 折叠 / 筛选后 b 离开视图；源序 flatRows 仍含 b，alive 必须以 viewRows 为准
       viewRows.value = [a];
       await flush();
-      expect(validation.validateErrorMap.value[errKey('a', 'name')]).toBeTruthy();
-      expect(validation.validateErrorMap.value[errKey('b', 'name')]).toBeUndefined();
-      wrapper.unmount();
+      expect(
+        validation.validateErrorMap.value[errKey('a', 'name')],
+      ).toBeTruthy();
+      expect(
+        validation.validateErrorMap.value[errKey('b', 'name')],
+      ).toBeUndefined();
+      screen.unmount();
     });
 
     it('分页下 validate 先切页再按 rowKey/prop 定位', async () => {
@@ -816,7 +961,7 @@ describe('编辑与校验场景', () => {
 
       const pages = [];
 
-      const { wrapper, validation } = mountValidate({
+      const { screen, validation } = await mountValidate({
         props: {
           rowKey: 'id',
           editable: 'ALL',
@@ -844,58 +989,61 @@ describe('编辑与校验场景', () => {
       expect(pagination.pageNo).toBe(2);
       expect(scrolled.at(-1)).toEqual(['c', 'name']);
       raf.mockRestore();
-      wrapper.unmount();
+      screen.unmount();
     });
 
     it('updateRow 后 currentRow 与行身份同步', async () => {
-      const wrapper = mountTable({
+      const onCurrentChange = vi.fn();
+      const screen = await mountEditorTable({
         data: [{ id: 'a', name: 'old' }],
         columns: baseColumns,
         highlightCurrentRow: true,
+        onCurrentChange,
       });
 
       await flush();
-      const before = wrapper.vm.dataSource.data[0];
+      const before = screen.tableRef.value.dataSource.data[0];
 
-      wrapper.vm.setCurrentRow(before);
+      screen.tableRef.value.setCurrentRow(before);
       await flush();
-      wrapper.vm.updateRow(before, { name: 'new' });
+      screen.tableRef.value.updateRow(before, { name: 'new' });
       await flush();
 
-      const after = wrapper.vm.dataSource.data[0];
+      const after = screen.tableRef.value.dataSource.data[0];
 
       expect(after).not.toBe(before);
       expect(after.name).toBe('new');
-      expect(wrapper.find('.clarity-xtable--row-current').exists()).toBe(true);
+      expect(hasNode(screen, '.clarity-xtable--row-current')).toBe(true);
 
-      const emittedBefore = wrapper.emitted('current-change')?.length ?? 0;
+      const emittedBefore = onCurrentChange.mock.calls.length;
 
-      wrapper.vm.setCurrentRow(after);
+      screen.tableRef.value.setCurrentRow(after);
       await flush();
-      expect(wrapper.emitted('current-change')?.length ?? 0).toBe(
-        emittedBefore,
-      );
-      wrapper.unmount();
+      expect(onCurrentChange.mock.calls.length).toBe(emittedBefore);
+      screen.unmount();
     });
 
     it('动态 required 按当前行求值而不是将函数视为必填', async () => {
-      const wrapper = mountTable({
+      const screen = await mountEditorTable({
         data: [{ id: 'a', name: '', mandatory: false }],
         columns: [{ prop: 'name', required: (row) => row.mandatory }],
       });
 
       await flush();
-      await expect(wrapper.vm.validate()).resolves.toBeDefined();
-      wrapper.vm.updateRow(wrapper.vm.dataSource.data[0], { mandatory: true });
+      await expect(screen.tableRef.value.validate()).resolves.toBeDefined();
+      screen.tableRef.value.updateRow(
+        screen.tableRef.value.dataSource.data[0],
+        { mandatory: true },
+      );
       await flush();
       await expect(
-        wrapper.vm.validate(undefined, undefined, false),
+        screen.tableRef.value.validate(undefined, undefined, false),
       ).rejects.toThrow();
-      wrapper.unmount();
+      screen.unmount();
     });
 
     it('rules 内 required 函数按行求值', async () => {
-      const wrapper = mountTable({
+      const screen = await mountEditorTable({
         data: [
           { id: 'a', name: '', need: false },
           { id: 'b', name: '', need: true },
@@ -910,10 +1058,14 @@ describe('编辑与校验场景', () => {
 
       await flush();
       await expect(
-        wrapper.vm.validate(wrapper.vm.dataSource.data[0], undefined, false),
+        screen.tableRef.value.validate(
+          screen.tableRef.value.dataSource.data[0],
+          undefined,
+          false,
+        ),
       ).resolves.toBeDefined();
-      await wrapper.vm
-        .validate(wrapper.vm.dataSource.data[1], undefined, false)
+      await screen.tableRef.value
+        .validate(screen.tableRef.value.dataSource.data[1], undefined, false)
         .then(
           () => {
             throw new Error('expected validation failure');
@@ -922,50 +1074,59 @@ describe('编辑与校验场景', () => {
             expect(error.errors?.[0]?.message).toBe('need name');
           },
         );
-      wrapper.unmount();
+      screen.unmount();
     });
   });
 
   describe('删除行关联状态', () => {
     it('引擎删除行时清理其选择与当前行', async () => {
-      const wrapper = mountTable({
+      const onSelectionChange = vi.fn();
+      const screen = await mountEditorTable({
         data: makeRows(2),
         columns: [{ type: 'selection' }, ...baseColumns],
         highlightCurrentRow: true,
+        onSelectionChange,
       });
 
       await flush();
-      const row = wrapper.vm.dataSource.data[0];
+      const row = screen.tableRef.value.dataSource.data[0];
 
-      wrapper.vm.toggleRowSelection(row, true);
-      wrapper.vm.setCurrentRow(row);
+      screen.tableRef.value.toggleRowSelection(row, true);
+      screen.tableRef.value.setCurrentRow(row);
       await flush();
-      expect(wrapper.find('.clarity-xtable--row-current').exists()).toBe(true);
-      wrapper.vm.removeRow(row);
+      expect(hasNode(screen, '.clarity-xtable--row-current')).toBe(true);
+      screen.tableRef.value.removeRow(row);
       await flush();
-      expect(wrapper.vm.getSelectionRows()).toEqual([]);
-      expect(wrapper.emitted('selection-change').at(-1)[0]).toEqual([]);
-      expect(wrapper.find('.clarity-xtable--row-current').exists()).toBe(false);
-      wrapper.unmount();
+      expect(screen.tableRef.value.getSelectionRows()).toEqual([]);
+      expect(onSelectionChange.mock.lastCall?.[0]).toEqual([]);
+      expect(hasNode(screen, '.clarity-xtable--row-current')).toBe(false);
+      screen.unmount();
     });
 
     it('清空全部数据时清理选择状态', async () => {
-      const wrapper = mountTable({
+      const screen = await mountEditorTable({
         data: makeRows(2),
         columns: [{ type: 'selection' }, ...baseColumns],
       });
 
       await flush();
-      wrapper.vm.toggleRowSelection(wrapper.vm.dataSource.data[0], true);
-      wrapper.vm.toggleRowSelection(wrapper.vm.dataSource.data[1], true);
-      wrapper.vm.removeRow();
+      screen.tableRef.value.toggleRowSelection(
+        screen.tableRef.value.dataSource.data[0],
+        true,
+      );
+      screen.tableRef.value.toggleRowSelection(
+        screen.tableRef.value.dataSource.data[1],
+        true,
+      );
+      screen.tableRef.value.removeRow();
       await flush();
-      expect(wrapper.vm.dataSource.data).toEqual([]);
-      expect(wrapper.vm.getSelectionRows()).toEqual([]);
-      wrapper.unmount();
+      expect(screen.tableRef.value.dataSource.data).toEqual([]);
+      expect(screen.tableRef.value.getSelectionRows()).toEqual([]);
+      screen.unmount();
     });
 
     it('删除树父行时清理子树展开键', async () => {
+      const onUpdateExpandedRowKeys = vi.fn();
       const data = [
         {
           id: 'p',
@@ -975,135 +1136,149 @@ describe('编辑与校验场景', () => {
         { id: 'q', name: 'keep' },
       ];
 
-      const wrapper = mountTable({
+      const screen = await mountEditorTable({
         data,
         columns: [{ prop: 'name' }],
         treeProps: { children: 'children' },
+        'onUpdate:expandedRowKeys': onUpdateExpandedRowKeys,
       });
 
       await flush();
-      await wrapper.vm.toggleRowExpansion(wrapper.vm.dataSource.data[0], true);
+      await screen.tableRef.value.toggleRowExpansion(
+        screen.tableRef.value.dataSource.data[0],
+        true,
+      );
       await flush();
-      expect(wrapper.findAll('.clarity-xtable--row').length).toBeGreaterThan(2);
-      wrapper.vm.removeRow(wrapper.vm.dataSource.data[0]);
+      expect(
+        screen.container.querySelectorAll('.clarity-xtable--row').length,
+      ).toBeGreaterThan(2);
+      screen.tableRef.value.removeRow(screen.tableRef.value.dataSource.data[0]);
       await flush();
-      const expanded = wrapper.emitted('update:expandedRowKeys')?.at(-1)?.[0];
+      const expanded = onUpdateExpandedRowKeys.mock.lastCall?.[0];
 
-      expect(wrapper.vm.dataSource.data.map((row) => row.id)).toEqual(['q']);
+      expect(
+        screen.tableRef.value.dataSource.data.map((row) => row.id),
+      ).toEqual(['q']);
       expect(expanded).toEqual([]);
-      wrapper.unmount();
+      screen.unmount();
     });
   });
 
   describe('编辑事件', () => {
     it('编辑提交时派发 data-change 与 values-change', async () => {
       const editor = createEditor();
+      const onValuesChange = vi.fn();
+      const onDataChange = vi.fn();
 
-      const wrapper = mountTable({
+      const screen = await mountEditorTable({
         data: [{ id: 'a', name: 'old' }],
         editable: 'ALL',
         columns: [{ prop: 'name', component: () => editor }],
+        onValuesChange,
+        onDataChange,
       });
 
       await flush();
-      await wrapper.find('input').setValue('new');
+      await getEditor(screen).fill('new');
       await flush();
-      expect(wrapper.emitted('values-change')?.length).toBeGreaterThan(0);
-      expect(wrapper.emitted('data-change')?.at(-1)?.[0]?.[0]?.name).toBe(
-        'new',
-      );
-      wrapper.unmount();
+      expect(onValuesChange).toHaveBeenCalled();
+      expect(onDataChange.mock.lastCall?.[0]?.[0]?.name).toBe('new');
+      screen.unmount();
     });
 
     it('按键已派发后失焦 flush 不重复 values-change / data-change', async () => {
       const editor = createEditor();
+      const onValuesChange = vi.fn();
+      const onDataChange = vi.fn();
 
-      const wrapper = mountTable({
+      const screen = await mountEditorTable({
         data: [{ id: 'a', name: 'old' }],
         editable: 'ALL',
         columns: [{ prop: 'name', component: () => editor }],
+        onValuesChange,
+        onDataChange,
       });
 
       await flush();
-      await wrapper.find('input').setValue('new');
+      await getEditor(screen).fill('new');
       await flush();
 
-      const valuesAfterDraft = wrapper.emitted('values-change')?.length ?? 0;
+      const valuesAfterDraft = onValuesChange.mock.calls.length;
 
-      const dataAfterDraft = wrapper.emitted('data-change')?.length ?? 0;
+      const dataAfterDraft = onDataChange.mock.calls.length;
 
       expect(valuesAfterDraft).toBeGreaterThan(0);
-      await wrapper.find('input').trigger('blur');
+      await blurEditor(screen);
       await flush();
-      expect(wrapper.emitted('values-change')?.length).toBe(valuesAfterDraft);
-      expect(wrapper.emitted('data-change')?.length).toBe(dataAfterDraft);
-      expect(wrapper.vm.dataSource.data[0].name).toBe('new');
-      wrapper.unmount();
+      expect(onValuesChange.mock.calls.length).toBe(valuesAfterDraft);
+      expect(onDataChange.mock.calls.length).toBe(dataAfterDraft);
+      expect(screen.tableRef.value.dataSource.data[0].name).toBe('new');
+      screen.unmount();
     });
 
     it('trigger=blur 时 trim 改变值才额外派发，仅身份 flush 不重复', async () => {
       const editor = createEditor();
+      const onValuesChange = vi.fn();
 
-      const wrapper = mountTable({
+      const screen = await mountEditorTable({
         data: [{ id: 'a', name: 'old' }],
         editable: 'ALL',
         trim: true,
         columns: [{ prop: 'name', component: () => editor, trigger: 'blur' }],
+        onValuesChange,
       });
 
       await flush();
-      await wrapper.find('input').setValue('new');
+      await getEditor(screen).fill('new');
       await flush();
 
-      const valuesAfterDraft = wrapper.emitted('values-change')?.length ?? 0;
+      const valuesAfterDraft = onValuesChange.mock.calls.length;
 
-      await wrapper.find('input').trigger('blur');
+      await blurEditor(screen);
       await flush();
-      expect(wrapper.emitted('values-change')?.length).toBe(valuesAfterDraft);
-      expect(wrapper.vm.dataSource.data[0].name).toBe('new');
+      expect(onValuesChange.mock.calls.length).toBe(valuesAfterDraft);
+      expect(screen.tableRef.value.dataSource.data[0].name).toBe('new');
 
-      await wrapper.find('input').setValue('pad ');
+      await getEditor(screen).fill('pad ');
       await flush();
 
-      const valuesBeforeTrim = wrapper.emitted('values-change')?.length ?? 0;
+      const valuesBeforeTrim = onValuesChange.mock.calls.length;
 
-      await wrapper.find('input').trigger('blur');
+      await blurEditor(screen);
       await flush();
-      expect(wrapper.emitted('values-change')?.length).toBe(
-        valuesBeforeTrim + 1,
-      );
-      expect(wrapper.vm.dataSource.data[0].name).toBe('pad');
-      wrapper.unmount();
+      expect(onValuesChange.mock.calls.length).toBe(valuesBeforeTrim + 1);
+      expect(screen.tableRef.value.dataSource.data[0].name).toBe('pad');
+      screen.unmount();
     });
 
     it('同格连续按键合并为一条历史，失焦后一次 undo 还原', async () => {
       const editor = createEditor();
 
-      const wrapper = mountTable({
+      const screen = await mountEditorTable({
         data: [{ id: 'a', name: 'old' }],
         editable: 'ALL',
         columns: [{ prop: 'name', component: () => editor }],
       });
 
       await flush();
-      await wrapper.find('input').setValue('n');
-      await wrapper.find('input').setValue('ne');
-      await wrapper.find('input').setValue('new');
+      await getEditor(screen).fill('n');
+      await getEditor(screen).fill('ne');
+      await getEditor(screen).fill('new');
       await flush();
-      await wrapper.find('input').trigger('blur');
+      await blurEditor(screen);
       await flush();
-      expect(wrapper.vm.dataSource.data[0].name).toBe('new');
-      expect(wrapper.vm.undo()).toBe(true);
+      expect(screen.tableRef.value.dataSource.data[0].name).toBe('new');
+      expect(screen.tableRef.value.undo()).toBe(true);
       await flush();
-      expect(wrapper.vm.dataSource.data[0].name).toBe('old');
-      expect(wrapper.vm.undo()).toBe(false);
-      wrapper.unmount();
+      expect(screen.tableRef.value.dataSource.data[0].name).toBe('old');
+      expect(screen.tableRef.value.undo()).toBe(false);
+      screen.unmount();
     });
 
     it('未失焦切换编辑行时仍 flush 延迟编辑并支持 undo', async () => {
       const editor = createEditor();
 
-      const wrapper = mountTable({
+      const screen = await mountEditorTable({
         data: [
           { id: 'a', name: 'old' },
           { id: 'b', name: 'keep' },
@@ -1113,50 +1288,51 @@ describe('编辑与校验场景', () => {
       });
 
       await flush();
-      await wrapper.findAll('tbody tr')[0].find('td').trigger('click');
+      await screen.getByRole('gridcell', { name: 'old' }).click();
       await flush();
-      await wrapper.find('input').setValue('typed');
+      await getEditor(screen).fill('typed');
       await flush();
-      await wrapper.findAll('tbody tr')[1].find('td').trigger('click');
+      await screen.getByRole('gridcell', { name: 'keep' }).click();
       await flush();
-      expect(wrapper.vm.dataSource.data.map((row) => row.name)).toEqual([
-        'typed',
-        'keep',
-      ]);
-      expect(wrapper.vm.undo()).toBe(true);
+      expect(
+        screen.tableRef.value.dataSource.data.map((row) => row.name),
+      ).toEqual(['typed', 'keep']);
+      expect(screen.tableRef.value.undo()).toBe(true);
       await flush();
-      expect(wrapper.vm.dataSource.data.map((row) => row.name)).toEqual([
-        'old',
-        'keep',
-      ]);
-      wrapper.unmount();
+      expect(
+        screen.tableRef.value.dataSource.data.map((row) => row.name),
+      ).toEqual(['old', 'keep']);
+      screen.unmount();
     });
 
     it('编辑中 updateRow 会先 flush 延迟编辑并支持 undo', async () => {
       const editor = createEditor();
 
-      const wrapper = mountTable({
+      const screen = await mountEditorTable({
         data: [{ id: 'a', name: 'old' }],
         editable: 'ALL',
         columns: [{ prop: 'name', component: () => editor }],
       });
 
       await flush();
-      await wrapper.find('input').setValue('typed');
+      await getEditor(screen).fill('typed');
       await flush();
-      wrapper.vm.updateRow(wrapper.vm.dataSource.data[0], { name: 'patched' });
+      screen.tableRef.value.updateRow(
+        screen.tableRef.value.dataSource.data[0],
+        { name: 'patched' },
+      );
       await flush();
-      expect(wrapper.vm.dataSource.data[0].name).toBe('patched');
-      expect(wrapper.vm.undo()).toBe(true);
+      expect(screen.tableRef.value.dataSource.data[0].name).toBe('patched');
+      expect(screen.tableRef.value.undo()).toBe(true);
       await flush();
-      expect(wrapper.vm.dataSource.data[0].name).toBe('old');
-      wrapper.unmount();
+      expect(screen.tableRef.value.dataSource.data[0].name).toBe('old');
+      screen.unmount();
     });
   });
 
   describe('编辑模式开关', () => {
     it('editable 为 CLICK 模式时，点击后仅当前行可编辑', async () => {
-      const wrapper = mountTable({
+      const screen = await mountEditorTable({
         data: makeRows(3),
         columns: [
           { prop: 'name', label: '名称', key: 'name', component: createEditor },
@@ -1167,38 +1343,36 @@ describe('编辑与校验场景', () => {
 
       await flush();
 
-      expect(wrapper.find('.clarity-xtable--row-editable').exists()).toBe(
-        false,
-      );
+      expect(hasNode(screen, '.clarity-xtable--row-editable')).toBe(false);
 
-      await wrapper.findAll('tbody tr')[1].find('td').trigger('click');
+      await screen.getByRole('gridcell', { name: '产品1' }).click();
       await flush();
 
-      const editableRows = wrapper.findAll('.clarity-xtable--row-editable');
+      const editableRows = screen.container.querySelectorAll(
+        '.clarity-xtable--row-editable',
+      );
 
       expect(editableRows).toHaveLength(1);
-      expect(editableRows[0].attributes('data-v-row-key')).toBe('r1');
+      expect(editableRows[0].getAttribute('data-v-row-key')).toBe('r1');
 
-      wrapper.unmount();
+      screen.unmount();
     });
 
     it('editable 未设置时行不添加 editable class', async () => {
-      const wrapper = mountTable({
+      const screen = await mountEditorTable({
         data: makeRows(2),
         columns: baseColumns,
       });
 
       await flush();
 
-      expect(wrapper.find('.clarity-xtable--row-editable').exists()).toBe(
-        false,
-      );
+      expect(hasNode(screen, '.clarity-xtable--row-editable')).toBe(false);
 
-      wrapper.unmount();
+      screen.unmount();
     });
 
     it('readonly=true 时行不可编辑', async () => {
-      const wrapper = mountTable({
+      const screen = await mountEditorTable({
         data: makeRows(2),
         columns: [
           { prop: 'name', label: '名称', key: 'name', component: createEditor },
@@ -1209,20 +1383,18 @@ describe('编辑与校验场景', () => {
 
       await flush();
 
-      await wrapper.find('tbody tr').find('td').trigger('click');
+      await screen.getByRole('gridcell', { name: '产品0' }).click();
       await flush();
 
-      expect(wrapper.find('.clarity-xtable--row-editable').exists()).toBe(
-        false,
-      );
+      expect(hasNode(screen, '.clarity-xtable--row-editable')).toBe(false);
 
-      wrapper.unmount();
+      screen.unmount();
     });
   });
 
   describe('选择列与展开作用域', () => {
     it('selection 自定义 render 包在 cell-selection 容器内', async () => {
-      const wrapper = mountTable({
+      const screen = await mountEditorTable({
         data: makeRows(1),
         columns: [
           {
@@ -1234,11 +1406,13 @@ describe('编辑与校验场景', () => {
       });
 
       await flush();
-      const cell = wrapper.find('tbody .clarity-xtable--cell-selection');
+      const cell = screen.container.querySelector(
+        'tbody .clarity-xtable--cell-selection',
+      );
 
-      expect(cell.exists()).toBe(true);
-      expect(cell.find('.sel-custom').text()).toBe('r0');
-      wrapper.unmount();
+      expect(cell).not.toBeNull();
+      expect(cell.querySelector('.sel-custom').textContent).toBe('r0');
+      screen.unmount();
     });
   });
 
@@ -1252,7 +1426,7 @@ describe('编辑与校验场景', () => {
       async (_label, editable) => {
         const editor = createEditor();
 
-        const wrapper = mountTable({
+        const screen = await mountEditorTable({
           data: [
             { id: 'a', name: '  x  ' },
             { id: 'b', name: '  y  ' },
@@ -1266,38 +1440,34 @@ describe('编辑与校验场景', () => {
         });
 
         await flush();
-        expect(wrapper.findAll('td input').length).toBeGreaterThan(0);
-        expect(wrapper.find('.clarity-xtable--row-editable').exists()).toBe(
-          false,
-        );
+        await expect.element(getEditor(screen).nth(0)).toBeVisible();
+        expect(hasNode(screen, '.clarity-xtable--row-editable')).toBe(false);
 
-        const input = wrapper.find('td input');
-
-        await input.trigger('focusout');
-        await flush();
-        expect(wrapper.vm.dataSource.data[0].name).toBe('x');
+        await blurEditor(screen);
+        expect(screen.tableRef.value.dataSource.data[0].name).toBe('x');
         if (_label === '函数') {
           expect(
-            wrapper.findAll('tr[data-v-row-key="b"] td input').length,
+            screen.container.querySelectorAll('tr[data-v-row-key="b"] td input')
+              .length,
           ).toBe(0);
         }
 
-        wrapper.unmount();
+        screen.unmount();
       },
     );
 
     it('列 editable=false 在 CLICK 未进编辑时不渲染编辑器', async () => {
       const editor = createEditor();
 
-      const wrapper = mountTable({
+      const screen = await mountEditorTable({
         data: [{ id: 'a', name: 'n' }],
         editable: 'CLICK',
         columns: [{ prop: 'name', component: () => editor, editable: false }],
       });
 
       await flush();
-      expect(wrapper.find('td input').exists()).toBe(false);
-      wrapper.unmount();
+      expect(hasNode(screen, 'td input')).toBe(false);
+      screen.unmount();
     });
   });
 });

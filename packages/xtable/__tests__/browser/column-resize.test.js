@@ -1,7 +1,14 @@
-import { describe, expect, it, vi } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 import { userEvent } from 'vitest/browser';
-import { mountTableWithApi } from './support/mount-table';
+import { mountTableWithApi } from '@claritynexus/devkit/helpers/browser/mount-table';
 
+const pointerTrackers = new Set();
+
+afterEach(() => {
+  for (const cleanup of pointerTrackers) cleanup();
+});
+
+// 挂载列宽调整用例共用的表格配置
 function mountResizableTable(props = {}) {
   return mountTableWithApi({
     props: {
@@ -18,6 +25,7 @@ function mountResizableTable(props = {}) {
   });
 }
 
+// 获取指定列的表头、单元格及调整手柄
 function columnElements(container, key) {
   const header = container.querySelector(`th[data-v-col-key="${key}"]`);
 
@@ -28,20 +36,70 @@ function columnElements(container, key) {
   };
 }
 
-async function startDrag(handle) {
-  const rect = handle.getBoundingClientRect();
-  const coords = {
-    x: Math.round(rect.left + rect.width / 2),
-    y: Math.round(rect.top + rect.height / 2),
-  };
+// 将视口坐标转换为 body 内偏移，交由 Vitest 按 iframe 缩放映射
+function bodyRelativePoint(point) {
+  const bodyRect = document.body.getBoundingClientRect();
 
-  await userEvent.pointer({ coords, keys: '[MouseLeft>]' });
-
-  return coords;
+  return { x: point.x - bodyRect.left, y: point.y - bodyRect.top };
 }
 
+// 在手柄中心按下鼠标，确认调整已启动并返回视口坐标
+async function startDrag(handle) {
+  await userEvent.pointer({ target: handle, keys: '[MouseLeft>]' });
+  await expect
+    .poll(() =>
+      document.documentElement.classList.contains(
+        'clarity-xtable-resizing-col',
+      ),
+    )
+    .toBe(true);
+  const rect = handle.getBoundingClientRect();
+
+  return bodyRelativePoint({
+    x: rect.left + rect.width / 2,
+    y: rect.top + rect.height / 2,
+  });
+}
+
+// 从拖动起点沿横向移动指定距离
 async function moveDrag(coords, distance) {
-  await userEvent.pointer({ coords: { x: coords.x + distance, y: coords.y } });
+  await userEvent.pointer({
+    target: document.body,
+    coords: { x: coords.x + distance, y: coords.y },
+  });
+}
+
+// 从手柄按下开始记录实际横向位移，供缩放 iframe 下的尺寸断言使用
+function trackMouseCoordinates(handle) {
+  let startX;
+  let endX;
+
+  const onMouseDown = (event) => {
+    startX = event.clientX;
+    endX = startX;
+  };
+  const onMouseMove = (event) => {
+    if (startX !== undefined) endX = event.clientX;
+  };
+  const onMouseUp = (event) => {
+    if (startX !== undefined) endX = event.clientX;
+  };
+  const cleanup = () => {
+    handle.removeEventListener('mousedown', onMouseDown, true);
+    document.removeEventListener('mousemove', onMouseMove, true);
+    document.removeEventListener('mouseup', onMouseUp, true);
+    pointerTrackers.delete(cleanup);
+  };
+
+  handle.addEventListener('mousedown', onMouseDown, true);
+  document.addEventListener('mousemove', onMouseMove, true);
+  document.addEventListener('mouseup', onMouseUp, true);
+  pointerTrackers.add(cleanup);
+
+  return {
+    delta: () => endX - startX,
+    cleanup,
+  };
 }
 
 describe('列宽调整', () => {
@@ -55,6 +113,7 @@ describe('列宽调整', () => {
 
     await expect.poll(() => header.getBoundingClientRect().width).toBe(150);
     const initialWidth = header.offsetWidth;
+    const pointer = trackMouseCoordinates(handle);
     const coords = await startDrag(handle);
 
     expect(
@@ -66,9 +125,10 @@ describe('列宽调整', () => {
       guide.classList.contains('clarity-xtable--col-resize-guide-active'),
     ).toBe(true);
     await moveDrag(coords, 50);
+    const expectedWidth = initialWidth + pointer.delta();
     await expect
       .poll(() => header.getBoundingClientRect().width)
-      .toBe(initialWidth + 50);
+      .toBe(expectedWidth);
     await expect
       .poll(() =>
         Math.abs(
@@ -80,9 +140,10 @@ describe('列宽调整', () => {
     expect(onHeaderDragend).not.toHaveBeenCalled();
 
     await userEvent.pointer('[/MouseLeft]');
+    pointer.cleanup();
     await expect.poll(() => onHeaderDragend.mock.calls.length).toBe(1);
     expect(onHeaderDragend).toHaveBeenCalledWith(
-      initialWidth + 50,
+      expectedWidth,
       initialWidth,
       expect.objectContaining({ prop: 'name' }),
       expect.objectContaining({ type: 'mouseup' }),
@@ -106,11 +167,11 @@ describe('列宽调整', () => {
   });
 
   it.each([
-    ['最小', -100, 100, 50],
-    ['最大', 100, 200, 250],
+    ['最小', -100, 100],
+    ['最大', 100, 200],
   ])(
     '拖动列宽超过%s限制时，保持在限制范围内并报告原始宽度',
-    async (_label, distance, expectedWidth, rawWidth) => {
+    async (_label, distance, expectedWidth) => {
       const onUnstableColumnResize = vi.fn();
       const onHeaderDragend = vi.fn();
       const screen = await mountResizableTable({
@@ -129,6 +190,8 @@ describe('列宽调整', () => {
       });
       const { header, cell, handle } = columnElements(screen.container, 'name');
       await expect.poll(() => header.offsetWidth).toBe(150);
+      const initialWidth = header.offsetWidth;
+      const pointer = trackMouseCoordinates(handle);
 
       const coords = await startDrag(handle);
       await moveDrag(coords, distance);
@@ -136,11 +199,14 @@ describe('列宽调整', () => {
         .poll(() => header.getBoundingClientRect().width)
         .toBe(expectedWidth);
       await userEvent.pointer('[/MouseLeft]');
+      const actualDistance = pointer.delta();
+      pointer.cleanup();
 
       await expect.poll(() => onUnstableColumnResize.mock.calls.length).toBe(1);
       const [raw, width, column, getConfiguredWidth] =
         onUnstableColumnResize.mock.calls[0];
-      expect([raw, width]).toEqual([rawWidth, expectedWidth]);
+      expect(raw).toBe(initialWidth + actualDistance);
+      expect(width).toBe(expectedWidth);
       expect(column).toEqual(expect.objectContaining({ prop: 'name' }));
       expect(getConfiguredWidth('name')).toBe(150);
       expect(onHeaderDragend).toHaveBeenCalledWith(

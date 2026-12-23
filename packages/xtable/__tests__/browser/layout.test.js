@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { userEvent } from 'vitest/browser';
 import { h, ref } from 'vue';
-import { mountTable, mountTableWithApi } from './support/mount-table';
+import { mountTable, mountTableWithApi } from '@claritynexus/devkit/helpers/browser/mount-table';
 
 function makeRows() {
   return [{ id: 'r1', name: '第一行' }];

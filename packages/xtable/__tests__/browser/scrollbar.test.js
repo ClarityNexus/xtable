@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { userEvent } from 'vitest/browser';
-import { mountTable } from './support/mount-table';
+import { mountTable } from '@claritynexus/devkit/helpers/browser/mount-table';
 
 const SCROLLBAR = {
   vTrack: '.clarity-xtable--scrollbar-v-track',
