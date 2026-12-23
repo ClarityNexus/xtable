@@ -258,7 +258,7 @@ describe('功能：paginationProps', () => {
       scope.stop();
     });
 
-    it('onSizeChange 更新每页条数、重置到第一页并 emit 相应事件', () => {
+    it('onSizeChange 更新每页条数并重置页码', () => {
       const scope = effectScope();
 
       const rows = Array.from({ length: 30 }, (_, i) => ({
@@ -295,9 +295,56 @@ describe('功能：paginationProps', () => {
       });
       api.onPageChange(3);
       api.onSizeChange(20);
+      expect(api.pagination.__page).toBe(1);
       expect(emit).toHaveBeenCalledWith('size-change', 20);
       expect(emit).toHaveBeenCalledWith('update:pageSize', 20);
+      expect(emit).toHaveBeenCalledWith('page-change', 1);
+      expect(emit).toHaveBeenCalledWith('update:page', 1);
       expect(api.pagedData.value).toHaveLength(20);
+      scope.stop();
+    });
+
+    it('onSizeChange 已在第一页时只派发条数事件', () => {
+      const scope = effectScope();
+
+      const rows = Array.from({ length: 30 }, (_, i) => ({
+        id: `r${i}`,
+      }));
+
+      const dataSource = reactive({ data: rows });
+
+      const emit = vi.fn();
+
+      let api;
+
+      scope.run(() => {
+        api = useTableData({
+          props: {
+            pager: true,
+            pageNo: 1,
+            pageSize: 10,
+            pageSizes: [10],
+            fields: { pageNo: '__page', pageSize: '__pagesize' },
+            paginateSinglePage: false,
+            infiniteScroll: false,
+            treeProps: undefined,
+            rowKey: 'id',
+          },
+          emit,
+          dataSource,
+          filteredData: ref(rows),
+          expandRows: ref([]),
+          insertComparisonSource: vi.fn(),
+          initRowData: (r) => r,
+          setDataSource: vi.fn(),
+        });
+      });
+      api.onSizeChange(20);
+      expect(api.pagination.__page).toBe(1);
+      expect(emit).toHaveBeenCalledWith('size-change', 20);
+      expect(emit).toHaveBeenCalledWith('update:pageSize', 20);
+      expect(emit).not.toHaveBeenCalledWith('page-change', 1);
+      expect(emit).not.toHaveBeenCalledWith('update:page', 1);
       scope.stop();
     });
   });

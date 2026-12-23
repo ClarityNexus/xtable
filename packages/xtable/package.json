@@ -93,14 +93,10 @@
     "jsdom": "25.0.1",
     "rimraf": "5.0.5",
     "vitest": "catalog:",
-    "@claritynexus/plugin-pivot": "workspace:*",
-    "@claritynexus/plugin-range": "workspace:*",
-    "@claritynexus/plugin-find": "workspace:*",
-    "@claritynexus/plugin-format": "workspace:*",
-    "@claritynexus/plugin-sparkline": "workspace:*",
-    "@claritynexus/plugin-export": "workspace:*",
-    "@claritynexus/plugin-master-detail": "workspace:*",
-    "@claritynexus/devkit": "workspace:*"
+    "@claritynexus/devkit": "workspace:*",
+    "@claritynexus/ui-antdv-next": "workspace:*",
+    "@vitest/browser-playwright": "catalog:",
+    "vitest-browser-vue": "catalog:"
   },
   "publishConfig": {
     "access": "public"

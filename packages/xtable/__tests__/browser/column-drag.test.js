@@ -1,7 +1,7 @@
 import { describe, expect, it, vi } from 'vitest';
 import { userEvent } from 'vitest/browser';
 import { nextTick } from 'vue';
-import { mountTableWithApi } from './support/mount-table';
+import { mountTableWithApi } from '@claritynexus/devkit/helpers/browser/mount-table';
 
 const DEFAULT_COLUMNS = [
   { prop: 'name', label: '名称', width: 180 },

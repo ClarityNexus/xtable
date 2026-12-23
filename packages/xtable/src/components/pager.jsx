@@ -268,12 +268,11 @@ export default {
     }
 
     /**
-     * 调整每页条数前先请求重置到第一页
+     * 请求调整每页条数
      * @param {number} val - 新的每页条数
      */
     function handleSizeChange(val) {
-      if (surface?.onPageChange || surface?.onSizeChange) {
-        surface.onPageChange?.(1);
+      if (surface?.onSizeChange) {
         surface.onSizeChange?.(val);
 
         return;
