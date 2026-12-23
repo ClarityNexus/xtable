@@ -204,9 +204,9 @@ describe('固定列和双向虚拟滚动一起使用', () => {
     },
   );
 
-  // 横向虚拟滚动下不传列定位时，当前 c9 位置会让 scrollToRow 找不到目标行单元格
+  // 横向虚拟窗口可能不包含默认列，未传列时仍应按目标行执行纵向定位
   // 预期 scrollToRow('12') 将第 12 行滚进视口，依据公开 API 的行定位语义
-  it.fails('横向虚拟滚动时 scrollToRow 能滚到第 12 行', async () => {
+  it('横向虚拟滚动后，未指定列也能滚动到第 12 行并保持横向位置', async () => {
     const screen = await mountFixedTable({
       virtualScrollX: true,
       virtualScrollY: false,

@@ -266,7 +266,8 @@ export function getTargetRowAndCell({
     }
   }
 
-  if (!targetCell) return {};
+  // 横向虚拟窗口可能不包含目标列，保留目标行供 scrollToRow 继续纵向定位
+  if (!targetCell) return { targetRow };
 
   const fixedLeftCells = queryAllCached(
     targetRow,
@@ -351,15 +352,17 @@ export function scrollBodyToCell({
     startX,
   });
 
-  if (!targetCell) return;
+  // 仅按行定位时没有目标单元格也可以滚动，其他场景仍需单元格才能继续
+  if (!targetRow || (!targetCell && !includeScrollTop)) return;
 
   const scrollEl = tableElement.querySelector('.clarity-xtable--body-wrapper');
 
   if (!scrollEl) return;
 
   if (includeScrollTop) {
+    // 没有目标单元格时使用行节点计算纵向偏移
     const verticalTarget =
-      targetCell.parentElement === targetRow ? targetCell : targetRow;
+      targetCell?.parentElement === targetRow ? targetCell : targetRow;
 
     scrollEl.scrollTop = alignCenter
       ? alignScrollTopCenter(
@@ -371,6 +374,6 @@ export function scrollBodyToCell({
       : verticalTarget.offsetTop;
   }
 
-  if (includeScrollLeft)
+  if (includeScrollLeft && targetCell)
     scrollEl.scrollLeft = targetCell.offsetLeft - (fixedLeftWidth ?? 0);
 }
