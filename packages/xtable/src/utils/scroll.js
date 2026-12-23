@@ -229,7 +229,10 @@ export function getTargetRowAndCell({
 
   if (!targetRow) return {};
 
-  const cells = queryAllCached(targetRow, 'td.clarity-xtable--body-cell');
+  // 横向虚拟列可能在同一帧替换单元格，定位时读取最新 DOM
+  const cells = Array.from(
+    targetRow.querySelectorAll('td.clarity-xtable--body-cell'),
+  );
 
   // 启用横向虚拟滚动时，DOM 中只包含可见列（加上 spacer），因此原始 columnIndex 需要减去 startX 进行偏移修正
   const adjustedColumnIndex = isVirtualScrollX
@@ -269,9 +272,8 @@ export function getTargetRowAndCell({
   // 横向虚拟窗口可能不包含目标列，保留目标行供 scrollToRow 继续纵向定位
   if (!targetCell) return { targetRow };
 
-  const fixedLeftCells = queryAllCached(
-    targetRow,
-    'td.clarity-xtable--body-cell-fixed-left',
+  const fixedLeftCells = Array.from(
+    targetRow.querySelectorAll('td.clarity-xtable--body-cell-fixed-left'),
   );
 
   const fixedLeftWidth = fixedLeftCells.reduce(
