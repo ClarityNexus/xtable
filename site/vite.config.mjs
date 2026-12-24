@@ -37,13 +37,6 @@ export default defineConfig({
   css: {
     preprocessorOptions: {
       scss: {
-        silenceDeprecations: [
-          'global-builtin',
-          'import',
-          'legacy-js-api',
-          'mixed-decls',
-          'new-global',
-        ],
         javascriptEnabled: true,
       },
     },

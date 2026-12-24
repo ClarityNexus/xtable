@@ -21,27 +21,12 @@ export async function buildUiPackage(packageUrl) {
     ...Object.keys(pkg.peerDependencies ?? {}),
   ]);
 
-  const cssConfig = {
-    preprocessorOptions: {
-      scss: {
-        silenceDeprecations: [
-          'global-builtin',
-          'import',
-          'legacy-js-api',
-          'mixed-decls',
-          'new-global',
-        ],
-      },
-    },
-  };
-
   for (const format of ['es', 'cjs']) {
     const extension = format === 'es' ? 'mjs' : 'js';
 
     await build({
       configFile: false,
       root,
-      css: cssConfig,
       plugins: [vue(), vueJsx()],
       build: {
         outDir: `${root}${format}`,

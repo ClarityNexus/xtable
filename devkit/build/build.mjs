@@ -77,13 +77,6 @@ export function createBuildConfig(url, publicEntries, format) {
     base: './',
     define: { 'process.env.NODE_ENV': JSON.stringify('production') },
     plugins: [vueJsx()],
-    css: {
-      preprocessorOptions: {
-        scss: {
-          silenceDeprecations: ['legacy-js-api', 'import', 'global-builtin'],
-        },
-      },
-    },
     build: {
       outDir: `${root}${format}`,
       lib: { entry: entries, formats: [format] },
