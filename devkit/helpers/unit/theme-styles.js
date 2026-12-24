@@ -1,7 +1,24 @@
 import { createRequire } from 'node:module';
-import { fileURLToPath, URL as FileURL } from 'node:url';
-import { renderSync } from 'sass';
+import { fileURLToPath, pathToFileURL, URL as FileURL } from 'node:url';
+import { compile, compileString } from 'sass';
 import postcss from 'postcss';
+
+const importers = [
+  {
+    findFileUrl(path) {
+      const sharedTheme = '@claritynexus/shared/theme/src/';
+      if (path.startsWith(sharedTheme)) {
+        return new FileURL(
+          `../../../packages/shared/src/${path.slice(sharedTheme.length)}`,
+          import.meta.url,
+        );
+      }
+      if (!path.startsWith('@claritynexus/')) return null;
+
+      return pathToFileURL(createRequire(import.meta.url).resolve(path));
+    },
+  },
+];
 
 /**
  * 编译指定源码样式或主题 mixin，通过工作区源码解析公共 Sass 依赖。
@@ -11,32 +28,14 @@ import postcss from 'postcss';
  */
 export function stylesheet(url, mixin) {
   const file = fileURLToPath(url.href);
+  const css = mixin
+    ? compileString(
+        `@use ${JSON.stringify(url.href)} as theme; @include theme.${mixin};`,
+        { importers },
+      ).css
+    : compile(file, { importers }).css;
 
-  return postcss.parse(
-    renderSync({
-      ...(mixin
-        ? {
-            data: `@use ${JSON.stringify(url.href)} as theme; @include theme.${mixin};`,
-          }
-        : { file }),
-      importer(path) {
-        const sharedTheme = '@claritynexus/shared/theme/src/';
-        if (path.startsWith(sharedTheme)) {
-          return {
-            file: fileURLToPath(
-              new FileURL(
-                `../../../packages/shared/src/${path.slice(sharedTheme.length)}`,
-                import.meta.url,
-              ),
-            ),
-          };
-        }
-        if (!path.startsWith('@claritynexus/')) return null;
-
-        return { file: createRequire(import.meta.url).resolve(path) };
-      },
-    }).css.toString(),
-  );
+  return postcss.parse(css);
 }
 
 /**

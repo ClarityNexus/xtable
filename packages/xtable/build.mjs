@@ -46,17 +46,6 @@ const globals = {
 
 const cssConfig = {
   devSourcemap: true,
-  preprocessorOptions: {
-    scss: {
-      silenceDeprecations: [
-        'global-builtin',
-        'import',
-        'legacy-js-api',
-        'mixed-decls',
-        'new-global',
-      ],
-    },
-  },
 };
 
 const localesDir = resolve(__dirname, 'src/locales');

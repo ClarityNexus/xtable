@@ -1,15 +1,25 @@
 import { URL as FileURL } from 'node:url';
-import { renderSync } from 'sass';
+import { compileString } from 'sass';
 import postcss from 'postcss';
 
 const source = new FileURL('../../src/styles/var.scss', import.meta.url).href;
 
+const importers = [
+  {
+    findFileUrl(path) {
+      return path.startsWith('file:') ? new FileURL(path) : null;
+    },
+  },
+];
+
+function compileDensity(sourceText) {
+  return compileString(sourceText, { importers });
+}
+
 describe('shared plugin density', () => {
   it('does not emit CSS when importing the density module', () => {
     expect(
-      renderSync({
-        data: `@use ${JSON.stringify(source)} as density;`,
-      }).css.toString(),
+      compileDensity(`@use ${JSON.stringify(source)} as density;`).css,
     ).toBe('');
   });
 
@@ -21,9 +31,9 @@ describe('shared plugin density', () => {
     (theme, gaps, pads, heights) => {
       for (const [index, size] of ['small', 'default', 'large'].entries()) {
         const css = postcss.parse(
-          renderSync({
-            data: `@use ${JSON.stringify(source)} as density; .plugin { @include density.tokens(${theme}, ${size}); }`,
-          }).css.toString(),
+          compileDensity(
+            `@use ${JSON.stringify(source)} as density; .plugin { @include density.tokens(${theme}, ${size}); }`,
+          ).css,
         );
         const tokens = {};
         css.walkDecls((decl) => {
