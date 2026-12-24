@@ -323,9 +323,11 @@ for (const folder of PUBLISHABLE_FOLDERS) {
 for (const folder of MIDEA_ADAPTER_FOLDERS) {
   const directory = packageDirectory(folder);
 
-  const metadata = JSON.parse(
-    readFileSync(new URL(`${directory}/package.json`, root), 'utf8'),
-  );
+  const manifestUrl = new URL(`${directory}/package.json`, root);
+
+  if (!existsSync(manifestUrl)) continue;
+
+  const metadata = JSON.parse(readFileSync(manifestUrl, 'utf8'));
 
   const expectedName = expectedPackageName(folder);
 

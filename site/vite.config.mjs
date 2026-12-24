@@ -19,7 +19,6 @@ export default defineConfig({
         'ui-element-plus': [],
         'ui-antdv-next': [],
         'ui-naive-ui': [],
-        'ui-mdesign3': [],
         'plugin-pivot': ['locales', 'utils'],
         'plugin-range': ['locales'],
         'plugin-find': ['locales'],

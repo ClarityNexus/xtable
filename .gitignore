@@ -140,9 +140,10 @@ Thumbs.db
 *.diff
 node_modules
 
-# Sibling plugin / scenes repos (clone into packages/; not tracked here)
+# Sibling plugin / scenes / Mdesign3 adapter repos (clone into packages/; not tracked here)
 packages/plugin-*/
 packages/manufacturing-scenes/
+packages/ui/mdesign3/
 
 # Plugin License Key private material (public key stays in repo)
 devkit/verify/secrets/**

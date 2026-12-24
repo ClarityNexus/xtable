@@ -165,8 +165,10 @@ function artifactFiles(directory) {
   });
 }
 
-const packages = folders.map((folder) => {
+const packages = folders.flatMap((folder) => {
   const directory = join(root, 'packages', packageDirectory(folder));
+
+  if (!existsSync(join(directory, 'package.json'))) return [];
 
   const id = collect(join(directory, 'package.json'));
 

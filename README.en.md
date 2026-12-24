@@ -64,7 +64,7 @@ More: [range selection](https://claritynexus.github.io/xtable/demos/range/) · [
 | --- | --- | --- |
 | [`@claritynexus/xtable`](packages/xtable/README.md) | Core grid: two-way virtualization, tree, grouping, editing, sort & filter, column management, keyboard navigation | MIT |
 | [`@claritynexus/shared`](packages/shared/README.md) | Shared utilities and types: virtual scrolling, DOM helpers, i18n | MIT |
-| [`@claritynexus/ui-element-plus`](packages/ui/element-plus/README.md) / [`ui-antdv-next`](packages/ui/antdv-next/README.md) / [`ui-naive-ui`](packages/ui/naive-ui/README.md) / [`ui-mdesign3`](packages/ui/mdesign3/README.md) | UI library adapters; install one to inject the table controls | MIT |
+| [`@claritynexus/ui-element-plus`](packages/ui/element-plus/README.md) / [`ui-antdv-next`](packages/ui/antdv-next/README.md) / [`ui-naive-ui`](packages/ui/naive-ui/README.md) / `ui-mdesign3` | UI library adapters; install one to inject the table controls | MIT |
 | `@claritynexus/plugin-*` (7) | Pivot / export / range / find / conditional formatting / sparklines / master-detail | CXCPL |
 
 Plugin names and capabilities: [pricing & licensing](docs/plugin-commercial-licensing.md).
@@ -140,14 +140,14 @@ Use a stable `row-key` and a constrained height for vertical virtualization. Tre
 
 | Scope | License |
 | --- | --- |
-| [`xtable`](packages/xtable/LICENSE) · [`shared`](packages/shared/LICENSE) · UI adapters ([Element Plus](packages/ui/element-plus/LICENSE) / [Antdv Next](packages/ui/antdv-next/LICENSE) / [Naive UI](packages/ui/naive-ui/LICENSE) / [Mdesign3](packages/ui/mdesign3/LICENSE)) | **MIT** |
+| [`xtable`](packages/xtable/LICENSE) · [`shared`](packages/shared/LICENSE) · UI adapters ([Element Plus](packages/ui/element-plus/LICENSE) / [Antdv Next](packages/ui/antdv-next/LICENSE) / [Naive UI](packages/ui/naive-ui/LICENSE) / Mdesign3) | **MIT** |
 | Seven plugins and the manufacturing-scenes package | **CXCPL v1** |
 
 - [CXCPL v1 full text](docs/licenses/COMMERCIAL-PLUGIN-LICENSE.md) · [Pricing & licensing](docs/plugin-commercial-licensing.md) · [Order / deployment add-on](docs/sales/README.md)
 
 ## 🛠 Development
 
-This pnpm monorepo tracks `@claritynexus/shared`, `@claritynexus/xtable` and the four UI adapter packages under `packages/ui/`. Plugins and manufacturing scenes live in private repos — clone them into `packages/` when needed (directory name matches the repo name).
+This pnpm monorepo tracks `@claritynexus/shared`, `@claritynexus/xtable` and the Element Plus / Antdv Next / Naive UI adapters. `@claritynexus/ui-mdesign3`, plugins and manufacturing scenes live in private repos. Clone the Mdesign3 adapter into `packages/ui/mdesign3`; clone the others into `packages/` (directory name matches the repo name).
 
 <details>
 <summary><strong>Commands and engineering verification</strong></summary>

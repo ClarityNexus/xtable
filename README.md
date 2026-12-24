@@ -62,7 +62,7 @@
 | --- | --- | --- |
 | [`@claritynexus/xtable`](packages/xtable/README.md) | 核心表格：双向虚拟滚动、树形、分组、编辑、排序筛选、列管理、键盘导航 | MIT |
 | [`@claritynexus/shared`](packages/shared/README.md) | 共享工具与类型：虚拟滚动、DOM 工具、国际化 | MIT |
-| [`@claritynexus/ui-element-plus`](packages/ui/element-plus/README.md) / [`ui-antdv-next`](packages/ui/antdv-next/README.md) / [`ui-naive-ui`](packages/ui/naive-ui/README.md) / [`ui-mdesign3`](packages/ui/mdesign3/README.md) | 组件库适配包，安装后即可注入表格控件 | MIT |
+| [`@claritynexus/ui-element-plus`](packages/ui/element-plus/README.md) / [`ui-antdv-next`](packages/ui/antdv-next/README.md) / [`ui-naive-ui`](packages/ui/naive-ui/README.md) / `ui-mdesign3` | 组件库适配包，安装后即可注入表格控件 | MIT |
 | `@claritynexus/plugin-*`（7） | 透视 / 导出 / 框选 / 查找 / 条件格式 / 迷你图 / 主从表 | CXCPL |
 
 插件包名与能力见[价目与授权说明](docs/plugin-commercial-licensing.md)。
@@ -137,14 +137,14 @@ const columns = [
 
 | 范围 | 许可 |
 | --- | --- |
-| [`xtable`](packages/xtable/LICENSE) · [`shared`](packages/shared/LICENSE) · UI 适配包（[Element Plus](packages/ui/element-plus/LICENSE) / [Antdv Next](packages/ui/antdv-next/LICENSE) / [Naive UI](packages/ui/naive-ui/LICENSE) / [Mdesign3](packages/ui/mdesign3/LICENSE)） | **MIT** |
+| [`xtable`](packages/xtable/LICENSE) · [`shared`](packages/shared/LICENSE) · UI 适配包（[Element Plus](packages/ui/element-plus/LICENSE) / [Antdv Next](packages/ui/antdv-next/LICENSE) / [Naive UI](packages/ui/naive-ui/LICENSE) / Mdesign3） | **MIT** |
 | 七个插件与制造场景包 | **CXCPL v1** |
 
 - [CXCPL v1 全文](docs/licenses/COMMERCIAL-PLUGIN-LICENSE.md) · [价目与授权](docs/plugin-commercial-licensing.md) · [订单 / 部署加购](docs/sales/README.md)
 
 ## 🛠 开发
 
-本仓是 pnpm monorepo，跟踪 `@claritynexus/shared`、`@claritynexus/xtable` 与 `packages/ui/` 下四个 UI 适配包。插件与制造场景在独立私有仓，按需 clone 到 `packages/`（目录名与仓库名一致）。
+本仓是 pnpm monorepo，跟踪 `@claritynexus/shared`、`@claritynexus/xtable` 与 Element Plus / Antdv Next / Naive UI 适配包。`@claritynexus/ui-mdesign3`、插件与制造场景在独立私有仓；Mdesign3 适配包 clone 到 `packages/ui/mdesign3`，其余 clone 到 `packages/`（目录名与仓库名一致）。
 
 <details>
 <summary><strong>常用命令与工程校验</strong></summary>
