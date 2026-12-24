@@ -119,10 +119,10 @@ describe('固定列和双向虚拟滚动一起使用', () => {
   });
 
   for (const virtualScrollY of [false, true]) {
-    // 从 c9 调回 c5 后，当前 c5 左边界为 x=0，被左固定列遮住
-    // 预期 c5 左边界不小于左固定列右边界，依据 c5 是未固定的数据列
-    it.fails(
-      `横向虚拟滚动调回 c5 时避开左固定列，纵向虚拟滚动为 ${virtualScrollY}`,
+    // 横向虚拟滚动时切回第 5 列，应把它滚到左固定列右侧
+    // 确认第 5 列可见且没有被左固定列挡住
+    it(
+      `横向虚拟滚动时滚回第 5 列，不会被左侧固定列挡住，纵向虚拟滚动${virtualScrollY ? '开启' : '关闭'}`,
       async () => {
         const screen = await mountFixedTable({
           virtualScrollX: true,
@@ -204,9 +204,9 @@ describe('固定列和双向虚拟滚动一起使用', () => {
     },
   );
 
-  // 横向虚拟滚动下不传列定位时，当前 c9 位置会让 scrollToRow 找不到目标行单元格
+  // 横向虚拟窗口可能不包含默认列，未传列时仍应按目标行执行纵向定位
   // 预期 scrollToRow('12') 将第 12 行滚进视口，依据公开 API 的行定位语义
-  it.fails('横向虚拟滚动时 scrollToRow 能滚到第 12 行', async () => {
+  it('横向虚拟滚动后，未指定列也能滚动到第 12 行并保持横向位置', async () => {
     const screen = await mountFixedTable({
       virtualScrollX: true,
       virtualScrollY: false,
