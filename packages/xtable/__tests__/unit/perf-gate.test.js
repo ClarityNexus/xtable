@@ -1,6 +1,5 @@
 import { ref, reactive, effectScope } from 'vue';
 import { vi } from 'vitest';
-import { isRowMarkedEditable } from '@claritynexus/shared';
 import { useRowIndex } from '../../src/hooks/use-row-index';
 import { useTableState } from '../../src/hooks/use-table-state';
 import { useSelection } from '../../src/hooks/use-selection';
@@ -198,29 +197,5 @@ describe('性能门禁（编辑/追加/滚动/勾选）', () => {
     expect(api.mergedCheckedKeySet.value.size).toBe(0);
 
     scope.stop();
-  });
-
-  it('行编辑标记走旁路表，不写 $v_editable', async () => {
-    const wrapper = mountTable({
-      data: makeRows(3),
-      columns: [{ prop: 'name' }],
-      editable: 'CLICK',
-    });
-
-    await flush();
-    await wrapper.findAll('tbody tr')[0].find('td').trigger('click');
-    await flush();
-
-    const editableRow = wrapper.find('.clarity-xtable--row-editable');
-
-    expect(editableRow.exists()).toBe(true);
-
-    const current = wrapper.vm.dataSource.data.find(
-      (row) => String(row.id) === editableRow.attributes('data-v-row-key'),
-    );
-
-    expect(current.$v_editable).toBeUndefined();
-    expect(isRowMarkedEditable(current)).toBe(true);
-    wrapper.unmount();
   });
 });

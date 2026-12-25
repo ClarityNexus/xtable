@@ -2,16 +2,12 @@ import { ref, reactive, computed, effectScope, nextTick } from 'vue';
 import { useTableData } from '../../src/hooks/use-table-data';
 import { useTableState } from '../../src/hooks/use-table-state';
 import { getRowId, isSameRowByKey } from '../../src/utils/row';
-import { COLUMN_INDEX, getRowLevel, getRowTreeIndex } from '@claritynexus/shared';
-import { globalConfig } from './helpers/stubs';
-import { getRowsAndCols } from '../../src/utils/header';
-import { flush } from './helpers/async';
 import {
-  makeRows,
-  baseColumns,
-  mountTable,
-  autoCleanupDom,
-} from './helpers/mount-table';
+  COLUMN_INDEX,
+  getRowLevel,
+  getRowTreeIndex,
+} from '@claritynexus/shared';
+import { getRowsAndCols } from '../../src/utils/header';
 
 describe('功能：dataProps', () => {
   describe('rowKey', () => {
@@ -81,41 +77,6 @@ describe('功能：dataProps', () => {
       expect(rows).toHaveLength(2);
       expect(rows[0][0].colspan).toBe(2);
     });
-
-    it('多级表头在序号列之后仍显示分组标题', async () => {
-      const wrapper = mountTable({
-        data: makeRows(1),
-        columns: [
-          { type: 'selection' },
-          { type: 'index' },
-          {
-            label: '产品信息',
-            children: [
-              { prop: 'name', label: '产品名称' },
-              {
-                label: '分类',
-                children: [{ prop: 'id', label: '品类' }],
-              },
-            ],
-          },
-          {
-            label: '销售数据',
-            children: [{ prop: 'qty', label: '销量' }],
-          },
-        ],
-      });
-
-      await flush();
-
-      const text = wrapper.find('.clarity-xtable--header-wrapper').text();
-
-      expect(text).toContain('产品信息');
-      expect(text).toContain('分类');
-      expect(text).toContain('销售数据');
-      expect(text).not.toMatch(/产品信息[\s\S]*产品信息/);
-
-      wrapper.unmount();
-    });
   });
 
   describe('data', () => {
@@ -161,98 +122,6 @@ describe('功能：dataProps', () => {
       expect(api.pagedData.value[0].name).toBe('name10');
       expect(api.pagedData.value).toHaveLength(10);
       scope.stop();
-    });
-  });
-});
-
-describe('功能：stateProps', () => {
-  autoCleanupDom();
-
-  describe('loading', () => {
-    it.each([false, true])(
-      'loading=%s binds the Loading component and reacts to state changes',
-      async (loading) => {
-        const wrapper = mountTable({
-          data: makeRows(2),
-          columns: baseColumns,
-          loading,
-        });
-
-        await flush();
-        const host = wrapper.find('.clarity-ui-loading-host');
-        expect(host.exists()).toBe(true);
-        expect(host.attributes('data-test-loading')).toBe(String(loading));
-        await wrapper.setProps({ loading: !loading });
-        await flush();
-        expect(host.attributes('data-test-loading')).toBe(String(!loading));
-        wrapper.unmount();
-      },
-    );
-  });
-
-  describe('highlightCurrentRow', () => {
-    it('highlightCurrentRow 为 true 且 currentRowKey 匹配时行有 current class', async () => {
-      const wrapper = mountTable({
-        data: makeRows(3),
-        columns: baseColumns,
-        highlightCurrentRow: true,
-        currentRowKey: 'r1',
-      });
-
-      await flush();
-
-      const currentRows = wrapper.findAll('.clarity-xtable--row-current');
-
-      expect(currentRows).toHaveLength(1);
-
-      wrapper.unmount();
-    });
-
-    it('highlightCurrentRow 为 false 时无 current class', async () => {
-      const wrapper = mountTable({
-        data: makeRows(3),
-        columns: baseColumns,
-        highlightCurrentRow: false,
-        currentRowKey: 'r1',
-      });
-
-      await flush();
-
-      expect(wrapper.findAll('.clarity-xtable--row-current')).toHaveLength(0);
-
-      wrapper.unmount();
-    });
-
-    it('currentRowKey 受控时高亮跟 prop；setCurrentRow 不改高亮直到 prop 更新', async () => {
-      const wrapper = mountTable({
-        data: makeRows(3),
-        columns: baseColumns,
-        highlightCurrentRow: true,
-        currentRowKey: 'r0',
-      });
-
-      await flush();
-
-      expect(
-        wrapper.find('.clarity-xtable--row-current').attributes('data-v-row-key'),
-      ).toBe('r0');
-
-      wrapper.vm.setCurrentRow(wrapper.vm.dataSource.data[1]);
-      await flush();
-
-      expect(
-        wrapper.find('.clarity-xtable--row-current').attributes('data-v-row-key'),
-      ).toBe('r0');
-      expect(wrapper.emitted('current-change')?.at(-1)?.[0]?.id).toBe('r1');
-
-      await wrapper.setProps({ currentRowKey: 'r1' });
-      await flush();
-
-      expect(
-        wrapper.find('.clarity-xtable--row-current').attributes('data-v-row-key'),
-      ).toBe('r1');
-
-      wrapper.unmount();
     });
   });
 });

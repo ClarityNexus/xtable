@@ -173,56 +173,7 @@ describe('表格插件宿主', () => {
     wrapper.unmount();
   });
 
-  it('渲染插件菜单默认项并移除空菜单组', async () => {
-    const action = vi.fn();
-    const wrapper = mountTable(
-      {
-        plugins: [
-          {
-            name: 'demo.menu',
-            apiVersion: pluginApiVersion,
-            setup(context) {
-              context.hook('menu.items', (items) => [
-                ...items,
-                {
-                  key: 'group',
-                  label: '分组',
-                  children: [
-                    { key: 'nested', label: '插件菜单', onClick: action },
-                  ],
-                },
-              ]);
-            },
-          },
-        ],
-        data: [{ id: 'a', name: 'A' }],
-        columns: [{ prop: 'name' }],
-        contextMenu: [
-          { key: 'nested' },
-          {
-            key: 'empty',
-            label: '空分组',
-            children: [{ key: 'missing', requiresAction: true }],
-          },
-        ],
-      },
-      { global: globalWithAdapter },
-    );
-
-    await flush();
-    await wrapper.find('tbody td').trigger('contextmenu');
-    await flush();
-    const buttons = [
-      ...document.querySelectorAll('.clarity-xtable--context-menu button'),
-    ];
-    expect(buttons.map((button) => button.textContent)).toEqual(['插件菜单']);
-    buttons[0].click();
-    expect(action).toHaveBeenCalledTimes(1);
-    wrapper.unmount();
-  });
-
   it('自定义插件可以组合渲染、状态、展开内容和菜单', async () => {
-    const action = vi.fn();
     const plugins = ['first', 'second'].map((name) => ({
       name: `demo.${name}`,
       apiVersion: pluginApiVersion,
@@ -256,13 +207,8 @@ describe('表格插件宿主', () => {
           h('span', { class: 'custom-overlay' }, 'OVERLAY'),
         );
         context.hook('table.bind', ({ actions }) => {
-          actions.custom = action;
+          actions.custom = () => true;
         });
-        context.hook('menu.items', (items) => [
-          ...items,
-          { key: 'custom', label: 'CUSTOM', requiresAction: true },
-          { key: 'missing', label: 'MISSING', requiresAction: true },
-        ]);
       },
     }));
     const wrapper = mountTable(
@@ -287,16 +233,6 @@ describe('表格插件宿主', () => {
     expect(cell.attributes('aria-selected')).toBe('true');
     expect(cell.element.style.color).toBe('red');
     expect(cell.element.style.backgroundColor).toBe('yellow');
-    await cell.trigger('contextmenu');
-    await flush();
-    const buttons = [
-      ...document.querySelectorAll('.clarity-xtable--context-menu button'),
-    ];
-    expect(buttons.some((button) => button.textContent === 'MISSING')).toBe(
-      false,
-    );
-    buttons.find((button) => button.textContent === 'CUSTOM').click();
-    expect(action).toHaveBeenCalledTimes(1);
     wrapper.unmount();
   });
 

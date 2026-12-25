@@ -60,8 +60,16 @@ function setup({ controlledEntries = [], columns = [], multiSort = null }) {
 }
 
 describe('useSort Worker 降级与 canUseWorker 收紧（②）', () => {
+  // 降级用例会故意触发开发环境 Worker 阻断警告，统一屏蔽以免污染单测输出
+  let warnSpy;
+
   beforeEach(() => {
     mockExecWorkerFilter.mockClear();
+    warnSpy = vi.spyOn(console, 'warn').mockImplementation(() => {});
+  });
+
+  afterEach(() => {
+    warnSpy.mockRestore();
   });
 
   it('无筛选排序条件时同步提交视图，不发送空 Worker 查询', () => {

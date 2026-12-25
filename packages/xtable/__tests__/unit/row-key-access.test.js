@@ -1,4 +1,4 @@
-import { shallowRef, reactive } from 'vue';
+import { shallowRef, reactive, effectScope } from 'vue';
 import { getRowInternalId, createGroupRow } from '@claritynexus/shared';
 import { getNestedValue, getRowId } from '../../src/utils/row';
 import { useTableState } from '../../src/hooks/use-table-state';
@@ -66,18 +66,25 @@ describe('row key field access', () => {
       return row.id;
     });
     props.rowKey = callback;
-    const state = useTableState({
-      props,
-      emit: () => {},
-      tableColumns: shallowRef([]),
-    });
-    const getKey = state.rowKeyFn.value;
-    const first = { id: 1, alternate: 11 };
-    expect(getKey(first)).toBe('1');
-    expect(getKey({ id: 2, alternate: 22 })).toBe('22');
-    expect(callback).toHaveBeenCalledOnce();
-    expect(callback).toHaveBeenCalledWith(first);
-    props.rowKey = 'nested.id';
-    expect(getKey({ nested: { id: 33 } })).toBe('33');
+    const scope = effectScope();
+    try {
+      const state = scope.run(() =>
+        useTableState({
+          props,
+          emit: () => {},
+          tableColumns: shallowRef([]),
+        }),
+      );
+      const getKey = state.rowKeyFn.value;
+      const first = { id: 1, alternate: 11 };
+      expect(getKey(first)).toBe('1');
+      expect(getKey({ id: 2, alternate: 22 })).toBe('22');
+      expect(callback).toHaveBeenCalledOnce();
+      expect(callback).toHaveBeenCalledWith(first);
+      props.rowKey = 'nested.id';
+      expect(getKey({ nested: { id: 33 } })).toBe('33');
+    } finally {
+      scope.stop();
+    }
   });
 });

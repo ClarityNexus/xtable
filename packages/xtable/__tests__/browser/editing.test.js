@@ -1165,28 +1165,7 @@ describe('编辑与校验场景', () => {
   });
 
   describe('编辑事件', () => {
-    it('编辑提交时派发 data-change 与 values-change', async () => {
-      const editor = createEditor();
-      const onValuesChange = vi.fn();
-      const onDataChange = vi.fn();
-
-      const screen = await mountEditorTable({
-        data: [{ id: 'a', name: 'old' }],
-        editable: 'ALL',
-        columns: [{ prop: 'name', component: () => editor }],
-        onValuesChange,
-        onDataChange,
-      });
-
-      await flush();
-      await getEditor(screen).fill('new');
-      await flush();
-      expect(onValuesChange).toHaveBeenCalled();
-      expect(onDataChange.mock.lastCall?.[0]?.[0]?.name).toBe('new');
-      screen.unmount();
-    });
-
-    it('按键已派发后失焦 flush 不重复 values-change / data-change', async () => {
+    it('编辑后派发数据变化，失焦时不重复派发', async () => {
       const editor = createEditor();
       const onValuesChange = vi.fn();
       const onDataChange = vi.fn();
@@ -1208,6 +1187,7 @@ describe('编辑与校验场景', () => {
       const dataAfterDraft = onDataChange.mock.calls.length;
 
       expect(valuesAfterDraft).toBeGreaterThan(0);
+      expect(onDataChange.mock.lastCall?.[0]?.[0]?.name).toBe('new');
       await blurEditor(screen);
       await flush();
       expect(onValuesChange.mock.calls.length).toBe(valuesAfterDraft);

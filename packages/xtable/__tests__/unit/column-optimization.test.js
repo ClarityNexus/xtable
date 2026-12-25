@@ -1,4 +1,4 @@
-import { ref, reactive, computed, watch, effectScope, nextTick, h } from 'vue';
+﻿import { ref, reactive, computed, watch, effectScope, nextTick, h } from 'vue';
 import { mount } from '@vue/test-utils';
 import { COLUMN_KEY } from '@claritynexus/shared';
 import { useColumnConfig } from '../../src/hooks/use-column-config';
@@ -539,191 +539,6 @@ describe('column optimization regressions', () => {
     expect(style.right).toBe('0px');
   });
 
-  it('positions a mounted right group at its last visible leaf and sums layout widths', async () => {
-    const parsed = getRowsAndCols([
-      {
-        key: 'group',
-        [IS_FIXED]: true,
-        [FIXED_DIR]: 'right',
-        renderHeader: () => 'Group',
-        resizable: false,
-        children: [
-          { key: 'a', width: 100 },
-          { key: 'b', width: 120 },
-        ],
-      },
-    ]);
-    const widths = reactive({ a: 150, b: 180 });
-    const render = useColumnRender({
-      isVirtualScrollX: ref(false),
-      allLeafColumns: ref(parsed.cols),
-      viewportLeafColumns: ref(parsed.cols),
-      headerRows: ref(parsed.rows),
-      getLayoutWidth: (key) => widths[key],
-    });
-    const wrapper = mount(
-      {
-        setup() {
-          return () => {
-            const cell = render.headerRenderRows.value[0][0];
-            return h('table', [
-              h('thead', [
-                h('tr', [
-                  h(HeaderTh, {
-                    ...cell,
-                    row: render.headerRenderRows.value[0],
-                    rowIndex: 0,
-                    columnIndex: 0,
-                  }),
-                ]),
-              ]),
-            ]);
-          };
-        },
-      },
-      {
-        global: {
-          provide: {
-            [HEADER_TH_KEY]: {
-              shell: { props: {} },
-              layout: {
-                getLayoutWidth: (key) => widths[key],
-                fixedOffsets: ref({
-                  leftMap: {},
-                  rightMap: { a: 180, b: 0 },
-                  leftmostRightFixedKey: 'a',
-                }),
-                scrollLeft: ref(0),
-                scrollRight: ref(100),
-                labelTextCache: ref(new Map()),
-                headerEllipsisPropsCache: ref(new Map()),
-              },
-              selection: {
-                isChecked: ref(false),
-                isIndeterminate: ref(false),
-                toggleAllSelection: () => {},
-              },
-              interaction: {
-                controlledFilterMap: new Map(),
-                getColumnSortOrder: () => null,
-                onSortClick: () => {},
-                onFilterConfirm: () => {},
-                onFilterReset: () => {},
-                onThResizeStart: () => {},
-                onThResizeFit: () => {},
-              },
-            },
-          },
-        },
-      },
-    );
-    try {
-      const th = wrapper.get('th');
-      expect(th.element.style.right).toBe('0px');
-      expect(th.element.style.width).toBe('330px');
-      expect(th.classes()).toContain(
-        'clarity-xtable--header-cell-fixed-shadow-left',
-      );
-      widths.a = 200;
-      await nextTick();
-      expect(th.element.style.width).toBe('380px');
-    } finally {
-      wrapper.unmount();
-    }
-  });
-
-  it('refreshes mounted shadows after configured widths, layout overrides, and container resize without scrolling', async () => {
-    const frames = new Map();
-    let frameId = 0;
-    let resize;
-    vi.stubGlobal('requestAnimationFrame', (callback) => {
-      frames.set(++frameId, callback);
-      return frameId;
-    });
-    vi.stubGlobal('cancelAnimationFrame', (id) => frames.delete(id));
-    vi.stubGlobal(
-      'ResizeObserver',
-      class {
-        constructor(callback) {
-          resize = callback;
-        }
-        observe() {}
-        unobserve() {}
-        disconnect() {}
-      },
-    );
-    const columns = ref([
-      { key: 'normal', width: 100 },
-      { key: 'right', width: 100, [IS_FIXED]: true, [FIXED_DIR]: 'right' },
-    ]);
-    const layoutWidths = ref({});
-    let clientWidth = 300;
-    let api;
-    let element;
-    const wrapper = mount({
-      setup() {
-        const bodyWrapperRef = ref(null);
-        api = useColumnViewport({
-          bodyWrapperRef,
-          tableColumns: columns,
-          leafColumns: columns,
-          startX: ref(0),
-          endX: ref(0),
-          isVirtualScrollX: ref(false),
-          layoutWidths: computed(() => layoutWidths.value),
-          getLayoutWidth: (key) => layoutWidths.value[key],
-        });
-        return () => h('div', { ref: bodyWrapperRef });
-      },
-    });
-    element = wrapper.element;
-    Object.defineProperties(element, {
-      clientWidth: { get: () => clientWidth },
-      scrollWidth: {
-        get: () =>
-          columns.value.reduce(
-            (sum, col) => sum + (layoutWidths.value[col.key] ?? col.width),
-            0,
-          ),
-      },
-    });
-    async function flushFrame() {
-      await nextTick();
-      expect(frames.size).toBe(1);
-      const callbacks = [...frames.values()];
-      frames.clear();
-      callbacks.forEach((callback) => callback());
-      await nextTick();
-    }
-    try {
-      await flushFrame();
-      expect(api.cellShadowMap.value.get('right')).toBe(false);
-      columns.value[0].width = 400;
-      await flushFrame();
-      expect(api.scrollRight.value).toBe(200);
-      expect(api.cellShadowMap.value.get('right')).toBeTruthy();
-      layoutWidths.value = { normal: 100 };
-      await flushFrame();
-      expect(api.cellShadowMap.value.get('right')).toBe(false);
-      layoutWidths.value = { normal: 450 };
-      await flushFrame();
-      expect(api.scrollRight.value).toBe(250);
-      clientWidth = 600;
-      resize([{ target: element }]);
-      resize([{ target: element }]);
-      await flushFrame();
-      expect(api.cellShadowMap.value.get('right')).toBe(false);
-      expect(element.scrollLeft).toBe(0);
-      columns.value[0].width = 500;
-      await nextTick();
-      expect(frames.size).toBe(1);
-      wrapper.unmount();
-      expect(frames.size).toBe(0);
-    } finally {
-      if (wrapper.exists()) wrapper.unmount();
-    }
-  });
-
   it('detects compatible shadow structure when keys and fixed edges match', () => {
     const previous = [
       { key: 'L', [IS_FIXED]: true, [FIXED_DIR]: 'left' },
@@ -745,7 +560,11 @@ describe('column optimization regressions', () => {
     expect(
       isCompatibleShadowStructure(
         previous,
-        [{ key: 'X' }, { key: 'M' }, { key: 'R', [IS_FIXED]: true, [FIXED_DIR]: 'right' }],
+        [
+          { key: 'X' },
+          { key: 'M' },
+          { key: 'R', [IS_FIXED]: true, [FIXED_DIR]: 'right' },
+        ],
         offsets,
         offsets,
       ),

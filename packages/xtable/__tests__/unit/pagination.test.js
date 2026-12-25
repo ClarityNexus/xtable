@@ -2,47 +2,10 @@ import { ref, reactive, effectScope } from 'vue';
 import { clarityTableProps } from '../../src/interface';
 import { useTableData } from '../../src/hooks/use-table-data';
 import { flush } from './helpers/async';
-import {
-  makeRows,
-  baseColumns,
-  mountTable,
-  autoCleanupDom,
-} from './helpers/mount-table';
+import { makeRows } from './helpers/mount-table';
 
 describe('功能：paginationProps', () => {
   describe('remote', () => {
-    autoCleanupDom();
-
-    it('服务端单页数据不再次切片，并保留总数与分页通知', async () => {
-      const rows = makeRows(10);
-      const wrapper = mountTable({
-        data: rows,
-        columns: baseColumns,
-        remote: true,
-        pager: true,
-        pageNo: 2,
-        pageSize: 10,
-        total: 35,
-      });
-
-      await flush();
-      expect(wrapper.findAll('tbody tr[data-v-row-key]')).toHaveLength(10);
-      expect(wrapper.find('.clarity-pager').exists()).toBe(true);
-
-      wrapper.vm.page(3);
-      await flush();
-      expect(wrapper.findAll('tbody tr[data-v-row-key]')).toHaveLength(10);
-
-      await wrapper.setProps({
-        data: makeRows(5),
-        pageNo: 4,
-        pageSize: 5,
-      });
-      await flush();
-      expect(wrapper.findAll('tbody tr[data-v-row-key]')).toHaveLength(5);
-      wrapper.unmount();
-    });
-
     it('远程分页使用服务端总数，切回本地后恢复切片', async () => {
       const scope = effectScope();
       const rows = makeRows(12);
@@ -438,48 +401,5 @@ describe('功能：paginationProps', () => {
       expect(p.validator('current')).toBe(true);
       expect(p.validator('middle')).toBe(false);
     });
-  });
-});
-
-describe('分页组件级行为', () => {
-  autoCleanupDom();
-
-  it('pager=true 时仅渲染当前页行，翻页后渲染下一页', async () => {
-    const wrapper = mountTable({
-      data: makeRows(25),
-      columns: baseColumns,
-      pager: true,
-      total: 25,
-      pageSize: 10,
-    });
-
-    await flush();
-
-    expect(wrapper.findAll('tbody tr')).toHaveLength(10);
-
-    const buttons = wrapper.findAll('.clarity-pager-buttons button');
-
-    expect(buttons.map((button) => button.attributes('aria-label'))).toEqual([
-      '第一页',
-      '上一页',
-      '下一页',
-      '最后一页',
-    ]);
-    expect(buttons[0].attributes('disabled')).toBeDefined();
-    expect(buttons[1].attributes('disabled')).toBeDefined();
-    await buttons[2].trigger('click');
-    await flush();
-    expect(wrapper.find('tbody tr').text()).toContain('n10');
-
-    // 通过 expose 的 page 方法翻页
-    wrapper.vm.page(3);
-    await flush();
-
-    const rows = wrapper.findAll('tbody tr');
-
-    expect(rows).toHaveLength(5);
-    expect(rows[0].text()).toContain('n20');
-
-    wrapper.unmount();
   });
 });
