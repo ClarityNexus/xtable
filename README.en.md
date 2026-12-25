@@ -145,6 +145,10 @@ Use a stable `row-key` and a constrained height for vertical virtualization. Tre
 
 - [CXCPL v1 full text](docs/licenses/COMMERCIAL-PLUGIN-LICENSE.md) · [Pricing & licensing](docs/plugin-commercial-licensing.md) · [Order / deployment add-on](docs/sales/README.md)
 
+## 🤝 Contributing
+
+Issues and pull requests are welcome. Setup, checks, and pull request notes are in [CONTRIBUTING.md](CONTRIBUTING.md).
+
 ## 🛠 Development
 
 This pnpm monorepo tracks `@claritynexus/shared`, `@claritynexus/xtable` and the Element Plus / Antdv Next / Naive UI adapters. `@claritynexus/ui-mdesign3`, plugins and manufacturing scenes live in private repos. Clone the Mdesign3 adapter into `packages/ui/mdesign3`; clone the others into `packages/` (directory name matches the repo name).

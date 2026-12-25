@@ -142,6 +142,10 @@ const columns = [
 
 - [CXCPL v1 全文](docs/licenses/COMMERCIAL-PLUGIN-LICENSE.md) · [价目与授权](docs/plugin-commercial-licensing.md) · [订单 / 部署加购](docs/sales/README.md)
 
+## 🤝 贡献
+
+欢迎提交 issue 与 pull request。环境准备、检查命令和 PR 约定见 [CONTRIBUTING.md](CONTRIBUTING.md)。
+
 ## 🛠 开发
 
 本仓是 pnpm monorepo，跟踪 `@claritynexus/shared`、`@claritynexus/xtable` 与 Element Plus / Antdv Next / Naive UI 适配包。`@claritynexus/ui-mdesign3`、插件与制造场景在独立私有仓；Mdesign3 适配包 clone 到 `packages/ui/mdesign3`，其余 clone 到 `packages/`（目录名与仓库名一致）。
