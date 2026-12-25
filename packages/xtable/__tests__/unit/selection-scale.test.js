@@ -3,15 +3,10 @@ import { useSort } from '../../src/hooks/use-sort';
 import { WORKER_THRESHOLD } from '../../src/constants/worker';
 import { resolveKeyRowMap } from '../../src/utils/tree';
 import { toRowKeyString } from '../../src/utils/row';
-import { flush, drainWorker } from './helpers/async';
+import { drainWorker } from './helpers/async';
 import { createHookScope } from './helpers/hook-scope';
 import { mockWorkerStats, installMockWorker } from './helpers/mock-worker';
-import {
-  makeRows,
-  selColumns,
-  mountTable,
-  autoCleanupDom,
-} from './helpers/mount-table';
+import { makeRows } from './helpers/mount-table';
 
 beforeAll(() => {
   // 必须在首次 useSort（→ useFilterWorker → 默认池懒创建）之前注入
@@ -172,146 +167,5 @@ describe('Worker 阈值与行引用统一（索引回包协议）', () => {
     expect(api.filteredData.value[4999]).toBe(dataSource.data[0]);
 
     scope.stop();
-  });
-});
-
-// ─── 组件级：2000 / 5000 行行为一致 ─────────────────────────────────────────
-
-describe('组件级验证：多选 + 行选择，2000 → 5000 行行为一致', () => {
-  autoCleanupDom();
-
-  const mountSelTable = (rowCount) =>
-    mountTable({
-      data: makeRows(rowCount),
-      columns: selColumns,
-      rowSelection: true,
-      pager: true,
-      pageSize: 10,
-    });
-
-  const clickFirstRowNameCell = async (wrapper) => {
-    await vi.waitFor(() => {
-      expect(wrapper.findAll('tbody tr')).toHaveLength(10);
-    });
-    const nameTd = wrapper.findAll('tbody tr')[0].findAll('td')[1];
-
-    await nameTd.trigger('click');
-    await flush();
-  };
-
-  const firstRowCheckbox = (wrapper) =>
-    wrapper.findAll('tbody tr')[0].findAll('td')[0].find('input');
-
-  it('2000 行：行点击后 checkbox 呈选中态（主线程基线）', async () => {
-    const wrapper = mountSelTable(2000);
-
-    await flush();
-
-    await clickFirstRowNameCell(wrapper);
-
-    expect(firstRowCheckbox(wrapper).element.checked).toBe(true);
-    expect(wrapper.emitted('select')).toHaveLength(1);
-
-    wrapper.unmount();
-  });
-
-  it('切换到 5000 行：行点击 emit select 事件且 checkbox 呈选中态', async () => {
-    const wrapper = mountSelTable(2000);
-
-    await flush();
-
-    // 无筛选排序条件，切换到阈值行数仍同步提交主线程视图。
-    const payloadBefore = mockWorkerStats.lastPayload;
-    await wrapper.setProps({ data: makeRows(5000) });
-    await drainWorker();
-    expect(mockWorkerStats.lastPayload).toBe(payloadBefore);
-
-    const selectCountBefore = wrapper.emitted('select')?.length ?? 0;
-
-    await clickFirstRowNameCell(wrapper);
-
-    // 事件层：select / selection-change 正常触发
-    const selects = wrapper.emitted('select');
-
-    expect(selects.length).toBeGreaterThan(selectCountBefore);
-    expect(selects[selects.length - 1][0]).toHaveLength(1);
-
-    // 视觉层：与主线程路径一致，checkbox 呈选中态
-    expect(firstRowCheckbox(wrapper).element.checked).toBe(true);
-
-    wrapper.unmount();
-  });
-
-  it('【回归】5000 行时行点击后 checkbox 应呈选中态（原「克隆引用断裂」问题已修复）', async () => {
-    // 直接挂载阈值行数，无查询条件时保留原行引用。
-    const wrapper = mountSelTable(5000);
-
-    await drainWorker();
-
-    await clickFirstRowNameCell(wrapper);
-
-    expect(firstRowCheckbox(wrapper).element.checked).toBe(true);
-
-    wrapper.unmount();
-  });
-
-  it('5000 行直接点击 checkbox 有选中效果（与行点击路径一致）', async () => {
-    const wrapper = mountSelTable(5000);
-
-    await drainWorker();
-
-    // checkbox 的 change 事件由 BodyCheckbox 直接携带渲染行触发；
-    // 索引协议下渲染行 === 原始行，与行点击路径写的是同一对象
-    await vi.waitFor(() => {
-      expect(wrapper.findAll('tbody tr')).toHaveLength(10);
-    });
-
-    const checkbox = firstRowCheckbox(wrapper);
-
-    checkbox.element.checked = true;
-    await checkbox.trigger('change');
-    await flush();
-
-    expect(checkbox.element.checked).toBe(true);
-
-    wrapper.unmount();
-  });
-
-  it('阈值行数的真实排序筛选查询 offload 后，行点击选择仍写入原行并选中 checkbox', async () => {
-    const rows = Array.from({ length: WORKER_THRESHOLD }, (_, i) => ({
-      id: `r${i}`,
-      name: `n${i}`,
-      qty: i % 10,
-    }));
-    const payloadBefore = mockWorkerStats.lastPayload;
-    const wrapper = mountTable({
-      data: rows,
-      columns: [...selColumns, { prop: 'qty', sortable: true }],
-      rowSelection: true,
-      pager: true,
-      pageSize: 10,
-      sortOrders: { qty: 'ascending', name: 'descending' },
-      filterOptionValues: { qty: [1] },
-    });
-
-    try {
-      await drainWorker();
-      expect(mockWorkerStats.lastPayload).not.toBe(payloadBefore);
-      expect(mockWorkerStats.lastPayload.length).toBe(WORKER_THRESHOLD);
-      const filtered = wrapper.vm.getFilteredAndSortedData();
-      expect(filtered).toHaveLength(500);
-      expect(filtered.every((row) => row.qty === 1)).toBe(true);
-      const row = filtered[0];
-      expect(rows.find((source) => source.id === row.id)).toBe(toRaw(row));
-      expect(wrapper.findAll('tbody tr')[0].attributes('data-v-row-key')).toBe(
-        row.id,
-      );
-      await clickFirstRowNameCell(wrapper);
-      expect(firstRowCheckbox(wrapper).element.checked).toBe(true);
-      expect(wrapper.emitted('select').at(-1)[0]).toEqual([row]);
-      expect(wrapper.emitted('select').at(-1)[0][0]).toBe(row);
-    } finally {
-      wrapper.unmount();
-    }
   });
 });

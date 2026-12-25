@@ -1,4 +1,3 @@
-import { h } from 'vue';
 import { shallowMount, flushPromises } from '@vue/test-utils';
 import ExceptionBoard from '../../src/scenes/exception-board.vue';
 import DocLine from '../../src/scenes/doc-line.vue';
@@ -20,7 +19,12 @@ describe('scene preview cancellation', () => {
     'discards only the %s page preview and preserves rollback',
     async (name, component) => {
       const wrapper = shallowMount(component, {
-        global: { stubs: { Layout: { render: () => h('div') } } },
+        global: {
+          stubs: {
+            Layout: true,
+            UiButton: true,
+          },
+        },
       });
       try {
         await flushPromises();

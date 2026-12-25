@@ -18,6 +18,9 @@ describe('列显示和隐藏', () => {
       .click({ button: 'right' });
     await screen.getByRole('menuitem', { name: '隐藏此列' }).click();
     await expect
+      .element(screen.getByRole('columnheader', { name: '型号' }))
+      .not.toBeInTheDocument();
+    await expect
       .element(screen.container.querySelector('td[data-v-col-key="model"]'))
       .not.toBeInTheDocument();
     await screen

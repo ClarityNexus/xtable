@@ -17,8 +17,6 @@ import {
   moveGroupBlock,
   attachAggregates,
 } from '../../src/utils/group';
-import { flush } from './helpers/async';
-import { baseColumns, mountTable } from './helpers/mount-table';
 
 const rows = [
   { id: '1', name: '安', dept: '销售', city: '上海' },
@@ -204,57 +202,6 @@ describe('行分组', () => {
     );
   });
 
-  it('展开策略、标题和尾行切换复用分组树，字段变化才重新分组', async () => {
-    const key = vi.fn((row) => row.dept);
-
-    const wrapper = mountTable({
-      data: rows,
-      columns: [
-        ...baseColumns,
-        { prop: 'id', key: 'amount', aggregate: 'count' },
-      ],
-      groupBy: { key, defaultExpandAll: false },
-    });
-
-    await flush();
-
-    key.mockClear();
-    await wrapper.setProps({
-      groupBy: { key, defaultExpandAll: true, label: () => 'custom' },
-    });
-    await flush();
-
-    expect(key).not.toHaveBeenCalled();
-    expect(wrapper.text()).toContain('安');
-    expect(wrapper.text()).toContain('custom');
-
-    await wrapper.setProps({
-      groupBy: { key, defaultExpandAll: true, footer: true },
-    });
-    await flush();
-
-    expect(key).not.toHaveBeenCalled();
-    expect(wrapper.findAll('.clarity-xtable--row-group-footer')).toHaveLength(
-      3,
-    );
-
-    await wrapper.setProps({ groupBy: { key, footer: false } });
-    await flush();
-
-    expect(wrapper.find('.clarity-xtable--row-group-footer').exists()).toBe(
-      false,
-    );
-    expect(key).not.toHaveBeenCalled();
-
-    const nextKey = vi.fn((row) => row.city);
-
-    await wrapper.setProps({ groupBy: { key: nextKey } });
-    await flush();
-
-    expect(nextKey).toHaveBeenCalledTimes(rows.length);
-    wrapper.unmount();
-  });
-
   it('resolveGroupSpec 识别字段、函数和关闭默认展开', () => {
     expect(resolveGroupSpec(null)).toBeNull();
     expect(resolveGroupSpec('dept').keys).toEqual(['dept']);
@@ -276,55 +223,6 @@ describe('行分组', () => {
 
     expect(getRowId(group, 'id')).toBe(getGroupKey(group));
     expect(getRowId(group, () => 'same')).toBe(getGroupKey(group));
-  });
-
-  it('表格默认展开分组，点击分组头后收起其数据行', async () => {
-    const wrapper = mountTable({
-      data: rows,
-      columns: [...baseColumns, { prop: 'dept', label: '部门', key: 'dept' }],
-      groupBy: 'dept',
-    });
-
-    await flush();
-
-    const groups = wrapper.findAll('tr.clarity-xtable--row-group');
-
-    expect(groups).toHaveLength(3);
-    expect(groups[0].findAll('td')).toHaveLength(1);
-    expect(Number(groups[0].find('td').attributes('colspan'))).toBeGreaterThan(
-      1,
-    );
-    expect(wrapper.text()).toContain('销售');
-    expect(wrapper.text()).toContain('2');
-    expect(wrapper.text()).toContain('安');
-    expect(wrapper.text()).toContain('（空）');
-
-    await groups[0].trigger('click');
-    await flush();
-
-    expect(wrapper.text()).not.toContain('安');
-    expect(wrapper.text()).toContain('陈');
-    expect(wrapper.emitted('group-expand-change')?.[0]?.[0]).toMatchObject({
-      expanded: false,
-    });
-
-    wrapper.unmount();
-  });
-
-  it('defaultExpandAll 为 false 时只显示分组头', async () => {
-    const wrapper = mountTable({
-      data: rows,
-      columns: baseColumns,
-      groupBy: { key: 'dept', defaultExpandAll: false },
-    });
-
-    await flush();
-
-    expect(wrapper.findAll('tr.clarity-xtable--row-group')).toHaveLength(3);
-    expect(wrapper.findAll('tr.clarity-xtable--row')).toHaveLength(3);
-    expect(wrapper.text()).not.toContain('安');
-
-    wrapper.unmount();
   });
 
   it('拖拽分组时整组行一起移动，不能落入自己内部', () => {
@@ -359,28 +257,6 @@ describe('行分组', () => {
     ).toBeNull();
   });
 
-  it('开启行拖拽时分组头带拖拽手柄，点击手柄不收起分组', async () => {
-    const wrapper = mountTable({
-      data: rows,
-      columns: baseColumns,
-      groupBy: 'dept',
-      rowDrag: true,
-    });
-
-    await flush();
-
-    const group = wrapper.find('tr.clarity-xtable--row-group');
-
-    expect(group.find('.clarity-xtable--drag-handle').exists()).toBe(true);
-
-    await group.find('.clarity-xtable--drag-handle').trigger('click');
-    await flush();
-
-    expect(wrapper.text()).toContain('安');
-
-    wrapper.unmount();
-  });
-
   it('组头写入 sum，展开后在组尾追加小计行', () => {
     const data = [
       { id: '1', dept: '销售', amount: 10 },
@@ -409,29 +285,5 @@ describe('行分组', () => {
 
     expect(getGroupAggregates(footer).amount).toBe(40);
     expect(opened.indexOf(footer)).toBe(opened.indexOf(tree[0]) + 3);
-  });
-
-  it('展开分组后表格显示组头合计和组尾小计', async () => {
-    const wrapper = mountTable({
-      data: [
-        { id: '1', dept: '销售', amount: 10 },
-        { id: '2', dept: '销售', amount: 30 },
-      ],
-      columns: [
-        { prop: 'dept', label: '部门', key: 'dept' },
-        { prop: 'amount', label: '金额', key: 'amount', aggregate: 'sum' },
-      ],
-      groupBy: { keys: 'dept', footer: true },
-    });
-
-    await flush();
-
-    expect(wrapper.find('.clarity-xtable--row-group-footer').exists()).toBe(
-      true,
-    );
-    expect(wrapper.text()).toContain('小计');
-    expect(wrapper.text()).toContain('40');
-
-    wrapper.unmount();
   });
 });

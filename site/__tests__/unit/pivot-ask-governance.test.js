@@ -1,4 +1,3 @@
-import { h } from 'vue';
 import { shallowMount, flushPromises } from '@vue/test-utils';
 import PivotAsk from '../../src/scenes/pivot-ask.vue';
 
@@ -10,7 +9,10 @@ vi.mock('../../src/scenes/audit-store', () => ({
 function mountScene() {
   return shallowMount(PivotAsk, {
     global: {
-      stubs: { Layout: { render: () => h('div') } },
+      stubs: {
+        Layout: true,
+        UiButton: true,
+      },
     },
   });
 }

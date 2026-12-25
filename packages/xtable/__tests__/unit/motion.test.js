@@ -1,15 +1,6 @@
-import { flush } from './helpers/async';
-import {
-  autoCleanupDom,
-  baseColumns,
-  makeRows,
-  mountTable,
-} from './helpers/mount-table';
 import { shouldSkipMotion } from '@claritynexus/shared';
 import { playColumnExit, playRowExit } from '../../src/utils/motion';
 import { createMenuActions } from '../../src/hooks/create-menu-actions';
-
-autoCleanupDom();
 
 describe('motion feedback', () => {
   it('jsdom 无 WAAPI 时 shouldSkipMotion 为 true，退出动画立即 resolve', async () => {
@@ -77,56 +68,5 @@ describe('motion feedback', () => {
 
     await actions.clear(ctx);
     expect(replaceRowValue).toHaveBeenCalledWith(row, 'name', '');
-  });
-
-  it('右键隐藏列、删除行在真实表格上仍可用', async () => {
-    const wrapper = mountTable({
-      data: makeRows(2),
-      columns: baseColumns,
-    });
-
-    await flush();
-
-    await wrapper.find('tbody td').trigger('contextmenu', {
-      clientX: 20,
-      clientY: 20,
-    });
-    await flush();
-
-    [...document.querySelectorAll('.clarity-xtable--context-menu button')]
-      .find((button) => button.textContent.includes('隐藏此列'))
-      .click();
-    await flush();
-
-    expect(wrapper.find('thead').text()).not.toContain('名称');
-
-    await wrapper.find('tbody td').trigger('contextmenu', {
-      clientX: 20,
-      clientY: 20,
-    });
-    await flush();
-
-    const deleteGroup = [
-      ...document.querySelectorAll(
-        '.clarity-xtable--context-menu-shell:not(.clarity-xtable--context-submenu) button',
-      ),
-    ].find(
-      (button) =>
-        button.getAttribute('aria-haspopup') === 'menu' &&
-        button.textContent.includes('删除'),
-    );
-
-    deleteGroup.dispatchEvent(new MouseEvent('mouseenter', { bubbles: true }));
-    deleteGroup.click();
-    await flush();
-
-    [...document.querySelectorAll('.clarity-xtable--context-submenu button')]
-      .find((button) => button.textContent.includes('删除行'))
-      .click();
-    await flush();
-
-    const changes = wrapper.emitted('data-change') || [];
-
-    expect(changes.at(-1)?.[0].map((row) => row.id)).toEqual(['r1']);
   });
 });

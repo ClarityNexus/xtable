@@ -6,6 +6,7 @@ export const MdCheckboxStub = {
     modelValue: { type: Boolean, default: false },
     indeterminate: { type: Boolean, default: false },
     disabled: { type: Boolean, default: false },
+    size: { type: String, default: undefined },
   },
   emits: ['change'],
   setup(props, { emit }) {

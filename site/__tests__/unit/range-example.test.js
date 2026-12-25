@@ -42,7 +42,7 @@ describe('range site state', () => {
     const example = shallowMount(RangeExample, {
       global: {
         components: { 'ui-button': { render: () => h('button') } },
-        stubs: { Layout: { render: () => h('div') } },
+        stubs: { Layout: true },
       },
     });
     try {
@@ -71,7 +71,12 @@ describe('range site state', () => {
     });
     harness.api.getSelectionStats.mockReturnValue({ count: 4, sum: 30 });
     const example = shallowMount(RangeExample, {
-      global: { stubs: { Layout: { render: () => h('div') } } },
+      global: {
+        stubs: {
+          Layout: true,
+          UiButton: true,
+        },
+      },
     });
     try {
       const state = example.vm;

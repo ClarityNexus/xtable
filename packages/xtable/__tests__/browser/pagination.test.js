@@ -183,36 +183,7 @@ describe('表格分页', () => {
     expect(screen.container.querySelector('.clarity-pager')).toBeNull();
   });
 
-  it('空数据时总条数为零并禁用翻页', async () => {
-    const screen = await mountTable({
-      props: {
-        pager: true,
-        paginateSinglePage: true,
-        pageSize: 2,
-        pageSizes: [2],
-        data: [],
-        columns: [{ prop: 'name', label: 'Name' }],
-      },
-    });
-
-    await expect
-      .element(screen.getByText('共 0 条', { exact: false }))
-      .toBeVisible();
-    await expect
-      .element(screen.getByRole('button', { name: '第一页' }))
-      .toBeDisabled();
-    await expect
-      .element(screen.getByRole('button', { name: '上一页' }))
-      .toBeDisabled();
-    await expect
-      .element(screen.getByRole('button', { name: '下一页' }))
-      .toBeDisabled();
-    await expect
-      .element(screen.getByRole('button', { name: '最后一页' }))
-      .toBeDisabled();
-  });
-
-  it('没有数据时分页文字显示共 0 条和对应范围', async () => {
+  it('空数据时显示分页范围并禁用翻页', async () => {
     const screen = await mountTable({
       props: {
         pager: true,
@@ -227,6 +198,18 @@ describe('表格分页', () => {
     await expect
       .element(screen.getByText('共 0 条，显示 1 到 20 条', { exact: true }))
       .toBeVisible();
+    await expect
+      .element(screen.getByRole('button', { name: '第一页' }))
+      .toBeDisabled();
+    await expect
+      .element(screen.getByRole('button', { name: '上一页' }))
+      .toBeDisabled();
+    await expect
+      .element(screen.getByRole('button', { name: '下一页' }))
+      .toBeDisabled();
+    await expect
+      .element(screen.getByRole('button', { name: '最后一页' }))
+      .toBeDisabled();
   });
 
   it('展示当前页的分页范围文本', async () => {

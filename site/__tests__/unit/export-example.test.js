@@ -22,7 +22,10 @@ function mountExample() {
         'ui-input': { render: () => h('input') },
         'ui-button': { render: () => h('button') },
       },
-      stubs: { Layout: { render: () => h('div') } },
+      stubs: {
+        Layout: true,
+        UiSelectV2: true,
+      },
     },
   });
 }

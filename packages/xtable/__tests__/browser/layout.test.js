@@ -1,7 +1,10 @@
 import { describe, expect, it } from 'vitest';
 import { userEvent } from 'vitest/browser';
 import { h, ref } from 'vue';
-import { mountTable, mountTableWithApi } from '@claritynexus/devkit/helpers/browser/mount-table';
+import {
+  mountTable,
+  mountTableWithApi,
+} from '@claritynexus/devkit/helpers/browser/mount-table';
 
 function makeRows() {
   return [{ id: 'r1', name: '第一行' }];
@@ -20,6 +23,38 @@ function getWidth(container, key) {
 }
 
 describe('表格布局', () => {
+  it('设置高度、表头和滚动条选项后显示对应布局', async () => {
+    const screen = await mountTable({
+      props: {
+        height: 300,
+        minHeight: 100,
+        maxHeight: 400,
+        flexHeight: true,
+        scrollbarAlwaysOn: true,
+        reverseHorizontalScrollbar: true,
+        data: makeRows(),
+        columns: [{ prop: 'name', label: '名称' }],
+      },
+      attrs: { style: { width: '500px' } },
+    });
+    const grid = screen.container.querySelector('.clarity-xtable--grid');
+
+    await expect.element(grid).toHaveClass(/clarity-xtable--flex-height/);
+    await expect
+      .element(grid)
+      .toHaveClass(/clarity-xtable--scrollbar-always-on/);
+    await expect.element(grid).toHaveClass(/clarity-xtable--scrollbar-x-top/);
+    expect(grid.style.height).toBe('100%');
+    expect(grid.style.minHeight).toBe('100px');
+    expect(grid.style.maxHeight).toBe('400px');
+    await expect.element(screen.getByRole('columnheader')).toBeVisible();
+
+    await screen.rerender({ showHeader: false });
+    await expect
+      .element(screen.getByRole('columnheader'))
+      .not.toBeInTheDocument();
+  });
+
   it('按真实容器尺寸解析列宽和 CSS 变量', async () => {
     const screen = await mountTableWithApi({
       props: {

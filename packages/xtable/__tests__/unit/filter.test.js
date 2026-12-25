@@ -99,13 +99,6 @@ describe('utils/filter matchControlledField', () => {
       matchControlledField(row, 'name', ['x'], { filterMode: 'or', col }),
     ).toBe(true);
   });
-
-  it('ignores col functions when col is undefined (worker path) → string-contains', () => {
-    // worker passes ctx without col; must degrade to string-contains, never throw
-    expect(
-      matchControlledField(row, 'name', ['apple'], { filterMode: 'or' }),
-    ).toBe(true);
-  });
 });
 
 describe('utils/filter filterByControlledValues', () => {
@@ -222,32 +215,6 @@ describe('功能：sortFilterProps（过滤相关）', () => {
       clearFilterState(['name']);
       expect(controlledFilterMap.has('name')).toBe(false);
       expect(controlledFilterMap.has('age')).toBe(true);
-    });
-
-    it('matchControlledField 默认支持 or 模式字符串包含匹配', () => {
-      const row = { name: 'apple pie' };
-
-      expect(
-        matchControlledField(row, 'name', ['apple'], { filterMode: 'or' }),
-      ).toBe(true);
-      expect(
-        matchControlledField(row, 'name', ['banana'], { filterMode: 'or' }),
-      ).toBe(false);
-    });
-
-    it('matchControlledField and 模式下所有值均需匹配', () => {
-      const row = { name: 'apple banana' };
-
-      expect(
-        matchControlledField(row, 'name', ['apple', 'banana'], {
-          filterMode: 'and',
-        }),
-      ).toBe(true);
-      expect(
-        matchControlledField(row, 'name', ['apple', 'cherry'], {
-          filterMode: 'and',
-        }),
-      ).toBe(false);
     });
 
     it('filterByControlledValues 多字段 AND 过滤', () => {

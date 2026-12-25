@@ -87,10 +87,6 @@ describe('bucketColumns 右固定列顺序', () => {
     );
     // 期望：左固定L → spacer(A) → B → 右固定R（R虽在数组中部，仍正确移到末尾）
     expect(keys).toEqual(['L', '_spacer_', 'B', 'R']);
-    // 确认右固定R在spacer之后
-    const rIdx = keys.indexOf('R');
-    const spacerIdx = keys.indexOf('_spacer_');
-    expect(rIdx).toBeGreaterThan(spacerIdx);
   });
 
   it('无被滚过列时不插入 spacer，右固定列仍在末尾', () => {
@@ -124,10 +120,6 @@ describe('bucketColumns 右固定列顺序', () => {
     );
     // 左固定L → spacer(N) → R1 → R2
     expect(keys).toEqual(['L', '_spacer_', 'R1', 'R2']);
-    // 确保 R1 在 R2 之前（保持原始相对顺序）
-    const r1Idx = keys.indexOf('R1');
-    const r2Idx = keys.indexOf('R2');
-    expect(r1Idx).toBeLessThan(r2Idx);
   });
 });
 

@@ -1,4 +1,3 @@
-import { h } from 'vue';
 import { shallowMount, flushPromises } from '@vue/test-utils';
 import ExceptionBoard from '../../src/scenes/exception-board.vue';
 import DocLine from '../../src/scenes/doc-line.vue';
@@ -27,7 +26,12 @@ describe('scene action entry locks', () => {
           }),
       );
       const wrapper = shallowMount(component, {
-        global: { stubs: { Layout: { render: () => h('div') } } },
+        global: {
+          stubs: {
+            Layout: true,
+            UiButton: true,
+          },
+        },
       });
       try {
         const vm = wrapper.vm;
@@ -119,7 +123,12 @@ describe('scene action entry locks', () => {
 
   it('guards pivot callbacks during computation and after computation errors', async () => {
     const wrapper = shallowMount(PivotAsk, {
-      global: { stubs: { Layout: { render: () => h('div') } } },
+      global: {
+        stubs: {
+          Layout: true,
+          UiButton: true,
+        },
+      },
     });
     try {
       await flushPromises();

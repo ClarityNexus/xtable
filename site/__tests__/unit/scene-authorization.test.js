@@ -1,4 +1,3 @@
-import { h } from 'vue';
 import { shallowMount, flushPromises } from '@vue/test-utils';
 import { createExceptionViewPlan } from '@claritynexus/manufacturing-scenes';
 import ExceptionBoard from '../../src/scenes/exception-board.vue';
@@ -19,7 +18,12 @@ describe('manufacturing host action authorization', () => {
     'rejects unregistered %s actions before state changes or audit',
     async (name, component) => {
       const wrapper = shallowMount(component, {
-        global: { stubs: { Layout: { render: () => h('div') } } },
+        global: {
+          stubs: {
+            Layout: true,
+            UiButton: true,
+          },
+        },
       });
       try {
         await flushPromises();
@@ -71,7 +75,12 @@ describe('manufacturing host action authorization', () => {
     'permits every registered %s template and its rollback',
     async (name, component) => {
       const wrapper = shallowMount(component, {
-        global: { stubs: { Layout: { render: () => h('div') } } },
+        global: {
+          stubs: {
+            Layout: true,
+            UiButton: true,
+          },
+        },
       });
       try {
         await flushPromises();

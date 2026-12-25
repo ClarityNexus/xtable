@@ -1,4 +1,4 @@
-import { nextTick, h } from 'vue';
+import { nextTick } from 'vue';
 import { shallowMount, flushPromises } from '@vue/test-utils';
 import DocLine from '../../src/scenes/doc-line.vue';
 
@@ -10,7 +10,10 @@ vi.mock('../../src/scenes/audit-store', () => ({
 function mountScene() {
   return shallowMount(DocLine, {
     global: {
-      stubs: { Layout: { render: () => h('div') } },
+      stubs: {
+        Layout: true,
+        UiButton: true,
+      },
     },
   });
 }

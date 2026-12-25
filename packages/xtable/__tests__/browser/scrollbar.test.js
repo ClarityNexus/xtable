@@ -1,6 +1,9 @@
 import { describe, expect, it } from 'vitest';
 import { userEvent } from 'vitest/browser';
-import { mountTable } from '@claritynexus/devkit/helpers/browser/mount-table';
+import {
+  mountTable,
+  mountTableWithApi,
+} from '@claritynexus/devkit/helpers/browser/mount-table';
 
 const SCROLLBAR = {
   vTrack: '.clarity-xtable--scrollbar-v-track',
@@ -62,6 +65,37 @@ async function waitForTracks(container) {
 }
 
 describe('表格滚动条', () => {
+  it('调用公开滚动方法后表体移动到指定位置', async () => {
+    const screen = await mountTableWithApi({
+      props: {
+        pager: false,
+        height: 220,
+        data: makeRows(24),
+        columns: wideColumns(),
+      },
+      attrs: { style: { width: '640px' } },
+    });
+    const body = screen.container.querySelector(
+      '.clarity-xtable--body-wrapper',
+    );
+
+    await expect
+      .poll(() => body.scrollHeight - body.clientHeight)
+      .toBeGreaterThan(1);
+    await expect
+      .poll(() => body.scrollWidth - body.clientWidth)
+      .toBeGreaterThan(1);
+
+    screen.tableRef.value.setScrollTop(120);
+    screen.tableRef.value.setScrollLeft(120);
+    await expect
+      .poll(() => [body.scrollTop, body.scrollLeft])
+      .toEqual([120, 120]);
+
+    screen.tableRef.value.scrollTo(0, 0);
+    await expect.poll(() => [body.scrollTop, body.scrollLeft]).toEqual([0, 0]);
+  });
+
   it('内容超出表格时显示滚动条，滚动后表头和滑块同步', async () => {
     const { container } = await mountScrollableTable();
 
