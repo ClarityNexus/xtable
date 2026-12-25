@@ -1,6 +1,7 @@
 {
   "git.autoRepositoryDetection": "subFolders",
   "git.repositoryScanMaxDepth": 3,
+  "scm.alwaysShowRepositories": true,
   "terminal.integrated.automationProfile.osx": {
     "path": "/bin/zsh",
     "args": ["-l", "-i"]
