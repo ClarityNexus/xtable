@@ -22,7 +22,7 @@ pnpm --filter @claritynexus/site preview
 
 顶栏「文档」打开 `/docs/overview`，支持搜索、章节导航、代码复制和示例跳转。
 
-指南与 API 直接读取各包 README，接入路线位于 `src/docs/overview.md`。站点仅公开许可说明与 CXCPL 全文（`/docs/licensing`、`/docs/cxcpl`）；价目、订单与 License Key 操作留在仓库 `docs/`，不挂站点。新增页面在 `src/docs/index.js` 登记来源与对应示例。
+`/docs/overview` 提供安装、注册和第一张表的完整代码。入门教程位于 `src/docs/guide-*.md`。指南与 API 直接读取各包 README。站点仅公开许可说明与 CXCPL 全文（`/docs/licensing`、`/docs/cxcpl`）；价目、订单与 License Key 操作留在仓库 `docs/`，不挂站点。新增页面在 `src/docs/index.js` 登记来源与对应示例。
 
 ## GitHub Pages
 

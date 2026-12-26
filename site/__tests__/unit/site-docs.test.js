@@ -47,8 +47,11 @@ describe('documentation', () => {
 
   it('renders code as text, generates headings and filters documentation', async () => {
     const wrapper = mount(SiteDocs);
-    expect(wrapper.find('.docs-article h1').text()).toBe('XTable 文档');
-    expect(wrapper.find('.docs-code').exists()).toBe(false);
+    expect(wrapper.find('.docs-article h1').text()).toBe('快速上手');
+    expect(wrapper.find('.docs-code').exists()).toBe(true);
+    expect(wrapper.find('.docs-article').text()).toContain(
+      'app.use(uiAdapter)',
+    );
     expect(
       decodeURI(
         wrapper
@@ -62,8 +65,11 @@ describe('documentation', () => {
     expect(wrapper.find('[aria-label="文档目录"]').text()).toContain(
       '包装分档与目录',
     );
+    expect(wrapper.find('[aria-label="文档目录"]').text()).toContain(
+      '第一张表',
+    );
     expect(wrapper.find('[aria-label="本页章节"]').text()).toContain(
-      '接入路线',
+      '安装',
     );
     await wrapper.find('input').setValue('无匹配文档xyz');
     expect(wrapper.find('.docs-empty').exists()).toBe(true);
@@ -96,7 +102,7 @@ describe('documentation', () => {
     expect(wrapper.find('.docs-toc').exists()).toBe(false);
     await wrapper.setProps({ pageId: 'overview' });
     expect(wrapper.find('[aria-label="本页章节"]').text()).toContain(
-      '接入路线',
+      '安装',
     );
     wrapper.unmount();
   });

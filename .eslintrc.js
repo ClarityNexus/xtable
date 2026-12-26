@@ -226,6 +226,22 @@ module.exports = {
                     'site/src/docs/overview.md',
                   ),
                 ],
+                ...[
+                  'guide-start',
+                  'guide-pager',
+                  'guide-selection',
+                  'guide-edit',
+                  'guide-virtual',
+                  'guide-tree',
+                  'guide-remote',
+                  'guide-plugins',
+                ].map((name) => [
+                  `./${name}.md?raw`,
+                  require('path').resolve(
+                    __dirname,
+                    `site/src/docs/${name}.md`,
+                  ),
+                ]),
                 [
                   './licensing.md?raw',
                   require('path').resolve(

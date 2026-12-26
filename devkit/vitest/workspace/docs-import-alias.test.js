@@ -14,6 +14,10 @@ describe('documentation import aliases', () => {
     const result = resolver.resolve('./overview.md?raw', file, config);
     expect(result.found).toBe(true);
     expect(result.path).toBe(resolve('site/src/docs/overview.md'));
+    expect(resolver.resolve('./guide-start.md?raw', file, config)).toEqual({
+      found: true,
+      path: resolve('site/src/docs/guide-start.md'),
+    });
   });
 
   it('rejects missing raw imports instead of suppressing resolution errors', () => {

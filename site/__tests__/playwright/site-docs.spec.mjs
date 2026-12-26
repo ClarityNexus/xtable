@@ -61,14 +61,16 @@ test('homepage start panel keeps dark code chrome and step switching', async ({
   await expect(screen).toHaveCSS('background-color', 'rgb(10, 10, 10)');
   await expect(screen.locator('.site-code-label')).toHaveText('pnpm');
   const panel = page.locator('.site-start-panel.is-on');
-  await expect(panel).toHaveText('pnpm add @claritynexus/xtable');
+  await expect(panel).toHaveText(
+    'pnpm add @claritynexus/xtable@trial @claritynexus/shared@trial @claritynexus/ui-element-plus@trial vue@^3.5.42 vue-i18n@^11.4.22 element-plus@^2.14.7',
+  );
   await page
     .locator('#register')
     .getByRole('button', { name: '注册', exact: true })
     .click();
   await expect(screen.locator('.site-code-label')).toHaveText('main.js');
   await expect(page.locator('.site-start-panel.is-on')).toContainText(
-    'app.use(ClarityXTable)',
+    'app.use(uiAdapter)',
   );
   await expect(
     page.locator('#install').getByRole('button', { name: '安装', exact: true }),
@@ -356,7 +358,7 @@ test('skip navigation preserves routes and example changes survive refresh', asy
 
 test('invalid identifiers fall back without crashing', async ({ page }) => {
   await page.goto('/docs/unknown');
-  await expect(page.locator('.docs-article h1')).toHaveText('XTable 文档');
+  await expect(page.locator('.docs-article h1')).toHaveText('快速上手');
   await page.goto('/demos/unknown');
   await expect(
     page.getByRole('tab', { name: '基础', exact: true }),
@@ -378,8 +380,8 @@ test('search focus stays inside the sidebar without a clipped outer ring', async
   await search.fill('@claritynexus/plugin-pivot');
   await expect(search).toHaveValue('@claritynexus/plugin-pivot');
   await search.fill('');
-  // 11 核心/插件页 + 2 许可页 + 专业插件组「包装分档」入口
-  await expect(page.locator('.docs-sidebar nav a')).toHaveCount(14);
+  // 快速上手 + 8 篇入门教程 + 核心/插件/场景页 + 2 许可页 + 专业插件组「包装分档」入口
+  await expect(page.locator('.docs-sidebar nav a')).toHaveCount(22);
 });
 
 test('all documentation pages render with working local chapter links', async ({
@@ -433,7 +435,7 @@ test('docs support deep links, search, chapter navigation and example handoff', 
   const errors = [];
   page.on('pageerror', (error) => errors.push(error.message));
   await page.goto('/docs/overview');
-  await expect(page.locator('.docs-article h1')).toHaveText('XTable 文档');
+  await expect(page.locator('.docs-article h1')).toHaveText('快速上手');
   await page.getByRole('searchbox', { name: '搜索文档' }).fill('无匹配文档xyz');
   const viewExample = page.locator('.docs-context').getByRole('button', {
     name: '查看示例',
@@ -488,7 +490,7 @@ test('header opens docs and clipboard controls copy the original source', async 
     .getByRole('navigation', { name: '网站导航' })
     .getByRole('link', { name: '文档', exact: true })
     .click();
-  await expect(page.locator('.docs-article h1')).toHaveText('XTable 文档');
+  await expect(page.locator('.docs-article h1')).toHaveText('快速上手');
   await page.getByRole('link', { name: '核心快速开始', exact: true }).click();
   const code = page.locator('.docs-code').filter({
     has: page.locator('code').filter({ hasText: 'tableRef' }),

@@ -1,5 +1,10 @@
 <script setup>
 import { computed, onBeforeUnmount, ref } from 'vue';
+import {
+  CORE_INSTALL_CMD,
+  CORE_REGISTER_CODE,
+  CORE_TABLE_CODE,
+} from '../docs/snippets';
 import { siteHref } from '../hooks/site-route';
 
 const stackblitzHref = siteHref('/stackblitz/');
@@ -10,33 +15,22 @@ const blocks = [
     id: 'install',
     title: '安装',
     label: 'pnpm',
-    desc: '用包管理器安装组件与样式依赖，一条命令即可接入。',
-    code: 'pnpm add @claritynexus/xtable',
+    desc: '一并安装核心、共享包、UI 适配包和运行时依赖。',
+    code: CORE_INSTALL_CMD,
   },
   {
     id: 'register',
     title: '注册',
     label: 'main.js',
-    desc: '在应用入口引入样式，并注册 ClarityXTable 插件。',
-    code: `import { createApp } from 'vue';
-import ClarityXTable from '@claritynexus/xtable';
-import '@claritynexus/xtable/es/index.css';
-
-const app = createApp(App);
-
-app.use(ClarityXTable);`,
+    desc: '在应用入口注册 UI 适配器、国际化和样式。关闭分页也需要适配器。',
+    code: CORE_REGISTER_CODE,
   },
   {
     id: 'minimal',
     title: '基础用法',
     label: 'App.vue',
-    desc: '传入列配置与数据源，设置高度即可渲染表格。',
-    code: `<clarity-xtable
-  row-key="id"
-  :columns="columns"
-  :data="data"
-  height="480"
-/>`,
+    desc: '传入列配置、数据源和稳定行键，设置高度即可渲染表格。',
+    code: CORE_TABLE_CODE,
   },
 ];
 

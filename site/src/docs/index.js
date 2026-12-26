@@ -11,6 +11,14 @@ import {
   manufacturing,
 } from '@clarity-site/optional-docs';
 import overview from './overview.md?raw';
+import guideStart from './guide-start.md?raw';
+import guidePager from './guide-pager.md?raw';
+import guideSelection from './guide-selection.md?raw';
+import guideEdit from './guide-edit.md?raw';
+import guideVirtual from './guide-virtual.md?raw';
+import guideTree from './guide-tree.md?raw';
+import guideRemote from './guide-remote.md?raw';
+import guidePlugins from './guide-plugins.md?raw';
 import licensing from './licensing.md?raw';
 import cxcpl from './cxcpl.md?raw';
 
@@ -19,10 +27,74 @@ const repository = 'https://github.com/ClarityNexus/xtable/blob/main/';
 export const docPages = [
   {
     id: 'overview',
-    title: '文档概览',
+    title: '快速上手',
     group: '开始使用',
     content: overview,
     source: 'site/src/docs/overview.md',
+  },
+  {
+    id: 'guide-start',
+    title: '第一张表',
+    group: '入门教程',
+    content: guideStart,
+    source: 'site/src/docs/guide-start.md',
+    demo: 'data',
+  },
+  {
+    id: 'guide-pager',
+    title: '分页、排序与筛选',
+    group: '入门教程',
+    content: guidePager,
+    source: 'site/src/docs/guide-pager.md',
+    demo: 'sort',
+  },
+  {
+    id: 'guide-selection',
+    title: '行选择',
+    group: '入门教程',
+    content: guideSelection,
+    source: 'site/src/docs/guide-selection.md',
+    demo: 'selection',
+  },
+  {
+    id: 'guide-edit',
+    title: '单元格编辑与校验',
+    group: '入门教程',
+    content: guideEdit,
+    source: 'site/src/docs/guide-edit.md',
+    demo: 'edit',
+  },
+  {
+    id: 'guide-virtual',
+    title: '虚拟滚动',
+    group: '入门教程',
+    content: guideVirtual,
+    source: 'site/src/docs/guide-virtual.md',
+    demo: 'virtual',
+  },
+  {
+    id: 'guide-tree',
+    title: '树形数据',
+    group: '入门教程',
+    content: guideTree,
+    source: 'site/src/docs/guide-tree.md',
+    demo: 'tree',
+  },
+  {
+    id: 'guide-remote',
+    title: '远程分页',
+    group: '入门教程',
+    content: guideRemote,
+    source: 'site/src/docs/guide-remote.md',
+    demo: 'sort',
+  },
+  {
+    id: 'guide-plugins',
+    title: '注册插件',
+    group: '入门教程',
+    content: guidePlugins,
+    source: 'site/src/docs/guide-plugins.md',
+    demo: 'export',
   },
   {
     id: 'licensing',

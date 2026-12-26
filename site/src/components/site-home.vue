@@ -1,6 +1,7 @@
 <script setup>
 import { nextTick, onBeforeUnmount, onMounted, ref } from 'vue';
 import { ClarityXTable } from '@claritynexus/xtable';
+import { CORE_INSTALL_CMD } from '../docs/snippets';
 import { siteHref } from '../hooks/site-route';
 import SiteStart from './site-start.vue';
 import SiteFeatureIcon from './site-feature-icon';
@@ -94,7 +95,7 @@ const renderedCount = ref(0);
 
 const installCopied = ref(false);
 
-const installCmd = 'pnpm add @claritynexus/xtable';
+const installCmd = CORE_INSTALL_CMD;
 
 const coreFeatures = [
   {
