@@ -705,6 +705,7 @@ onBeforeUnmount(() => {
         <button
           type="button"
           class="site-brand"
+          aria-label="XTable"
           @click="openHome"
         >
           <span
@@ -715,111 +716,119 @@ onBeforeUnmount(() => {
           </span>
           <span class="site-brand-name">XTable</span>
         </button>
-        <nav
-          class="site-top-nav"
-          aria-label="网站导航"
-        >
-          <a
-            :href="siteHref('/docs/overview')"
-            :aria-current="page === 'docs' ? 'page' : undefined"
+        <div class="site-header-end">
+          <nav
+            class="site-top-nav"
+            aria-label="网站导航"
           >
-            文档
-          </a>
-          <a
-            :href="siteHref('/plugins')"
-            :aria-current="page === 'plugins' ? 'page' : undefined"
-          >
-            插件
-          </a>
-          <a
-            :href="siteHref(`/demos/${currentDemo}`)"
-            :aria-current="page === 'examples' ? 'page' : undefined"
-          >
-            示例
-          </a>
-        </nav>
-        <a
-          class="site-gh"
-          :href="GH_URL"
-          target="_blank"
-          rel="noopener noreferrer"
-          :aria-label="`GitHub，${starLabel}`"
-        >
-          <span
-            class="site-gh-icon"
-            aria-hidden="true"
-          >
-            <svg
-              class="site-gh-mark"
-              viewBox="0 0 16 16"
-              aria-hidden="true"
+            <a
+              :href="siteHref('/docs/overview')"
+              :aria-current="page === 'docs' ? 'page' : undefined"
             >
-              <path
-                fill="currentColor"
-                d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27s1.36.09 2 .27c1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.01 8.01 0 0 0 16 8c0-4.42-3.58-8-8-8"
-              />
-            </svg>
-            <svg
-              class="site-gh-star"
-              viewBox="0 0 800 800"
-              fill="currentColor"
-              aria-hidden="true"
+              文档
+            </a>
+            <a
+              :href="siteHref('/plugins')"
+              :aria-current="page === 'plugins' ? 'page' : undefined"
             >
-              <path
-                d="M305.105 180.279C347.327 104.538 368.437 66.6667 400 66.6667C431.563 66.6667 452.673 104.537 494.893 180.279L505.817 199.874C517.817 221.398 523.813 232.16 533.17 239.26C542.523 246.361 554.17 248.997 577.47 254.268L598.683 259.068C680.67 277.619 721.667 286.894 731.42 318.258C741.173 349.62 713.227 382.303 657.33 447.663L642.87 464.573C626.987 483.147 619.043 492.433 615.47 503.923C611.9 515.413 613.1 527.803 615.5 552.587L617.687 575.147C626.137 662.353 630.363 705.957 604.83 725.34C579.293 744.723 540.91 727.05 464.143 691.707L444.283 682.56C422.47 672.517 411.563 667.493 400 667.493C388.437 667.493 377.53 672.517 355.717 682.56L335.857 691.707C259.089 727.05 220.706 744.723 195.172 725.34C169.637 705.957 173.863 662.353 182.313 575.147L184.499 552.587C186.901 527.803 188.102 515.413 184.529 503.923C180.956 492.433 173.014 483.147 157.131 464.573L142.67 447.663C86.7749 382.303 58.8272 349.62 68.5806 318.258C78.3339 286.894 119.329 277.619 201.318 259.068L222.53 254.268C245.828 248.997 257.478 246.361 266.831 239.26C276.185 232.16 282.184 221.398 294.182 199.874L305.105 180.279Z"
-              />
-            </svg>
-            <i
-              class="site-gh-spark is-s1"
+              插件
+            </a>
+            <a
+              :href="siteHref(`/demos/${currentDemo}`)"
+              :aria-current="page === 'examples' ? 'page' : undefined"
+            >
+              示例
+            </a>
+          </nav>
+          <a
+            class="site-gh"
+            :href="GH_URL"
+            target="_blank"
+            rel="noopener noreferrer"
+            :aria-label="`GitHub，${starLabel}`"
+          >
+            <span
+              class="site-gh-icon"
               aria-hidden="true"
             >
               <svg
-                viewBox="0 0 24 24"
-                fill="currentColor"
+                class="site-gh-mark"
+                viewBox="0 0 16 16"
+                aria-hidden="true"
               >
                 <path
-                  d="M12 0l2.5 9.5L24 12l-9.5 2.5L12 24l-2.5-9.5L0 12l9.5-2.5L12 0z"
+                  fill="currentColor"
+                  d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27s1.36.09 2 .27c1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.01 8.01 0 0 0 16 8c0-4.42-3.58-8-8-8"
                 />
               </svg>
-            </i>
-            <i
-              class="site-gh-spark is-s2"
+              <svg
+                class="site-gh-star"
+                viewBox="0 0 800 800"
+                fill="currentColor"
+                aria-hidden="true"
+              >
+                <path
+                  d="M305.105 180.279C347.327 104.538 368.437 66.6667 400 66.6667C431.563 66.6667 452.673 104.537 494.893 180.279L505.817 199.874C517.817 221.398 523.813 232.16 533.17 239.26C542.523 246.361 554.17 248.997 577.47 254.268L598.683 259.068C680.67 277.619 721.667 286.894 731.42 318.258C741.173 349.62 713.227 382.303 657.33 447.663L642.87 464.573C626.987 483.147 619.043 492.433 615.47 503.923C611.9 515.413 613.1 527.803 615.5 552.587L617.687 575.147C626.137 662.353 630.363 705.957 604.83 725.34C579.293 744.723 540.91 727.05 464.143 691.707L444.283 682.56C422.47 672.517 411.563 667.493 400 667.493C388.437 667.493 377.53 672.517 355.717 682.56L335.857 691.707C259.089 727.05 220.706 744.723 195.172 725.34C169.637 705.957 173.863 662.353 182.313 575.147L184.499 552.587C186.901 527.803 188.102 515.413 184.529 503.923C180.956 492.433 173.014 483.147 157.131 464.573L142.67 447.663C86.7749 382.303 58.8272 349.62 68.5806 318.258C78.3339 286.894 119.329 277.619 201.318 259.068L222.53 254.268C245.828 248.997 257.478 246.361 266.831 239.26C276.185 232.16 282.184 221.398 294.182 199.874L305.105 180.279Z"
+                />
+              </svg>
+              <i
+                class="site-gh-spark is-s1"
+                aria-hidden="true"
+              >
+                <svg
+                  viewBox="0 0 24 24"
+                  fill="currentColor"
+                >
+                  <path
+                    d="M12 0l2.5 9.5L24 12l-9.5 2.5L12 24l-2.5-9.5L0 12l9.5-2.5L12 0z"
+                  />
+                </svg>
+              </i>
+              <i
+                class="site-gh-spark is-s2"
+                aria-hidden="true"
+              >
+                <svg
+                  viewBox="0 0 24 24"
+                  fill="currentColor"
+                >
+                  <path
+                    d="M12 0l2.5 9.5L24 12l-9.5 2.5L12 24l-2.5-9.5L0 12l9.5-2.5L12 0z"
+                  />
+                </svg>
+              </i>
+            </span>
+            <span class="site-gh-label">GitHub</span>
+            <span
+              class="site-gh-rule"
               aria-hidden="true"
+            ></span>
+            <span class="site-gh-count">{{ starLabel }}</span>
+          </a>
+          <div class="site-header-tools">
+            <button
+              type="button"
+              class="site-search-open"
+              aria-label="搜索文档与 API"
+              @click="searchOpen = true"
             >
               <svg
-                viewBox="0 0 24 24"
-                fill="currentColor"
+                class="site-search-open-icon"
+                viewBox="0 0 16 16"
+                aria-hidden="true"
               >
-                <path
-                  d="M12 0l2.5 9.5L24 12l-9.5 2.5L12 24l-2.5-9.5L0 12l9.5-2.5L12 0z"
+                <circle
+                  cx="7"
+                  cy="7"
+                  r="4.2"
                 />
+                <path d="M10.2 10.2 13.4 13.4" />
               </svg>
-            </i>
-          </span>
-          <span class="site-gh-label">GitHub</span>
-          <span class="site-gh-count">{{ starLabel }}</span>
-        </a>
-        <button
-          type="button"
-          class="site-search-open"
-          aria-label="搜索文档与 API"
-          @click="searchOpen = true"
-        >
-          <svg
-            class="site-search-open-icon"
-            viewBox="0 0 16 16"
-            aria-hidden="true"
-          >
-            <circle
-              cx="7"
-              cy="7"
-              r="4.2"
-            />
-            <path d="M10.2 10.2 13.4 13.4" />
-          </svg>
-          <span class="site-search-open-label">搜索文档</span>
-          <kbd class="site-search-open-key">{{ searchShortcut }}</kbd>
-        </button>
+              <span class="site-search-open-label">搜索文档</span>
+              <kbd class="site-search-open-key">{{ searchShortcut }}</kbd>
+            </button>
+          </div>
+        </div>
       </div>
     </header>
 

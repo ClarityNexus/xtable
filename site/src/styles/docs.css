@@ -18,6 +18,10 @@
   transition: color 160ms var(--m-ease);
 }
 
+.site-top-nav a:last-child {
+  padding-right: 4px;
+}
+
 .site-top-nav a::after {
   position: absolute;
   bottom: 0;
@@ -742,6 +746,10 @@
   .site-top-nav a {
     padding: 0 7px;
     font-size: 13px;
+  }
+
+  .site-top-nav a:last-child {
+    padding-right: 2px;
   }
 
   .docs-context button,

@@ -268,6 +268,10 @@ test('home, documentation and examples share header and content widths', async (
   await page.route('https://fonts.googleapis.com/**', (route) =>
     route.fulfill({ contentType: 'text/css', body: '' }),
   );
+  await page.route(
+    'https://api.github.com/repos/ClarityNexus/xtable',
+    (route) => route.fulfill({ json: { stargazers_count: 43 } }),
+  );
   const headers = [];
   for (const route of ['', 'docs/overview', 'demos/data']) {
     await page.goto(route ? `/${route}` : '/');
