@@ -1,6 +1,7 @@
 <script setup>
 import { navigateSite, siteHref } from '../hooks/site-route';
 import SiteMarkIcon from './site-mark-icon.vue';
+import SiteWordmark from './site-wordmark.vue';
 import SiteFootMark from './site-foot-mark.vue';
 
 const GH_URL = 'https://github.com/ClarityNexus/xtable';
@@ -108,7 +109,7 @@ const columns = [
             >
               <SiteMarkIcon />
             </span>
-            <span class="site-foot-logo-name">XTable</span>
+            <SiteWordmark />
           </a>
           <p class="site-foot-tagline">
             High-performance Vue 3 table runtime.

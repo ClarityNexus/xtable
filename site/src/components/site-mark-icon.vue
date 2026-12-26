@@ -81,9 +81,28 @@ const maskId = `site-mark-grid-${useId()}`;
       height="14.6"
       rx="2.45"
     />
+    <rect
+      class="site-mark-draw is-back"
+      x="6.7"
+      y="1.9"
+      width="14.6"
+      height="14.6"
+      rx="2.45"
+      pathLength="100"
+    />
+    <rect
+      class="site-mark-glow is-back"
+      x="6.7"
+      y="1.9"
+      width="14.6"
+      height="14.6"
+      rx="2.45"
+      pathLength="100"
+    />
 
     <!-- 实心表格（不含右下格） -->
     <rect
+      class="site-mark-front"
       x="2.5"
       y="5.4"
       width="14.8"
@@ -91,9 +110,33 @@ const maskId = `site-mark-grid-${useId()}`;
       rx="2.45"
       :mask="`url(#${maskId})`"
     />
+    <rect
+      class="site-mark-draw is-front"
+      x="2.5"
+      y="5.4"
+      width="14.8"
+      height="16"
+      rx="2.45"
+      pathLength="100"
+    />
+    <path
+      class="site-mark-draw is-grid"
+      d="M2.5 9.825h14.8M2.5 15.725h14.8M7.575 10.1v11.3M12.375 10.1v11.3"
+      pathLength="100"
+    />
+    <rect
+      class="site-mark-glow is-front"
+      x="2.5"
+      y="5.4"
+      width="14.8"
+      height="16"
+      rx="2.45"
+      pathLength="100"
+    />
 
     <!-- 表头强调短条：在表头带内水平居中 -->
     <rect
+      class="site-mark-accent"
       data-mark-accent
       x="6.65"
       y="6.55"
@@ -104,6 +147,7 @@ const maskId = `site-mark-grid-${useId()}`;
 
     <!-- 右下选中格：贴合挖空槽，仅外下角跟随表体圆角 -->
     <path
+      class="site-mark-cell"
       data-mark-accent
       data-mark-cell
       d="M12.65 16h4.65v2.95a2.45 2.45 0 0 1-2.45 2.45H12.65Z"

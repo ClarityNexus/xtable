@@ -34,6 +34,7 @@ import Slot from './components/slot.vue';
 import SiteHome from './components/site-home.vue';
 import SiteFoot from './components/site-foot.vue';
 import SiteMarkIcon from './components/site-mark-icon.vue';
+import SiteWordmark from './components/site-wordmark.vue';
 import SiteSearch from './components/site-search.vue';
 import { useSite } from './hooks/use-site';
 import {
@@ -714,7 +715,7 @@ onBeforeUnmount(() => {
           >
             <SiteMarkIcon />
           </span>
-          <span class="site-brand-name">XTable</span>
+          <SiteWordmark animated />
         </button>
         <div class="site-header-end">
           <nav
