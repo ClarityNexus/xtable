@@ -5,6 +5,7 @@ packages:
   - 'devkit'
 catalog:
   '@vitest/browser-playwright': 5.1.2
+  vite: 8.4.6
   vitest: 5.1.2
   vitest-browser-vue: 3.1.0
 overrides:

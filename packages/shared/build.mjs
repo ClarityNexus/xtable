@@ -36,7 +36,7 @@ for (const format of ['es', 'cjs']) {
       outDir: `${root}${format}`,
       lib: { entry: entries, formats: [format] },
       sourcemap: true,
-      rollupOptions: {
+      rolldownOptions: {
         // CJS 内联 ESM-only 依赖（lodash-es / @vueuse/*），避免 require() 触发 ERR_REQUIRE_ESM
         external: (id) =>
           (format === 'es' ||
@@ -71,7 +71,7 @@ await build({
       formats: ['umd'],
       fileName: () => 'index.js',
     },
-    rollupOptions: {
+    rolldownOptions: {
       external: ['vue', '@vueuse/core', 'vue-i18n'],
       output: {
         globals: {

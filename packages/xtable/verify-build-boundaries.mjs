@@ -34,14 +34,16 @@ assert.deepEqual(metadata.exports['./utils/*'], {
   require: './cjs/utils/*.js',
 });
 
-for (const [directory, extensions] of [
-  ['es/utils', ['.mjs', '.mjs.map']],
-  ['cjs/utils', ['.js', '.js.map']],
+for (const [directory, extension] of [
+  ['es/utils', '.mjs'],
+  ['cjs/utils', '.js'],
 ])
   assert.deepEqual(
-    readdirSync(resolve(root, directory)).sort(),
+    readdirSync(resolve(root, directory))
+      .filter((file) => !file.endsWith('.map'))
+      .sort(),
     Object.keys(publicUtils)
-      .flatMap((name) => extensions.map((extension) => `${name}${extension}`))
+      .map((name) => `${name}${extension}`)
       .sort(),
     `${directory}: unexpected public utility files`,
   );

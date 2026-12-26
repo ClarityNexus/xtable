@@ -22,11 +22,11 @@ export async function loadBenchmarkSource(sourceUrl) {
     build: {
       write: false,
       ssr: fileURLToPath(sourceUrl),
-      rollupOptions: {
+      rolldownOptions: {
         external: ['vue'],
         output: {
           format: 'es',
-          inlineDynamicImports: true,
+          codeSplitting: false,
           paths: (id) => pathToFileURL(require.resolve(id)).href,
         },
       },
