@@ -34,6 +34,7 @@ import Slot from './components/slot.vue';
 import SiteHome from './components/site-home.vue';
 import SiteFoot from './components/site-foot.vue';
 import SiteMarkIcon from './components/site-mark-icon.vue';
+import SiteSearch from './components/site-search.vue';
 import { useSite } from './hooks/use-site';
 import {
   navigateSite,
@@ -226,6 +227,12 @@ const GH_URL = `https://github.com/${GH_REPO}`;
 
 const starLabel = ref('Star');
 
+const searchShortcut =
+  typeof navigator !== 'undefined' &&
+  /Mac|iPhone|iPad|iPod/.test(navigator.userAgent)
+    ? '⌘K'
+    : 'Ctrl K';
+
 const page = ref('home');
 
 const docPage = ref('overview');
@@ -247,6 +254,8 @@ let barObserver;
 const mainScroll = ref(null);
 
 const shellScrolled = ref(false);
+
+const searchOpen = ref(false);
 
 /** 主滚动区滚动进度，驱动顶栏与英雄区过渡 */
 let shellScrollRaf = 0;
@@ -636,8 +645,24 @@ watch(docPage, () => {
   if (page.value === 'docs' && mainScroll.value) mainScroll.value.scrollTop = 0;
 });
 
+/**
+ * 打开全局文档搜索
+ * @param {KeyboardEvent} event 键盘事件
+ */
+function onSearchHotkey(event) {
+  if ((event.metaKey || event.ctrlKey) && event.key.toLowerCase() === 'k') {
+    event.preventDefault();
+    searchOpen.value = true;
+
+    return;
+  }
+
+  if (event.key === 'Escape' && searchOpen.value) searchOpen.value = false;
+}
+
 onMounted(() => {
   window.addEventListener('popstate', syncRoute);
+  window.addEventListener('keydown', onSearchHotkey);
   barObserver = new ResizeObserver(() => syncDemoChrome());
 
   window.addEventListener('resize', syncDemoChrome);
@@ -649,6 +674,7 @@ onMounted(() => {
 
 onBeforeUnmount(() => {
   window.removeEventListener('popstate', syncRoute);
+  window.removeEventListener('keydown', onSearchHotkey);
   barObserver?.disconnect();
   window.removeEventListener('resize', syncDemoChrome);
 
@@ -773,6 +799,27 @@ onBeforeUnmount(() => {
           <span class="site-gh-label">GitHub</span>
           <span class="site-gh-count">{{ starLabel }}</span>
         </a>
+        <button
+          type="button"
+          class="site-search-open"
+          aria-label="搜索文档与 API"
+          @click="searchOpen = true"
+        >
+          <svg
+            class="site-search-open-icon"
+            viewBox="0 0 16 16"
+            aria-hidden="true"
+          >
+            <circle
+              cx="7"
+              cy="7"
+              r="4.2"
+            />
+            <path d="M10.2 10.2 13.4 13.4" />
+          </svg>
+          <span class="site-search-open-label">搜索文档</span>
+          <kbd class="site-search-open-key">{{ searchShortcut }}</kbd>
+        </button>
       </div>
     </header>
 
@@ -932,6 +979,10 @@ onBeforeUnmount(() => {
       </Transition>
       <SiteFoot v-if="showSiteFoot" />
     </main>
+    <SiteSearch
+      :open="searchOpen"
+      @close="searchOpen = false"
+    />
   </div>
 </template>
 

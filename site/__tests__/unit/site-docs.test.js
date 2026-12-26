@@ -1,7 +1,9 @@
 import { mount } from '@vue/test-utils';
 import { nextTick } from 'vue';
 import SiteDocs from '../../src/components/site-docs.vue';
+import SiteSearch from '../../src/components/site-search.vue';
 import { docPages, resolveDocLink } from '../../src/docs';
+import { searchDocPages } from '../../src/docs/search';
 
 describe('documentation', () => {
   it('prioritizes title matches for keyboard navigation and preserves no-result routes', async () => {
@@ -104,6 +106,11 @@ describe('documentation', () => {
     expect(wrapper.find('[aria-label="本页章节"]').text()).toContain(
       '安装',
     );
+    await wrapper.setProps({
+      pageId: 'table',
+      anchor: 'api-resetcolumnwidths',
+    });
+    expect(wrapper.find('#api-resetcolumnwidths').exists()).toBe(true);
     wrapper.unmount();
   });
 
@@ -145,5 +152,47 @@ describe('documentation', () => {
     expect(wrapper.find('[role="status"]').text()).toContain('手动复制');
     expect(wrapper.find('.docs-code-feedback').text()).toBe('请手动复制');
     wrapper.unmount();
+  });
+
+  it('classifies search hits and opens the command palette suggestions', async () => {
+    const apiHits = searchDocPages('resetColumnWidths', docPages);
+
+    expect(apiHits[0]).toMatchObject({
+      kind: 'api',
+      href: '/docs/table#api-resetcolumnwidths',
+    });
+    expect(
+      apiHits
+        .filter((item) => item.kind === 'content')
+        .every(
+          (item) =>
+            item.excerpt.includes('resetColumnWidths') &&
+            !/<\/?[a-z]|```/.test(item.excerpt) &&
+            !item.excerpt.startsWith('etWidths'),
+        ),
+    ).toBe(true);
+    expect(
+      searchDocPages('核心表格与 API', docPages).some(
+        (item) => item.kind === 'page' && item.href === '/docs/table',
+      ),
+    ).toBe(true);
+
+    window.history.pushState(null, '', '/docs/overview');
+    const wrapper = mount(SiteSearch, { props: { open: true } });
+    await nextTick();
+    expect(wrapper.find('.site-search-group h2').text()).toBe('快速入口');
+    expect(wrapper.findAll('[role="option"]').length).toBeGreaterThan(1);
+    await wrapper.find('input').trigger('keydown', { key: 'ArrowDown' });
+    expect(wrapper.find('[aria-selected="true"]').text()).toContain('第一张表');
+    await wrapper.find('input').setValue('resetColumnWidths');
+    expect(wrapper.find('.site-search-group h2').text()).toBe('API');
+    expect(wrapper.find('[aria-selected="true"]').attributes('href')).toBe(
+      '/docs/table#api-resetcolumnwidths',
+    );
+    await wrapper.find('input').trigger('keydown', { key: 'Enter' });
+    expect(window.location.pathname).toBe('/docs/table');
+    expect(decodeURI(window.location.hash)).toBe('#api-resetcolumnwidths');
+    wrapper.unmount();
+    window.history.pushState(null, '', '/');
   });
 });

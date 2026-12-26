@@ -9,6 +9,7 @@ import {
 } from 'vue';
 import MarkdownIt from 'markdown-it';
 import { docPages, resolveDocLink } from '../docs';
+import { assignDocIds } from '../docs/anchors';
 import { navigateSite, parseSiteHref, siteHref } from '../hooks/site-route';
 
 const props = defineProps({
@@ -214,36 +215,9 @@ const document = computed(() => {
 
   const tokens = markdown.parse(current.value.content, {});
 
-  const headings = [];
+  const { headings } = assignDocIds(tokens);
 
-  const counts = new Map();
-
-  for (let index = 0; index < tokens.length; index += 1) {
-    const token = tokens[index];
-
-    if (token.type === 'heading_open') {
-      const text = tokens[index + 1].content;
-
-      const slug = text
-        .toLocaleLowerCase()
-        .replace(/[^\p{L}\p{N}\s_-]/gu, '')
-        .trim()
-        .replace(/\s+/g, '-');
-
-      const count = counts.get(slug) || 0;
-
-      counts.set(slug, count + 1);
-
-      const id = count ? `${slug}-${count}` : slug;
-
-      token.attrSet('id', id);
-
-      if (['h2', 'h3'].includes(token.tag))
-        headings.push({ id, text, level: token.tag });
-    }
-
-    resolveLinks(token);
-  }
+  tokens.forEach(resolveLinks);
 
   configureDocRenderer(markdown);
 
