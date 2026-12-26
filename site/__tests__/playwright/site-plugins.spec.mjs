@@ -25,19 +25,22 @@ test('plugins catalog shows tiers, compare table and links to demos', async ({
   await expect(
     page.getByRole('heading', { name: '能力对照', exact: true }),
   ).toBeVisible();
-  await expect(page.locator('.site-plugins-list > li')).toHaveCount(7);
-
-  const pivot = page.locator('.site-plugins-list > li').filter({
-    has: page.getByRole('heading', { name: '透视分析', exact: true }),
-  });
+  await expect(page.locator('.site-plugins-tier')).toHaveCount(3);
+  await expect(page.locator('.site-plugins-compare tbody tr')).toHaveCount(6);
   await expect(
-    pivot.getByRole('link', { name: '示例', exact: true }),
+    page.getByRole('link', { name: '接入核心', exact: true }),
+  ).toHaveAttribute('href', '/docs/overview');
+  await expect(
+    page.getByRole('link', { name: '先看专业示例', exact: true }),
   ).toHaveAttribute('href', '/demos/pivot');
   await expect(
-    pivot.getByRole('link', { name: '文档', exact: true }),
-  ).toHaveAttribute('href', '/docs/pivot');
-  await pivot.getByRole('link', { name: '示例', exact: true }).click();
-  await expect(page).toHaveURL(/\/demo\/pivot$/);
+    page.getByRole('link', { name: '浏览专业示例', exact: true }),
+  ).toHaveAttribute('href', '/demos/pivot');
+  await expect(
+    page.getByRole('link', { name: '查看制造场景', exact: true }),
+  ).toHaveAttribute('href', '/docs/manufacturing');
+  await page.getByRole('link', { name: '先看专业示例', exact: true }).click();
+  await expect(page).toHaveURL(/\/demos\/pivot$/);
 });
 
 test('docs sidebar bridges to plugins catalog and back via context link', async ({
