@@ -19,6 +19,7 @@ import {
   Range,
   Sparkline,
 } from '@clarity-site/optional-demos';
+import { scenes } from '@clarity-site/optional-scenes';
 import Data from './components/data.vue';
 import Tree from './components/tree.vue';
 import Group from './components/group.vue';
@@ -33,7 +34,6 @@ import Slot from './components/slot.vue';
 import SiteHome from './components/site-home.vue';
 import SiteFoot from './components/site-foot.vue';
 import SiteMarkIcon from './components/site-mark-icon.vue';
-import { scenes } from './scenes';
 import { useSite } from './hooks/use-site';
 import {
   navigateSite,

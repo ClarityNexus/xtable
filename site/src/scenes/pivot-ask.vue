@@ -3,6 +3,7 @@ import { ref, shallowRef, computed, watch, onMounted, h } from 'vue';
 import { ClarityXTable, createTableActionHost } from '@claritynexus/xtable';
 import { createTableActionRuntime, formatNumber } from '@claritynexus/shared';
 import {
+  createScene,
   createPivotQuestionPlan,
   isPivotQuestionConfig,
   validatePivotQuestionSource,
@@ -14,7 +15,6 @@ import ConfigurationDiff from './configuration-diff.vue';
 import AuditHistory from './audit-history.vue';
 import ActionError from './action-error.vue';
 import { accessSceneAudit } from './audit-store';
-import { createScene } from './index';
 
 const scene = createScene('pivot-ask');
 

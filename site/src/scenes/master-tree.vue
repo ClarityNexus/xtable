@@ -2,6 +2,7 @@
 import { ref, computed } from 'vue';
 import { ClarityXTable } from '@claritynexus/xtable';
 import {
+  createScene,
   isMasterTreeSelectable,
   flattenMasterTree,
   updateMasterTreeSelection,
@@ -9,7 +10,6 @@ import {
 import Layout from '../components/layout.vue';
 import PanelGroup from '../components/panel-group.vue';
 import ButtonGroup from '../components/button-group.vue';
-import { createScene } from './index';
 
 const scene = createScene('master-tree');
 

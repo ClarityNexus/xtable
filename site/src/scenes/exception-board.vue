@@ -2,7 +2,10 @@
 import { ref, shallowRef, onMounted } from 'vue';
 import { ClarityXTable, createTableActionHost } from '@claritynexus/xtable';
 import { createTableActionRuntime } from '@claritynexus/shared';
-import { createExceptionViewPlan } from '@claritynexus/manufacturing-scenes';
+import {
+  createScene,
+  createExceptionViewPlan,
+} from '@claritynexus/manufacturing-scenes';
 import Layout from '../components/layout.vue';
 import PanelGroup from '../components/panel-group.vue';
 import ButtonGroup from '../components/button-group.vue';
@@ -10,7 +13,6 @@ import ConfigurationDiff from './configuration-diff.vue';
 import AuditHistory from './audit-history.vue';
 import ActionError from './action-error.vue';
 import { accessSceneAudit } from './audit-store';
-import { createScene } from './index';
 
 const scene = createScene('exception-board');
 

@@ -2,6 +2,7 @@
 import { computed, ref, shallowRef } from 'vue';
 import { ClarityXTable } from '@claritynexus/xtable';
 import {
+  createScene,
   createExceptionViewPlan,
   prepareExceptionImport,
 } from '@claritynexus/manufacturing-scenes';
@@ -24,7 +25,6 @@ import {
   sampleText,
   summarizeIssues,
 } from './exception-import-model';
-import { createScene } from './index';
 
 const MAX_LISTED = 50;
 

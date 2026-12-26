@@ -3,6 +3,7 @@ import { ref, shallowRef, computed, onMounted, h, resolveComponent } from 'vue';
 import { ClarityXTable, createTableActionHost } from '@claritynexus/xtable';
 import { createTableActionRuntime } from '@claritynexus/shared';
 import {
+  createScene,
   isDocLineReadonly,
   validateDocLineField,
   createDocLineSubmission,
@@ -14,7 +15,6 @@ import ConfigurationDiff from './configuration-diff.vue';
 import AuditHistory from './audit-history.vue';
 import ActionError from './action-error.vue';
 import { accessSceneAudit } from './audit-store';
-import { createScene } from './index';
 
 // 原生数字输入显式输出数字，空值保留为无效输入，不自动修正业务数量。
 const QuantityInput = {

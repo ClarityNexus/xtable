@@ -18,12 +18,12 @@ import {
   pluginLocaleMessages,
   tablePlugins,
 } from '@clarity-site/optional-plugins';
+import { bootstrapSceneHost } from '@clarity-site/optional-scenes';
 
 import {
   createSiteUiComponent,
   useUiIntegration,
 } from './hooks/use-ui-integration';
-import { bootstrapSceneHost } from './scenes';
 import App from './App.vue';
 
 import 'element-plus/dist/index.css';

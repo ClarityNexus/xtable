@@ -1,4 +1,5 @@
-import { createScene, scenes } from '../../src/scenes';
+import { createScene } from '@claritynexus/manufacturing-scenes';
+import { scenes } from '@clarity-site/optional-scenes';
 
 describe('manufacturing scene registry', () => {
   it.each(['exception-board', 'doc-line', 'master-tree', 'pivot-ask'])(
