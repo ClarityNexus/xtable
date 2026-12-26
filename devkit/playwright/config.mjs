@@ -1,5 +1,13 @@
 import { fileURLToPath } from 'node:url';
 import { defineConfig } from '@playwright/test';
+import {
+  SITE_PRIVATE_PLAYWRIGHT_SPECS,
+  hasSitePlugins,
+  hasSiteScenes,
+} from '../optional-packages.mjs';
+
+const privateSpecIgnore =
+  hasSitePlugins() && hasSiteScenes() ? [] : SITE_PRIVATE_PLAYWRIGHT_SPECS;
 
 const desktopUse = {
   browserName: 'chromium',
@@ -15,7 +23,7 @@ const narrowUse = {
 
 export default defineConfig({
   testDir: '../..',
-  testIgnore: ['**/.recovery-bak/**'],
+  testIgnore: ['**/.recovery-bak/**', ...privateSpecIgnore],
   testMatch: [
     'packages/*/__tests__/playwright/*.spec.mjs',
     'packages/ui/*/__tests__/playwright/*.spec.mjs',
@@ -52,12 +60,13 @@ export default defineConfig({
         '**/.recovery-bak/**',
         '**/memory-*.spec.mjs',
         '**/performance-*.spec.mjs',
+        ...privateSpecIgnore,
       ],
       use: desktopUse,
     },
     {
       name: 'chrome-desktop-memory',
-      testIgnore: ['**/.recovery-bak/**'],
+      testIgnore: ['**/.recovery-bak/**', ...privateSpecIgnore],
       testMatch: [
         'packages/*/__tests__/playwright/memory-*.spec.mjs',
         'site/__tests__/playwright/memory-*.spec.mjs',
@@ -72,6 +81,7 @@ export default defineConfig({
         '**/.recovery-bak/**',
         '**/memory-*.spec.mjs',
         '**/performance-*.spec.mjs',
+        ...privateSpecIgnore,
       ],
       use: narrowUse,
     },
@@ -90,6 +100,7 @@ export default defineConfig({
             '**/.recovery-bak/**',
             '**/memory-*.spec.mjs',
             '**/performance-*.spec.mjs',
+            ...privateSpecIgnore,
           ],
           use: { browserName, viewport: { width: 1440, height: 900 } },
         }))

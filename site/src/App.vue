@@ -9,11 +9,19 @@ import {
   onBeforeUnmount,
   nextTick,
 } from 'vue';
+import {
+  Pivot,
+  PivotRemote,
+  MasterDetail,
+  Export,
+  Find,
+  Format,
+  Range,
+  Sparkline,
+} from '@clarity-site/optional-demos';
 import Data from './components/data.vue';
 import Tree from './components/tree.vue';
 import Group from './components/group.vue';
-import Pivot from './components/pivot.vue';
-import PivotRemote from './components/pivot-remote.vue';
 import Selection from './components/selection.vue';
 import Virtual from './components/virtual.vue';
 import Column from './components/column.vue';
@@ -22,12 +30,6 @@ import Edit from './components/edit.vue';
 import Sort from './components/sort.vue';
 import Display from './components/display.vue';
 import Slot from './components/slot.vue';
-import MasterDetail from './components/master-detail.vue';
-import Export from './components/export.vue';
-import Find from './components/find.vue';
-import Format from './components/format.vue';
-import Range from './components/range.vue';
-import Sparkline from './components/sparkline.vue';
 import SiteHome from './components/site-home.vue';
 import SiteFoot from './components/site-foot.vue';
 import SiteMarkIcon from './components/site-mark-icon.vue';

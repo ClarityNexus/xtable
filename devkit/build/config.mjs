@@ -1,9 +1,14 @@
 import assert from 'node:assert/strict';
 import { existsSync } from 'node:fs';
-import { fileURLToPath } from 'node:url';
+import { resolve } from 'node:path';
 import { packageDirectory } from '../package-directories.mjs';
+import {
+  isOptionalWorkspacePackage,
+  isWorkspacePackagePresent,
+  workspaceRoot,
+} from '../optional-packages.mjs';
 
-const root = new URL('../../packages/', import.meta.url);
+const root = resolve(workspaceRoot(), 'packages');
 
 const subpaths = {
   locales: 'locales',
@@ -21,41 +26,40 @@ export function createAliases(packages, internal = false) {
   const aliases = {};
 
   for (const [name, paths] of Object.entries(packages)) {
+    if (isOptionalWorkspacePackage(name) && !isWorkspacePackagePresent(name)) {
+      continue;
+    }
+
     const directory = packageDirectory(name);
 
-    const source = new URL(`${directory}/src/`, root);
+    const source = resolve(root, directory, 'src');
 
-    const readme = new URL(`${directory}/README.md`, root);
+    const readme = resolve(root, directory, 'README.md');
 
     if (existsSync(readme)) {
-      aliases[`@claritynexus/${name}/README.md`] = fileURLToPath(readme);
+      aliases[`@claritynexus/${name}/README.md`] = readme;
     }
 
     if (name === 'shared')
-      aliases['@claritynexus/shared/services/row-feature-meta'] = fileURLToPath(
-        new URL('services/row-feature-meta.js', source),
+      aliases['@claritynexus/shared/services/row-feature-meta'] = resolve(
+        source,
+        'services/row-feature-meta.js',
       );
 
-    if (existsSync(new URL('index.scss', source))) {
-      aliases[`@claritynexus/${name}/theme/index.css`] = fileURLToPath(
-        new URL('index.scss', source),
-      );
-      aliases[`@claritynexus/${name}/theme/src`] = fileURLToPath(
+    if (existsSync(resolve(source, 'index.scss'))) {
+      aliases[`@claritynexus/${name}/theme/index.css`] = resolve(
         source,
-      ).replace(/\/$/, '');
+        'index.scss',
+      );
+      aliases[`@claritynexus/${name}/theme/src`] = source;
     }
 
     if (internal) {
-      aliases[`@claritynexus/${name}/internal`] = fileURLToPath(source).replace(
-        /\/$/,
-        '',
-      );
-      const testing = new URL(`${directory}/__tests__/unit/`, root);
+      aliases[`@claritynexus/${name}/internal`] = source;
+      const testing = resolve(root, directory, '__tests__/unit');
 
       if (existsSync(testing)) {
-        aliases[`@claritynexus/${name}/testing`] = fileURLToPath(
-          testing,
-        ).replace(/\/$/, '');
+        aliases[`@claritynexus/${name}/testing`] = testing;
       }
     }
 
@@ -67,27 +71,23 @@ export function createAliases(packages, internal = false) {
         `Unknown alias subpath: ${path}`,
       );
 
-      const target = fileURLToPath(
-        new URL(
-          name === 'shared' && path === 'utils' ? 'utils' : subpaths[path],
-          source,
-        ),
-      ).replace(/\/$/, '');
+      const target = resolve(
+        source,
+        name === 'shared' && path === 'utils' ? 'utils' : subpaths[path],
+      );
 
       assert.ok(existsSync(target), `Missing alias target: ${target}`);
 
       aliases[`@claritynexus/${name}/${path}`] = target;
     }
 
-    const entry = new URL('index.jsx', source);
+    const entry = existsSync(resolve(source, 'index.jsx'))
+      ? resolve(source, 'index.jsx')
+      : resolve(source, 'index.js');
 
-    const target = fileURLToPath(
-      existsSync(entry) ? entry : new URL('index.js', source),
-    );
+    assert.ok(existsSync(entry), `Missing package entry: ${entry}`);
 
-    assert.ok(existsSync(target), `Missing package entry: ${target}`);
-
-    aliases[`@claritynexus/${name}`] = target;
+    aliases[`@claritynexus/${name}`] = entry;
   }
 
   return Object.entries(aliases).map(([find, replacement]) => ({

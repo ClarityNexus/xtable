@@ -5,6 +5,10 @@ import vue from '@vitejs/plugin-vue';
 import vueJsx from '@vitejs/plugin-vue-jsx';
 import mkcert from 'vite-plugin-mkcert';
 import { createAliases } from '@claritynexus/devkit/config';
+import {
+  createSiteOptionalAliases,
+  filterPresentPackages,
+} from '@claritynexus/devkit/optional-packages';
 
 const __dirname = fileURLToPath(new URL('.', import.meta.url));
 
@@ -12,21 +16,24 @@ export default defineConfig({
   root: __dirname,
   resolve: {
     alias: [
-      ...createAliases({
-        'manufacturing-scenes': [],
-        xtable: ['locales', 'utils'],
-        shared: ['locales'],
-        'ui-element-plus': [],
-        'ui-antdv-next': [],
-        'ui-naive-ui': [],
-        'plugin-pivot': ['locales', 'utils'],
-        'plugin-range': ['locales'],
-        'plugin-find': ['locales'],
-        'plugin-format': ['locales'],
-        'plugin-sparkline': [],
-        'plugin-master-detail': [],
-        'plugin-export': ['locales', 'utils'],
-      }),
+      ...createSiteOptionalAliases(),
+      ...createAliases(
+        filterPresentPackages({
+          'manufacturing-scenes': [],
+          xtable: ['locales', 'utils'],
+          shared: ['locales'],
+          'ui-element-plus': [],
+          'ui-antdv-next': [],
+          'ui-naive-ui': [],
+          'plugin-pivot': ['locales', 'utils'],
+          'plugin-range': ['locales'],
+          'plugin-find': ['locales'],
+          'plugin-format': ['locales'],
+          'plugin-sparkline': [],
+          'plugin-master-detail': [],
+          'plugin-export': ['locales', 'utils'],
+        }),
+      ),
       { find: '@', replacement: resolve(__dirname, 'src') },
     ],
   },

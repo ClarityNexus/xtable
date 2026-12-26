@@ -1,6 +1,6 @@
 # @claritynexus/site
 
-产品站点：文档、示例与浏览器验证宿主，**不发布到 npm**。依赖工作区内全部 `@claritynexus/*` 产品包，开发时通过 `@claritynexus/devkit` 提供源码别名。
+产品站点：文档、示例与浏览器验证宿主，**不发布到 npm**。开发时通过 `@claritynexus/devkit` 提供源码别名。公开核心包即可启动；检出私有插件与制造场景后，站点会装配完整专业示例。
 
 ## 启动
 

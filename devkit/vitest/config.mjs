@@ -9,6 +9,11 @@ import { playwright } from '@vitest/browser-playwright';
 import { mergeConfig } from 'vitest/config';
 import { createAliases } from '../build/config.mjs';
 import { packageDirectory } from '../package-directories.mjs';
+import {
+  createSiteOptionalAliases,
+  createSitePrivateTestExcludes,
+  filterPresentPackages,
+} from '../optional-packages.mjs';
 
 const require = createRequire(new URL('../../package.json', import.meta.url));
 
@@ -118,6 +123,7 @@ function createConfig(packages, testOptions) {
     plugins: [vue(), vueJsx()],
     resolve: {
       alias: [
+        ...createSiteOptionalAliases(),
         ...createAliases(packages, true),
         {
           find: '@vue/test-utils',
@@ -194,38 +200,66 @@ function getExistingTestPackages() {
 export function createVitestConfig(name) {
   const names = packageAliasSets[name];
   assert.ok(names, `Unknown vitest package alias set: ${name}`);
-  const packages = Object.fromEntries(
-    names.map((entry) => {
-      assert.ok(
-        Object.hasOwn(testPackages, entry),
-        `Missing testPackages entry: ${entry}`,
-      );
-      return [entry, testPackages[entry]];
-    }),
+  const packages = filterPresentPackages(
+    Object.fromEntries(
+      names.map((entry) => {
+        assert.ok(
+          Object.hasOwn(testPackages, entry),
+          `Missing testPackages entry: ${entry}`,
+        );
+        return [entry, testPackages[entry]];
+      }),
+    ),
   );
   return createConfig(packages, {
     projects: createTestProjects(
       ['__tests__/unit/**/*.test.js'],
       ['__tests__/browser/**/*.test.js'],
+    ).map((project) =>
+      name === 'site'
+        ? {
+            ...project,
+            test: {
+              ...project.test,
+              exclude: [
+                '**/node_modules/**',
+                '**/dist/**',
+                ...createSitePrivateTestExcludes(),
+              ],
+            },
+          }
+        : project,
     ),
   });
 }
 
+const rootTestProjects = createTestProjects(
+  [
+    'devkit/vitest/workspace/**/*.test.js',
+    'packages/*/__tests__/unit/**/*.test.js',
+    'packages/ui/*/__tests__/unit/**/*.test.js',
+    'site/__tests__/unit/**/*.test.js',
+  ],
+  [
+    'packages/*/__tests__/browser/**/*.test.js',
+    'packages/ui/*/__tests__/browser/**/*.test.js',
+    'site/__tests__/browser/**/*.test.js',
+  ],
+).map((project) => ({
+  ...project,
+  test: {
+    ...project.test,
+    exclude: [
+      '**/node_modules/**',
+      '**/dist/**',
+      ...createSitePrivateTestExcludes('site/'),
+    ],
+  },
+}));
+
 export default {
   ...createConfig(getExistingTestPackages(), {
-    projects: createTestProjects(
-      [
-        'devkit/vitest/workspace/**/*.test.js',
-        'packages/*/__tests__/unit/**/*.test.js',
-        'packages/ui/*/__tests__/unit/**/*.test.js',
-        'site/__tests__/unit/**/*.test.js',
-      ],
-      [
-        'packages/*/__tests__/browser/**/*.test.js',
-        'packages/ui/*/__tests__/browser/**/*.test.js',
-        'site/__tests__/browser/**/*.test.js',
-      ],
-    ),
+    projects: rootTestProjects,
   }),
   root: fileURLToPath(new URL('../..', import.meta.url)),
 };

@@ -1,13 +1,15 @@
 import core from '@claritynexus/xtable/README.md?raw';
 import shared from '@claritynexus/shared/README.md?raw';
-import pivot from '@claritynexus/plugin-pivot/README.md?raw';
-import exportDocs from '@claritynexus/plugin-export/README.md?raw';
-import range from '@claritynexus/plugin-range/README.md?raw';
-import find from '@claritynexus/plugin-find/README.md?raw';
-import format from '@claritynexus/plugin-format/README.md?raw';
-import sparkline from '@claritynexus/plugin-sparkline/README.md?raw';
-import masterDetail from '@claritynexus/plugin-master-detail/README.md?raw';
-import manufacturing from '@claritynexus/manufacturing-scenes/README.md?raw';
+import {
+  pivot,
+  exportDocs,
+  range,
+  find,
+  format,
+  sparkline,
+  masterDetail,
+  manufacturing,
+} from '@clarity-site/optional-docs';
 import overview from './overview.md?raw';
 import licensing from './licensing.md?raw';
 import cxcpl from './cxcpl.md?raw';

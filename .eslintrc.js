@@ -24,6 +24,29 @@ const resolvePackage = (name, ...parts) =>
     ...parts,
   );
 
+const { existsSync } = require('fs');
+
+const sitePluginsReady = [
+  'plugin-export',
+  'plugin-find',
+  'plugin-format',
+  'plugin-master-detail',
+  'plugin-pivot',
+  'plugin-range',
+  'plugin-sparkline',
+].every((name) => existsSync(resolvePackage(name, 'package.json')));
+
+const siteScenesReady =
+  sitePluginsReady &&
+  existsSync(resolvePackage('manufacturing-scenes', 'package.json'));
+
+const optionalSiteModule = (name, available) =>
+  require('path').resolve(
+    __dirname,
+    'site/src/optional',
+    `${name}.${available ? 'full' : 'stub'}.js`,
+  );
+
 const packageAliases = Object.fromEntries(
   packageNames.map((name) => [
     `@claritynexus/${name}`,
@@ -32,6 +55,31 @@ const packageAliases = Object.fromEntries(
 );
 
 module.exports = {
+  ignorePatterns: [
+    ...(sitePluginsReady
+      ? []
+      : [
+          'site/src/optional/plugins.full.js',
+          'site/src/optional/demos.full.js',
+          'site/src/components/pivot.vue',
+          'site/src/components/pivot-views.vue',
+          'site/src/components/pivot-remote.vue',
+          'site/src/components/pivot-grouping.vue',
+          'site/src/components/master-detail.vue',
+        ]),
+    ...(siteScenesReady
+      ? []
+      : [
+          'site/src/optional/docs.full.js',
+          'site/src/optional/scenes.full.js',
+          'site/src/scenes/exception-board.vue',
+          'site/src/scenes/doc-line.vue',
+          'site/src/scenes/master-tree.vue',
+          'site/src/scenes/pivot-ask.vue',
+          'site/src/scenes/exception-import.vue',
+          'site/src/scenes/import-xlsx.js',
+        ]),
+  ],
   extends: [
     '@midea-infra/eslint-config/vue3',
     /** ==== @vue/eslint-config-prettier ==== */
@@ -138,6 +186,10 @@ module.exports = {
       files: ['site/**/*'],
       rules: {
         'max-lines': 'off',
+        'import/no-extraneous-dependencies': [
+          'error',
+          { optionalDependencies: true },
+        ],
       },
       settings: {
         'import/resolver': {
@@ -146,6 +198,22 @@ module.exports = {
             extensions: ['.js', '.jsx'],
             alias: {
               '@': './src',
+              '@clarity-site/optional-plugins': optionalSiteModule(
+                'plugins',
+                sitePluginsReady,
+              ),
+              '@clarity-site/optional-docs': optionalSiteModule(
+                'docs',
+                sitePluginsReady && siteScenesReady,
+              ),
+              '@clarity-site/optional-demos': optionalSiteModule(
+                'demos',
+                sitePluginsReady,
+              ),
+              '@clarity-site/optional-scenes': optionalSiteModule(
+                'scenes',
+                siteScenesReady,
+              ),
               'antdv-next/locale/zh_CN': require('path').resolve(
                 __dirname,
                 'site/node_modules/antdv-next/dist/locale/zh_CN.js',
@@ -185,6 +253,7 @@ module.exports = {
                   'shared',
                   'plugin-find',
                   'plugin-format',
+                  'plugin-master-detail',
                   'plugin-pivot',
                   'plugin-range',
                   'plugin-sparkline',
@@ -192,6 +261,10 @@ module.exports = {
                   `@claritynexus/${name}/theme/index.css`,
                   resolvePackage(name, 'src/index.scss'),
                 ]),
+              ),
+              '@claritynexus/manufacturing-scenes': resolvePackage(
+                'manufacturing-scenes',
+                'src',
               ),
               ...packageAliases,
             },

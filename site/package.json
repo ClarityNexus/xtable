@@ -4,13 +4,13 @@
   "version": "0.0.0",
   "description": "Clarity product site: docs, examples, and browser verification",
   "scripts": {
-    "verify:scene-types": "tsc --noEmit --strict --target ES2022 --module ESNext --moduleResolution Bundler __tests__/types/scene-pack.ts",
+    "verify:scene-types": "node ../devkit/verify/scene-types.mjs",
     "test": "vitest run",
     "dev": "vite",
     "build": "vite build",
     "preview": "vite preview"
   },
-  "dependencies": {
+  "optionalDependencies": {
     "@claritynexus/manufacturing-scenes": "workspace:*",
     "@claritynexus/plugin-export": "workspace:*",
     "@claritynexus/plugin-find": "workspace:*",
@@ -18,7 +18,9 @@
     "@claritynexus/plugin-master-detail": "workspace:*",
     "@claritynexus/plugin-pivot": "workspace:*",
     "@claritynexus/plugin-range": "workspace:*",
-    "@claritynexus/plugin-sparkline": "workspace:*",
+    "@claritynexus/plugin-sparkline": "workspace:*"
+  },
+  "dependencies": {
     "@claritynexus/shared": "workspace:*",
     "@claritynexus/ui-antdv-next": "workspace:*",
     "@claritynexus/ui-element-plus": "workspace:*",

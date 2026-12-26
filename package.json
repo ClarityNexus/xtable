@@ -13,7 +13,7 @@
     "verify:boundaries": "node devkit/verify/source-boundaries.mjs",
     "verify:peers": "node devkit/verify/peer-contract.mjs",
     "verify:theme": "node devkit/verify/theme.mjs",
-    "build": "pnpm --filter @claritynexus/shared build && pnpm --filter @claritynexus/xtable build && pnpm --filter \"@claritynexus/ui-*\" build && pnpm --filter \"@claritynexus/plugin-*\" build && pnpm --filter @claritynexus/manufacturing-scenes build",
+    "build": "node devkit/build/workspace-build.mjs",
     "verify:scene-package": "pnpm --filter @claritynexus/manufacturing-scenes build && node devkit/verify/scene-package.mjs",
     "verify:consumer": "pnpm build && node devkit/verify/package.mjs",
     "verify:size": "pnpm build && node devkit/verify/package.mjs --size-only",

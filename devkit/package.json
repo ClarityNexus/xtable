@@ -10,6 +10,7 @@
     "./helpers/*": "./helpers/*.js",
     "./playwright/config": "./playwright/config.mjs",
     "./config": "./build/config.mjs",
+    "./optional-packages": "./optional-packages.mjs",
     "./build": "./build/build.mjs",
     "./benchmark-source": "./build/benchmark-source.mjs"
   },
