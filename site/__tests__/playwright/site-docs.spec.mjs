@@ -215,14 +215,16 @@ test('documentation keyboard navigation and empty chapters remain usable', async
   page,
 }) => {
   await page.goto('/docs/overview');
-  const search = page.getByRole('searchbox', { name: '搜索文档' });
+  await page.getByRole('button', { name: '搜索文档与 API' }).click();
+  const search = page.getByRole('combobox', { name: '搜索文档与 API' });
   await search.fill('无匹配文档xyz');
   await search.press('Enter');
   await expect(page).toHaveURL(/\/docs\/overview$/);
   await search.press('Escape');
-  await expect(search).toHaveValue('');
+  await expect(page.locator('.site-search-layer')).toHaveCount(0);
+  await page.getByRole('button', { name: '搜索文档与 API' }).click();
   await search.fill('核心表格与 API');
-  await expect(page.locator('.docs-sidebar nav a').first()).toHaveAttribute(
+  await expect(page.locator('.site-search-results a').first()).toHaveAttribute(
     'href',
     '/docs/table',
   );
@@ -365,23 +367,41 @@ test('invalid identifiers fall back without crashing', async ({ page }) => {
   ).toHaveAttribute('aria-selected', 'true');
 });
 
-test('search focus stays inside the sidebar without a clipped outer ring', async ({
+test('sidebar filters the document catalog while header search stays global', async ({
   page,
 }) => {
   await page.goto('/docs/overview');
-  const search = page.getByRole('searchbox', { name: '搜索文档' });
-  await search.focus();
-  await expect(search).toHaveCSS('outline-style', 'none');
-  await expect(search).toHaveCSS('border-color', 'rgb(26, 75, 224)');
-  await expect(search).toHaveCSS(
-    'box-shadow',
-    'rgb(26, 75, 224) 0px 0px 0px 1px inset',
-  );
-  await search.fill('@claritynexus/plugin-pivot');
-  await expect(search).toHaveValue('@claritynexus/plugin-pivot');
-  await search.fill('');
+  const catalogSearch = page.getByRole('searchbox', { name: '搜索文档章节' });
+  await expect(catalogSearch).toBeVisible();
   // 快速上手 + 8 篇入门教程 + 核心/插件/场景页 + 2 许可页 + 专业插件组「包装分档」入口
   await expect(page.locator('.docs-sidebar nav a')).toHaveCount(22);
+  await page.keyboard.press('/');
+  await expect(catalogSearch).toBeFocused();
+  await catalogSearch.fill('分页');
+  await expect(
+    page
+      .getByRole('navigation', { name: '文档目录', exact: true })
+      .getByRole('link', { name: '分页、排序与筛选', exact: true }),
+  ).toBeVisible();
+  await expect(
+    page
+      .getByRole('navigation', { name: '文档目录', exact: true })
+      .getByRole('link', { name: '第一张表', exact: true }),
+  ).toHaveCount(0);
+  await catalogSearch.press('Enter');
+  await expect(page).toHaveURL(/\/docs\/guide-pager$/);
+  await catalogSearch.fill('无匹配章节xyz');
+  await expect(page.locator('.docs-sidebar .docs-empty')).toBeVisible();
+  await catalogSearch.press('Escape');
+  await expect(catalogSearch).toHaveValue('');
+  await expect(page.locator('.docs-sidebar nav a')).toHaveCount(22);
+  await page.getByRole('button', { name: '搜索文档与 API' }).click();
+  const search = page.getByRole('combobox', { name: '搜索文档与 API' });
+  await expect(search).toBeFocused();
+  await search.fill('@claritynexus/plugin-pivot');
+  await expect(search).toHaveValue('@claritynexus/plugin-pivot');
+  await search.press('Escape');
+  await expect(page.locator('.site-search-layer')).toHaveCount(0);
 });
 
 test('all documentation pages render with working local chapter links', async ({
@@ -436,14 +456,18 @@ test('docs support deep links, search, chapter navigation and example handoff', 
   page.on('pageerror', (error) => errors.push(error.message));
   await page.goto('/docs/overview');
   await expect(page.locator('.docs-article h1')).toHaveText('快速上手');
-  await page.getByRole('searchbox', { name: '搜索文档' }).fill('无匹配文档xyz');
+  await page.getByRole('button', { name: '搜索文档与 API' }).click();
+  await page
+    .getByRole('combobox', { name: '搜索文档与 API' })
+    .fill('无匹配文档xyz');
   const viewExample = page.locator('.docs-context').getByRole('button', {
     name: '查看示例',
     exact: true,
   });
   await expect(page.locator('.docs-context button')).toHaveCount(0);
-  await expect(page.locator('.docs-empty')).toBeVisible();
-  await page.getByRole('searchbox', { name: '搜索文档' }).fill('');
+  await expect(page.locator('.site-search-results .docs-empty')).toBeVisible();
+  await page.keyboard.press('Escape');
+  await expect(page.locator('.site-search-layer')).toHaveCount(0);
   await page
     .getByRole('navigation', { name: '文档目录', exact: true })
     .getByRole('link', { name: '核心表格与 API', exact: true })

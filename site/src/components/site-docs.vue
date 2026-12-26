@@ -10,6 +10,7 @@ import {
 import MarkdownIt from 'markdown-it';
 import { docPages, resolveDocLink } from '../docs';
 import { assignDocIds } from '../docs/anchors';
+import { splitDocHref } from '../docs/search';
 import { navigateSite, parseSiteHref, siteHref } from '../hooks/site-route';
 
 const props = defineProps({
@@ -19,9 +20,11 @@ const props = defineProps({
 
 const emit = defineEmits(['open-example']);
 
-const query = ref('');
-
 const article = ref(null);
+
+const catalogFilter = ref(null);
+
+const catalogQuery = ref('');
 
 const copyStatus = ref('');
 
@@ -29,44 +32,12 @@ const current = computed(
   () => docPages.find((item) => item.id === props.pageId) || docPages[0],
 );
 
-const groups = computed(() => {
-  const search = query.value.trim().toLocaleLowerCase();
-
-  const pages = docPages.flatMap((item) => {
-    if (!search) return [item];
-
-    const index = item.content.toLocaleLowerCase().indexOf(search);
-
-    if (index < 0 && !item.title.toLocaleLowerCase().includes(search))
-      return [];
-
-    const before = item.content.slice(0, Math.max(0, index));
-
-    const chapter = [...before.matchAll(/^#{1,6} (.+)$/gm)].at(-1)?.[1];
-
-    const excerpt =
-      index < 0
-        ? ''
-        : item.content
-            .slice(Math.max(0, index - 28), index + search.length + 64)
-            .replace(/\s+/g, ' ')
-            .trim();
-
-    return [{ ...item, chapter, excerpt }];
-  });
-
-  if (search)
-    pages.sort(
-      (left, right) =>
-        Number(right.title.toLocaleLowerCase().includes(search)) -
-        Number(left.title.toLocaleLowerCase().includes(search)),
-    );
-
-  return [...new Set(pages.map((item) => item.group))].map((title) => {
-    const groupPages = pages.filter((item) => item.group === title);
+const catalogGroups = computed(() => {
+  return [...new Set(docPages.map((item) => item.group))].map((title) => {
+    const groupPages = docPages.filter((item) => item.group === title);
 
     // 专业插件组首项接到包装页：选型在 /plugins，API 文档仍在本组
-    if (title === '专业插件' && !search) {
+    if (title === '专业插件') {
       return {
         title,
         pages: [
@@ -84,13 +55,63 @@ const groups = computed(() => {
   });
 });
 
-/** 打开首个搜索结果，无匹配时保留当前页面 */
-function openSearchResult() {
+const groups = computed(() => {
+  const search = catalogQuery.value.trim().toLocaleLowerCase();
+
+  if (!search) return catalogGroups.value;
+
+  return catalogGroups.value
+    .map((group) => ({
+      title: group.title,
+      pages: group.pages.filter(
+        (item) =>
+          item.title.toLocaleLowerCase().includes(search) ||
+          group.title.toLocaleLowerCase().includes(search),
+      ),
+    }))
+    .filter((group) => group.pages.length);
+});
+
+/**
+ * 判断按键是否发生在可输入区域
+ * @param {EventTarget | null} target 事件目标
+ * @returns {boolean} 是否应把按键留给当前输入
+ */
+function isTypingTarget(target) {
+  if (!(target instanceof HTMLElement)) return false;
+
+  return Boolean(
+    target.closest('input, textarea, select, [contenteditable="true"]'),
+  );
+}
+
+/** 打开当前目录过滤结果中的第一项 */
+function openCatalogResult() {
   const result = groups.value[0]?.pages[0];
 
   if (!result) return;
 
-  navigateSite(result.href || `/docs/${result.id}`);
+  const href = result.href || `/docs/${result.id}`;
+
+  const { path, hash } = splitDocHref(href);
+
+  navigateSite(path, { hash });
+}
+
+/**
+ * 文档页按 / 聚焦侧栏目录搜索
+ * @param {KeyboardEvent} event 键盘事件
+ */
+function onCatalogHotkey(event) {
+  if (event.key !== '/' || event.metaKey || event.ctrlKey || event.altKey)
+    return;
+
+  if (event.isComposing || isTypingTarget(event.target)) return;
+
+  if (window.document.querySelector('.site-search-layer')) return;
+
+  event.preventDefault();
+  catalogFilter.value?.focus();
 }
 
 /**
@@ -99,7 +120,11 @@ function openSearchResult() {
  * @returns {string} 站内可导航 href
  */
 function docsNavHref(item) {
-  return item.href ? siteHref(item.href) : siteHref(`/docs/${item.id}`);
+  const href = item.href || `/docs/${item.id}`;
+
+  const { path, hash } = splitDocHref(href);
+
+  return siteHref(path, hash);
 }
 
 /**
@@ -355,11 +380,13 @@ watch(
 onMounted(() => {
   window.document.addEventListener('scroll', updateTableHeaders, true);
   window.addEventListener('resize', updateTableHeaders);
+  window.addEventListener('keydown', onCatalogHotkey);
 });
 
 onBeforeUnmount(() => {
   window.document.removeEventListener('scroll', updateTableHeaders, true);
   window.removeEventListener('resize', updateTableHeaders);
+  window.removeEventListener('keydown', onCatalogHotkey);
 });
 </script>
 
@@ -369,16 +396,41 @@ onBeforeUnmount(() => {
     :class="{ 'docs-layout--without-toc': !document.headings.length }"
   >
     <aside class="docs-sidebar">
-      <label class="docs-search">
-        <input
-          v-model="query"
-          type="search"
-          aria-label="搜索文档"
-          placeholder="搜索文档…"
-          @keydown.esc="query = ''"
-          @keydown.enter.prevent="openSearchResult"
-        />
-      </label>
+      <div class="docs-side-top">
+        <div class="docs-side-head">
+          <strong>XTable 使用手册</strong>
+          <span>从接入、教程到 API 的完整说明</span>
+        </div>
+        <label
+          class="docs-search"
+          :class="{ 'is-filled': catalogQuery }"
+        >
+          <svg
+            class="docs-search-icon"
+            viewBox="0 0 16 16"
+            aria-hidden="true"
+          >
+            <circle
+              cx="7"
+              cy="7"
+              r="4.2"
+            />
+            <path d="M10.2 10.2 13.4 13.4" />
+          </svg>
+          <input
+            ref="catalogFilter"
+            v-model="catalogQuery"
+            type="search"
+            aria-label="搜索文档章节"
+            aria-keyshortcuts="/"
+            placeholder="搜索文档章节或关键词"
+            autocomplete="off"
+            @keydown.esc="catalogQuery = ''"
+            @keydown.enter.prevent="openCatalogResult"
+          />
+          <kbd aria-hidden="true">/</kbd>
+        </label>
+      </div>
       <nav aria-label="文档目录">
         <section
           v-for="group in groups"
@@ -386,24 +438,25 @@ onBeforeUnmount(() => {
           class="docs-group"
         >
           <h2>{{ group.title }}</h2>
-          <a
-            v-for="item in group.pages"
-            :key="item.id"
-            :href="docsNavHref(item)"
-            :aria-current="
-              !item.href && current.id === item.id ? 'page' : undefined
-            "
-          >
-            {{ item.title }}
-            <template v-if="item.excerpt">
-              <small class="docs-search-match">{{ item.chapter }}</small>
-              <small class="docs-search-excerpt">{{ item.excerpt }}</small>
-            </template>
-          </a>
+          <div class="docs-group-items">
+            <a
+              v-for="item in group.pages"
+              :key="item.id"
+              :href="docsNavHref(item)"
+              :aria-current="
+                !item.href && current.id === item.id ? 'page' : undefined
+              "
+            >
+              {{ item.title }}
+            </a>
+          </div>
         </section>
-        <template v-if="!groups.length">
-          <p class="docs-empty">没有匹配的文档，请尝试其他关键词。</p>
-        </template>
+        <p
+          v-if="!groups.length"
+          class="docs-empty"
+        >
+          没有匹配的章节。
+        </p>
       </nav>
     </aside>
     <div class="docs-content">

@@ -6,23 +6,27 @@ import { docPages, resolveDocLink } from '../../src/docs';
 import { searchDocPages } from '../../src/docs/search';
 
 describe('documentation', () => {
-  it('prioritizes title matches for keyboard navigation and preserves no-result routes', async () => {
-    window.history.pushState(null, '', '/docs/overview');
+  it('filters the sidebar catalog by chapter title', async () => {
     const wrapper = mount(SiteDocs);
-    const search = wrapper.find('input');
-    await search.setValue('无匹配文档xyz');
-    await search.trigger('keydown', { key: 'Enter' });
-    expect(window.location.pathname).toBe('/docs/overview');
-    await search.trigger('keydown', { key: 'Escape' });
-    expect(search.element.value).toBe('');
-    await search.setValue('核心表格与 API');
-    expect(wrapper.find('.docs-sidebar nav a').attributes('href')).toBe(
-      '/docs/table',
+    expect(wrapper.find('.docs-search input').attributes('aria-label')).toBe(
+      '搜索文档章节',
     );
-    await search.trigger('keydown', { key: 'Enter' });
-    expect(window.location.pathname).toBe('/docs/table');
+    expect(wrapper.find('[aria-label="文档目录"]').text()).toContain(
+      '第一张表',
+    );
+    expect(wrapper.find('[aria-label="文档目录"]').text()).toContain(
+      '核心表格与 API',
+    );
+    await wrapper.find('.docs-search input').setValue('分页');
+    expect(wrapper.find('[aria-label="文档目录"]').text()).toContain(
+      '分页、排序与筛选',
+    );
+    expect(wrapper.find('[aria-label="文档目录"]').text()).not.toContain(
+      '第一张表',
+    );
+    await wrapper.find('.docs-search input').setValue('无匹配章节xyz');
+    expect(wrapper.find('.docs-empty').text()).toBe('没有匹配的章节。');
     wrapper.unmount();
-    window.history.pushState(null, '', '/');
   });
 
   it('uses package sources, resolves internal links and rejects unsafe protocols', () => {
@@ -37,7 +41,10 @@ describe('documentation', () => {
     ).toBe('/docs/shared#主要-api');
     expect(
       decodeURI(
-        resolveDocLink('../../README.md#-快速开始', 'packages/xtable/README.md'),
+        resolveDocLink(
+          '../../README.md#-快速开始',
+          'packages/xtable/README.md',
+        ),
       ),
     ).toBe(
       'https://github.com/ClarityNexus/xtable/blob/main/README.md#-快速开始',
@@ -47,7 +54,7 @@ describe('documentation', () => {
     ).toBeUndefined();
   });
 
-  it('renders code as text, generates headings and filters documentation', async () => {
+  it('renders code as text, generates headings and lists documentation', async () => {
     const wrapper = mount(SiteDocs);
     expect(wrapper.find('.docs-article h1').text()).toBe('快速上手');
     expect(wrapper.find('.docs-code').exists()).toBe(true);
@@ -56,9 +63,7 @@ describe('documentation', () => {
     );
     expect(
       decodeURI(
-        wrapper
-          .find('.docs-article a[href*="/docs/table"]')
-          .attributes('href'),
+        wrapper.find('.docs-article a[href*="/docs/table"]').attributes('href'),
       ),
     ).toBe('/docs/table#快速开始');
     expect(
@@ -70,21 +75,11 @@ describe('documentation', () => {
     expect(wrapper.find('[aria-label="文档目录"]').text()).toContain(
       '第一张表',
     );
-    expect(wrapper.find('[aria-label="本页章节"]').text()).toContain(
-      '安装',
-    );
-    await wrapper.find('input').setValue('无匹配文档xyz');
-    expect(wrapper.find('.docs-empty').exists()).toBe(true);
-    await wrapper.find('input').setValue('resetColumnWidths');
-    expect(wrapper.find('.docs-search-excerpt').text()).toContain(
-      'resetColumnWidths',
-    );
-    expect(wrapper.find('.docs-search-match').exists()).toBe(true);
-    expect(wrapper.find('[aria-label="文档目录"]').text()).toContain(
-      '核心表格与 API',
-    );
+    expect(wrapper.find('[aria-label="本页章节"]').text()).toContain('安装');
     await wrapper.setProps({ pageId: 'table' });
-    expect(wrapper.find('.docs-article h1').text()).toBe('@claritynexus/xtable');
+    expect(wrapper.find('.docs-article h1').text()).toBe(
+      '@claritynexus/xtable',
+    );
     expect(wrapper.find('.docs-article script').exists()).toBe(false);
     expect(wrapper.find('.docs-article').text()).toContain('<script setup>');
     const tables = wrapper.findAll('.docs-table');
@@ -103,9 +98,7 @@ describe('documentation', () => {
     await wrapper.setProps({ pageId: 'manufacturing' });
     expect(wrapper.find('.docs-toc').exists()).toBe(false);
     await wrapper.setProps({ pageId: 'overview' });
-    expect(wrapper.find('[aria-label="本页章节"]').text()).toContain(
-      '安装',
-    );
+    expect(wrapper.find('[aria-label="本页章节"]').text()).toContain('安装');
     await wrapper.setProps({
       pageId: 'table',
       anchor: 'api-resetcolumnwidths',
