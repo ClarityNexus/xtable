@@ -326,7 +326,6 @@ describe('useTableLifecycle 显示后恢复滚动', () => {
 
 /**
  * 冲刷一次 microtask 队列（scroll-sync 合并入口）
- * @returns {Promise<void>}
  */
 async function flushMicrotask() {
   await Promise.resolve();

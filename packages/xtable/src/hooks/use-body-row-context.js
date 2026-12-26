@@ -14,7 +14,6 @@ import { countExpandedBeforeIndices } from '../utils/grid-aria';
 /**
  * 按领域组装表体行 inject（shell / layout / selection / edit / nav / expand）
  * @param {object} options - 表体属性、缓存、行列状态与交互能力
- * @returns {void}
  */
 export function useBodyRowContext(options) {
   const {

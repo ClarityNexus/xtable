@@ -90,7 +90,6 @@ export function createUiAdapterFixture() {
     setup(props, { emit }) {
       /**
        * @param {Event} event - 原生 input/change 事件
-       * @returns {void}
        */
       function update(event) {
         const text = event.target.value;
@@ -122,7 +121,6 @@ export function createUiAdapterFixture() {
     setup(props, { emit }) {
       /**
        * @param {Event} event - 原生 change 事件
-       * @returns {void}
        */
       function update(event) {
         const options = choices();
@@ -174,7 +172,6 @@ export function createUiAdapterFixture() {
       const group = inject(checkboxGroupKey, null);
       /**
        * @param {Event} event - 原生 change 事件
-       * @returns {void}
        */
       function update(event) {
         const checked = event.target.checked;

@@ -9,7 +9,6 @@ import { buildTheme } from './theme.mjs';
 /**
  * 构建 UI 适配包的 ESM / CJS 入口与主题产物
  * @param {string | URL} packageUrl - 适配包目录的模块地址
- * @returns {Promise<void>}
  */
 export async function buildUiPackage(packageUrl) {
   const root = fileURLToPath(new URL('.', packageUrl));

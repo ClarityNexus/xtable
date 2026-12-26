@@ -265,7 +265,6 @@ export function createRowResizeObserve({
    * 创建行尺寸观察器，合并同帧刷新并重新订阅存活行元素
    * @param {() => void} reapplyWindow - 测量变更后重新应用可见窗口
    * @param {() => void} [onMeasurementsReady] - 达到虚拟化测量阈值时的一次性回调
-   * @returns {void}
    */
   function attachRowResizeObserver(reapplyWindow, onMeasurementsReady) {
     if (getIsDestroyed()) return;
@@ -384,7 +383,6 @@ export function createRowResizeObserve({
   /**
    * 将行元素加入存活集合并订阅尺寸观察
    * @param {Element|null|undefined} el - 行根元素
-   * @returns {void}
    */
   function observeRowElement(el) {
     if (!el || getIsDestroyed()) return;
@@ -400,7 +398,6 @@ export function createRowResizeObserve({
   /**
    * 从存活集合移除行元素并取消尺寸观察
    * @param {Element|null|undefined} el - 行根元素
-   * @returns {void}
    */
   function unobserveRowElement(el) {
     if (!el) return;

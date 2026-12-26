@@ -48,7 +48,6 @@ function resolveDataMode(tree, lazy) {
  *   generationTotal: import('vue').Ref<number>,
  *   onCleanup: (fn: () => void) => void
  * }} ctx - 生成参数与响应式输出
- * @returns {Promise<void>}
  */
 async function runGenerationWatch(ctx) {
   const {

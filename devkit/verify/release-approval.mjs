@@ -148,7 +148,6 @@ const mideaPluginNames = new Set();
  * @param {'--trial' | '--release'} mode - 传给 release-approval 的模式
  * @param {'midea' | 'npm'} registryKey - 目标 registry
  * @param {string} [tag] - 期望的 npm dist-tag（如 `trial` / `beta`）；缺省则不检查
- * @returns {void}
  */
 function assertPublishScript(script, mode, registryKey, tag, folder) {
   const verify = verifyCommand(folder);
@@ -176,7 +175,6 @@ function assertPublishScript(script, mode, registryKey, tag, folder) {
 /**
  * 断言 `package.json` 的 `files` 排除 sourcemap。
  * @param {string[]} files - `package.json` 的 `files` 字段
- * @returns {void}
  */
 function assertNoSourcemapFiles(files) {
   assert.ok(
@@ -191,7 +189,6 @@ const SOFT_PUSH = 'node ../../devkit/verify/git-push-soft.mjs';
  * 断言 release 脚本的 git push 策略：核心硬推送，插件软推送。
  * @param {string} script - `package.json` 中的 release 脚本全文
  * @param {{ softPush?: boolean }} [options] - `softPush: true` 时要求接 `git-push-soft.mjs` 且禁止 bumpp `--push`
- * @returns {void}
  */
 function assertPushPolicy(script, options = {}) {
   if (options.softPush) {
@@ -218,7 +215,6 @@ function assertPushPolicy(script, options = {}) {
  * @param {Record<string, string>} scripts - `package.json` 的 `scripts`
  * @param {'midea' | 'npm'} registryKey - 目标 registry
  * @param {{ trialMode?: '--trial' | '--release'; softPush?: boolean }} [options] - trial 门禁模式；是否要求软推送
- * @returns {void}
  */
 function assertRegistryReleaseScripts(
   scripts,
@@ -271,7 +267,6 @@ function assertRegistryReleaseScripts(
 /**
  * 断言包未定义面向公共 npm 的 release 脚本。
  * @param {Record<string, string>} scripts - `package.json` 的 `scripts`
- * @returns {void}
  */
 function assertNoNpmReleaseScripts(scripts) {
   for (const name of Object.keys(scripts)) {
@@ -418,7 +413,6 @@ assert.ok(!(isTrial && isRelease), 'Use either --trial or --release, not both');
 /**
  * trial 发布时校验 cwd 的 `package.json`：公开核心、仅 midea 的适配包或商业插件。
  * @param {'midea' | 'npm' | null} registryKey - 当前解析到的 registry；非公开包必须为 `midea`
- * @returns {void}
  */
 function assertTrialCwdPackage(registryKey) {
   const cwdPackagePath = join(process.cwd(), 'package.json');
