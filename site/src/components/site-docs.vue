@@ -24,7 +24,18 @@ const article = ref(null);
 
 const catalogFilter = ref(null);
 
+const catalogSidebar = ref(null);
+
+const catalogToggle = ref(null);
+
 const catalogQuery = ref('');
+
+const catalogOpen = ref(false);
+
+const catalogNarrow = ref(
+  typeof window !== 'undefined' &&
+    window.matchMedia('(width <= 700px)').matches,
+);
 
 const copyStatus = ref('');
 
@@ -99,6 +110,59 @@ function openCatalogResult() {
 }
 
 /**
+ * 把当前目录项滚进侧栏可视区，避免窄屏列表被裁切后看不到当前章节
+ */
+function revealCurrentCatalogItem() {
+  const side = catalogSidebar.value;
+
+  const link = side?.querySelector('a[aria-current="page"]');
+
+  if (!side || !link) return;
+
+  const topbar = side.querySelector('.docs-side-top');
+
+  const sideRect = side.getBoundingClientRect();
+
+  const linkRect = link.getBoundingClientRect();
+
+  const visibleTop = topbar
+    ? topbar.getBoundingClientRect().bottom
+    : sideRect.top;
+
+  if (linkRect.top < visibleTop) {
+    side.scrollTop -= visibleTop - linkRect.top + 4;
+  } else if (linkRect.bottom > sideRect.bottom) {
+    side.scrollTop += linkRect.bottom - sideRect.bottom + 4;
+  }
+}
+
+/**
+ * 关闭窄屏文档目录
+ * @param {boolean} [restoreFocus] 是否把焦点交回目录按钮
+ */
+function closeCatalog(restoreFocus = true) {
+  if (!catalogOpen.value) return;
+
+  catalogOpen.value = false;
+
+  if (restoreFocus) catalogToggle.value?.focus();
+}
+
+/**
+ * 打开窄屏文档目录
+ * @param {{ focusSearch?: boolean }} [options] 是否把焦点放到目录搜索
+ */
+function openCatalog(options = {}) {
+  catalogOpen.value = true;
+
+  nextTick(() => {
+    revealCurrentCatalogItem();
+
+    if (options.focusSearch) catalogFilter.value?.focus();
+  });
+}
+
+/**
  * 文档页按 / 聚焦侧栏目录搜索
  * @param {KeyboardEvent} event 键盘事件
  */
@@ -111,7 +175,64 @@ function onCatalogHotkey(event) {
   if (window.document.querySelector('.site-search-layer')) return;
 
   event.preventDefault();
+
+  if (catalogNarrow.value && !catalogOpen.value) {
+    openCatalog({ focusSearch: true });
+
+    return;
+  }
+
   catalogFilter.value?.focus();
+}
+
+/**
+ * 窄屏目录抽屉打开时锁住正文滚动
+ * @param {boolean} locked 是否锁定
+ */
+function setCatalogScrollLock(locked) {
+  const main = window.document.querySelector('.site-main');
+
+  if (main) main.style.overflow = locked ? 'hidden' : '';
+}
+
+/** 同步窄屏目录状态，回到宽屏时收起抽屉 */
+function syncCatalogNarrow() {
+  catalogNarrow.value = window.matchMedia('(width <= 700px)').matches;
+
+  if (!catalogNarrow.value && catalogOpen.value) closeCatalog(false);
+}
+
+/** 窄屏目录按钮在打开和关闭之间切换 */
+function toggleCatalog() {
+  if (catalogOpen.value) closeCatalog();
+  else openCatalog();
+}
+
+/**
+ * 点选目录链接后收起窄屏抽屉
+ * @param {MouseEvent} event 目录点击事件
+ */
+function onCatalogNavigate(event) {
+  if (event.target.closest('a')) closeCatalog(false);
+}
+
+/**
+ * 目录抽屉打开时，Esc 关闭抽屉
+ * @param {KeyboardEvent} event 键盘事件
+ */
+function onCatalogEscape(event) {
+  if (event.key !== 'Escape' || !catalogOpen.value) return;
+
+  const filter = catalogFilter.value;
+
+  // 捕获阶段先于输入框清空，第一次 Esc 只去掉过滤词
+  if (event.target === filter && (catalogQuery.value || filter.value)) {
+    catalogQuery.value = '';
+
+    return;
+  }
+
+  closeCatalog();
 }
 
 /**
@@ -357,12 +478,25 @@ async function handleArticleClick(event) {
   }
 }
 
+watch(catalogOpen, (open) => {
+  setCatalogScrollLock(open && catalogNarrow.value);
+});
+
 watch(
-  () => [props.pageId, props.anchor],
+  () => props.pageId,
+  () => {
+    closeCatalog(false);
+  },
+);
+
+watch(
+  () => [props.pageId, props.anchor, catalogQuery.value],
   async () => {
     copyStatus.value = '';
 
     await nextTick();
+
+    revealCurrentCatalogItem();
 
     updateTableHeaders();
 
@@ -378,15 +512,21 @@ watch(
 );
 
 onMounted(() => {
+  syncCatalogNarrow();
   window.document.addEventListener('scroll', updateTableHeaders, true);
   window.addEventListener('resize', updateTableHeaders);
+  window.addEventListener('resize', syncCatalogNarrow);
   window.addEventListener('keydown', onCatalogHotkey);
+  window.addEventListener('keydown', onCatalogEscape, true);
 });
 
 onBeforeUnmount(() => {
+  setCatalogScrollLock(false);
   window.document.removeEventListener('scroll', updateTableHeaders, true);
   window.removeEventListener('resize', updateTableHeaders);
+  window.removeEventListener('resize', syncCatalogNarrow);
   window.removeEventListener('keydown', onCatalogHotkey);
+  window.removeEventListener('keydown', onCatalogEscape, true);
 });
 </script>
 
@@ -395,7 +535,39 @@ onBeforeUnmount(() => {
     class="docs-layout"
     :class="{ 'docs-layout--without-toc': !document.headings.length }"
   >
-    <aside class="docs-sidebar">
+    <button
+      ref="catalogToggle"
+      type="button"
+      class="docs-catalog-toggle"
+      aria-label="文档目录"
+      aria-controls="docs-catalog"
+      :aria-expanded="catalogOpen"
+      @click="toggleCatalog"
+    >
+      <svg
+        class="docs-catalog-toggle-icon"
+        viewBox="0 0 16 16"
+        aria-hidden="true"
+      >
+        <path d="M2.5 4.5h11M2.5 8h11M2.5 11.5h11" />
+      </svg>
+      <span>文档目录</span>
+      <span class="docs-catalog-current">{{ current.title }}</span>
+    </button>
+    <div
+      v-if="catalogOpen"
+      class="docs-catalog-mask"
+      @click="closeCatalog()"
+    />
+    <aside
+      id="docs-catalog"
+      ref="catalogSidebar"
+      class="docs-sidebar"
+      :class="{ 'is-open': catalogOpen }"
+      :aria-hidden="catalogNarrow && !catalogOpen ? 'true' : undefined"
+      :inert="catalogNarrow && !catalogOpen"
+      @click="onCatalogNavigate"
+    >
       <div class="docs-side-top">
         <div class="docs-side-head">
           <strong>XTable 使用手册</strong>

@@ -1,5 +1,13 @@
 <script setup>
-import { ref, shallowRef, computed, onBeforeUnmount } from 'vue';
+import {
+  ref,
+  shallowRef,
+  computed,
+  watch,
+  onMounted,
+  onBeforeUnmount,
+  nextTick,
+} from 'vue';
 import { Drawer, Skeleton, SkeletonInput } from 'antdv-next';
 import SiteCopyButton from './site-copy-button.vue';
 import SiteSourceTree from './site-source-tree.vue';
@@ -25,6 +33,12 @@ const expanded = ref(false);
 
 const toggle = ref(null);
 
+const filesToggle = ref(null);
+
+const filesNav = ref(null);
+
+const filesSearch = ref(null);
+
 const query = ref('');
 
 const files = ref([]);
@@ -37,12 +51,23 @@ const error = ref('');
 
 const editor = ref(null);
 
+const filesOpen = ref(false);
+
+const filesNarrow = ref(
+  typeof window !== 'undefined' &&
+    window.matchMedia('(width <= 700px)').matches,
+);
+
 const SiteCodeEditor = shallowRef(null);
 
 let disposed = false;
 
 const current = computed(() =>
   files.value.find((file) => file.path === selected.value),
+);
+
+const currentName = computed(() =>
+  (current.value?.path ?? props.sourcePath).split('/').pop(),
 );
 
 const visibleFiles = computed(() =>
@@ -123,10 +148,93 @@ async function loadSource() {
   }
 }
 
+/** 把当前文件滚进目录可视区域 */
+function revealSelectedSourceFile() {
+  const nav = filesNav.value;
+
+  const button = nav?.querySelector('button[aria-current="page"]');
+
+  if (!nav || !button) return;
+
+  const navRect = nav.getBoundingClientRect();
+
+  const buttonRect = button.getBoundingClientRect();
+
+  if (buttonRect.top < navRect.top) {
+    nav.scrollTop -= navRect.top - buttonRect.top + 4;
+  } else if (buttonRect.bottom > navRect.bottom) {
+    nav.scrollTop += buttonRect.bottom - navRect.bottom + 4;
+  }
+}
+
+/**
+ * 关闭窄屏源码目录
+ * @param {boolean} [restoreFocus] 是否把焦点交回目录按钮
+ */
+function closeFiles(restoreFocus = true) {
+  if (!filesOpen.value) return;
+
+  filesOpen.value = false;
+
+  if (restoreFocus) filesToggle.value?.focus();
+}
+
+/** 打开窄屏源码目录并露出当前文件 */
+function openFiles() {
+  filesOpen.value = true;
+
+  nextTick(() => {
+    revealSelectedSourceFile();
+  });
+}
+
 /** 打开源码抽屉并按需加载文件 */
 async function openSource() {
   expanded.value = true;
+  filesOpen.value = false;
   await loadSource();
+  await nextTick();
+  revealSelectedSourceFile();
+}
+
+/** 同步窄屏目录状态，回到宽屏时收起抽屉 */
+function syncFilesNarrow() {
+  filesNarrow.value = window.matchMedia('(width <= 700px)').matches;
+
+  if (!filesNarrow.value && filesOpen.value) closeFiles(false);
+}
+
+/** 窄屏源码目录按钮在打开和关闭之间切换 */
+function toggleFiles() {
+  if (filesOpen.value) closeFiles();
+  else openFiles();
+}
+
+/**
+ * 源码目录抽屉打开时，Esc 先清搜索再关目录
+ * @param {KeyboardEvent} event 键盘事件
+ */
+function onFilesEscape(event) {
+  if (event.key !== 'Escape' || !filesOpen.value) return;
+
+  const search = filesSearch.value;
+
+  // 捕获阶段先于输入框清空，第一次 Esc 只去掉过滤词
+  if (event.target === search && (query.value || search.value)) {
+    query.value = '';
+
+    event.preventDefault();
+
+    event.stopPropagation();
+
+    return;
+  }
+
+  event.preventDefault();
+
+  event.stopPropagation();
+
+  closeFiles();
 }
 
 /**
@@ -135,10 +243,24 @@ async function openSource() {
  */
 function selectFile(path) {
   selected.value = path;
+
+  if (filesNarrow.value) closeFiles(false);
 }
+
+watch(expanded, (open) => {
+  if (!open) filesOpen.value = false;
+});
+
+onMounted(() => {
+  syncFilesNarrow();
+  window.addEventListener('resize', syncFilesNarrow);
+  window.addEventListener('keydown', onFilesEscape, true);
+});
 
 onBeforeUnmount(() => {
   disposed = true;
+  window.removeEventListener('resize', syncFilesNarrow);
+  window.removeEventListener('keydown', onFilesEscape, true);
 });
 </script>
 
@@ -195,96 +317,132 @@ onBeforeUnmount(() => {
         </template>
         <template v-else-if="loading || current">
           <div class="site-source-workspace">
-            <aside class="site-source-files">
-              <template v-if="loading">
-                <div
-                  class="site-source-files-placeholder"
-                  aria-hidden="true"
-                >
-                  <SkeletonInput
-                    block
-                    :classes="{ content: 'site-source-search-skeleton' }"
+            <button
+              ref="filesToggle"
+              type="button"
+              class="site-source-files-toggle"
+              aria-label="源码文件"
+              aria-controls="site-source-files"
+              :aria-expanded="filesOpen"
+              @click="toggleFiles"
+            >
+              <svg
+                class="site-source-files-toggle-icon"
+                viewBox="0 0 16 16"
+                aria-hidden="true"
+              >
+                <path d="M2.5 4.5h11M2.5 8h11M2.5 11.5h11" />
+              </svg>
+              <span>源码文件</span>
+              <span class="site-source-files-current">{{ currentName }}</span>
+            </button>
+            <div class="site-source-main">
+              <div
+                v-if="filesOpen"
+                class="site-source-files-mask"
+                @click="closeFiles()"
+              />
+              <aside
+                id="site-source-files"
+                class="site-source-files"
+                :class="{ 'is-open': filesOpen }"
+                :aria-hidden="filesNarrow && !filesOpen ? 'true' : undefined"
+                :inert="filesNarrow && !filesOpen"
+              >
+                <template v-if="loading">
+                  <div
+                    class="site-source-files-placeholder"
+                    aria-hidden="true"
+                  >
+                    <SkeletonInput
+                      block
+                      :classes="{ content: 'site-source-search-skeleton' }"
+                    />
+                    <Skeleton
+                      class="site-source-skeleton"
+                      :title="false"
+                      :paragraph="{ rows: 2, width: ['64%', '46%'] }"
+                      :classes="{ paragraph: 'site-source-skeleton-lines' }"
+                    />
+                  </div>
+                </template>
+                <template v-else>
+                  <input
+                    ref="filesSearch"
+                    v-model="query"
+                    type="search"
+                    aria-label="搜索源码文件"
+                    placeholder="搜索文件…"
                   />
+                  <nav
+                    ref="filesNav"
+                    aria-label="源码文件"
+                  >
+                    <SiteSourceTree
+                      :files="visibleFiles"
+                      :selected="selected"
+                      @select="selectFile"
+                    />
+                    <template v-if="!visibleFiles.length">
+                      <p>没有匹配文件</p>
+                    </template>
+                  </nav>
+                </template>
+              </aside>
+              <div class="site-code-block">
+                <div class="site-source-code-head">
+                  <span
+                    class="site-source-filename"
+                    :title="current?.path ?? sourcePath"
+                  >
+                    {{ currentName }}
+                  </span>
+                  <template v-if="loading">
+                    <span
+                      class="site-source-loading-label"
+                      role="status"
+                    >
+                      正在加载源码…
+                    </span>
+                  </template>
+                  <template v-if="current">
+                    <button
+                      class="site-source-find"
+                      type="button"
+                      title="Ctrl/Cmd+F"
+                      :disabled="!editor"
+                      @click="editor.find()"
+                    >
+                      查找
+                    </button>
+                    <SiteCopyButton
+                      :text="current.content"
+                      label="复制源码"
+                    />
+                  </template>
+                </div>
+                <template v-if="loading">
                   <Skeleton
-                    class="site-source-skeleton"
+                    class="site-source-code-placeholder site-source-skeleton"
+                    aria-hidden="true"
                     :title="false"
-                    :paragraph="{ rows: 2, width: ['64%', '46%'] }"
+                    :paragraph="{
+                      rows: 7,
+                      width: ['38%', '54%', '28%', '46%', '34%', '58%', '24%'],
+                    }"
                     :classes="{ paragraph: 'site-source-skeleton-lines' }"
                   />
-                </div>
-              </template>
-              <template v-else>
-                <input
-                  v-model="query"
-                  type="search"
-                  aria-label="搜索源码文件"
-                  placeholder="搜索文件…"
-                />
-                <nav aria-label="源码文件">
-                  <SiteSourceTree
-                    :files="visibleFiles"
-                    :selected="selected"
-                    @select="selectFile"
-                  />
-                  <template v-if="!visibleFiles.length">
-                    <p>没有匹配文件</p>
-                  </template>
-                </nav>
-              </template>
-            </aside>
-            <div class="site-code-block">
-              <div class="site-source-code-head">
-                <span
-                  class="site-source-filename"
-                  :title="current?.path ?? sourcePath"
-                >
-                  {{ (current?.path ?? sourcePath).split('/').pop() }}
-                </span>
-                <template v-if="loading">
-                  <span
-                    class="site-source-loading-label"
-                    role="status"
-                  >
-                    正在加载源码…
-                  </span>
                 </template>
-                <template v-if="current">
-                  <button
-                    class="site-source-find"
-                    type="button"
-                    title="Ctrl/Cmd+F"
-                    :disabled="!editor"
-                    @click="editor.find()"
-                  >
-                    查找
-                  </button>
-                  <SiteCopyButton
-                    :text="current.content"
-                    label="复制源码"
+                <template v-else>
+                  <component
+                    :is="SiteCodeEditor"
+                    :key="current.path"
+                    ref="editor"
+                    :source="current.content"
+                    :path="current.path"
                   />
                 </template>
               </div>
-              <template v-if="loading">
-                <Skeleton
-                  class="site-source-code-placeholder site-source-skeleton"
-                  aria-hidden="true"
-                  :title="false"
-                  :paragraph="{
-                    rows: 7,
-                    width: ['38%', '54%', '28%', '46%', '34%', '58%', '24%'],
-                  }"
-                  :classes="{ paragraph: 'site-source-skeleton-lines' }"
-                />
-              </template>
-              <template v-else>
-                <component
-                  :is="SiteCodeEditor"
-                  :key="current.path"
-                  ref="editor"
-                  :source="current.content"
-                  :path="current.path"
-                />
-              </template>
             </div>
           </div>
         </template>
@@ -377,6 +535,18 @@ onBeforeUnmount(() => {
 }
 
 .site-source-workspace {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-height: 0;
+}
+
+.site-source-files-toggle,
+.site-source-files-mask {
+  display: none;
+}
+
+.site-source-main {
   display: grid;
   flex: 1;
   grid-template-columns: clamp(240px, 26%, 320px) minmax(0, 1fr);
@@ -568,6 +738,7 @@ onBeforeUnmount(() => {
 .site-source-toggle:focus-visible,
 .site-source-drawer .ant-drawer-close:focus-visible,
 .site-source-find:focus-visible,
+.site-source-files-toggle:focus-visible,
 .site-source-files input:focus-visible {
   outline: 2px solid var(--site-accent);
   outline-offset: -2px;
@@ -582,14 +753,89 @@ onBeforeUnmount(() => {
     --site-source-drawer-width: 100vw;
   }
 
-  .site-source-workspace {
-    grid-template-rows: 152px minmax(0, 1fr);
-    grid-template-columns: minmax(0, 1fr);
+  .site-source-files-toggle {
+    display: flex;
+    flex-shrink: 0;
+    gap: 8px;
+    align-items: center;
+    width: 100%;
+    min-height: 48px;
+    padding: 0 16px;
+    font: inherit;
+    font-size: 14px;
+    font-weight: 600;
+    color: var(--site-ink);
+    text-align: left;
+    cursor: pointer;
+    background: var(--site-paper);
+    border: 0;
+    border-bottom: 1px solid var(--site-line);
+  }
+
+  .site-source-files-toggle-icon {
+    display: block;
+    flex: none;
+    width: 16px;
+    height: 16px;
+    fill: none;
+    stroke: currentcolor;
+    stroke-linecap: round;
+    stroke-width: 1.5;
+  }
+
+  .site-source-files-toggle > span:not(.site-source-files-current) {
+    line-height: 16px;
+  }
+
+  .site-source-files-current {
+    min-width: 0;
+    margin-left: auto;
+    overflow: hidden;
+    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    font-size: 13px;
+    font-weight: 500;
+    color: var(--site-muted);
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .site-source-main {
+    position: relative;
+    display: block;
+  }
+
+  .site-source-files-mask {
+    position: absolute;
+    inset: 0;
+    z-index: 1;
+    display: block;
+    background: color-mix(in srgb, var(--site-ink) 28%, transparent);
   }
 
   .site-source-files {
-    border-right: 0;
-    border-bottom: 1px solid var(--site-line);
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    left: 0;
+    z-index: 2;
+    width: 320px;
+    max-width: calc(100vw - 48px);
+    visibility: hidden;
+    background: var(--site-paper);
+    border-right: 1px solid var(--site-line);
+    transition:
+      transform 200ms var(--m-ease),
+      visibility 200ms var(--m-ease);
+    transform: translateX(-104%);
+  }
+
+  .site-source-files.is-open {
+    visibility: visible;
+    transform: none;
+  }
+
+  .site-source-main .site-code-block {
+    height: 100%;
   }
 }
 </style>

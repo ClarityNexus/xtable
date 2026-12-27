@@ -11,17 +11,17 @@ describe('documentation', () => {
     expect(wrapper.find('.docs-search input').attributes('aria-label')).toBe(
       '搜索文档章节',
     );
-    expect(wrapper.find('[aria-label="文档目录"]').text()).toContain(
+    expect(wrapper.find('nav[aria-label="文档目录"]').text()).toContain(
       '第一张表',
     );
-    expect(wrapper.find('[aria-label="文档目录"]').text()).toContain(
+    expect(wrapper.find('nav[aria-label="文档目录"]').text()).toContain(
       '核心表格与 API',
     );
     await wrapper.find('.docs-search input').setValue('分页');
-    expect(wrapper.find('[aria-label="文档目录"]').text()).toContain(
+    expect(wrapper.find('nav[aria-label="文档目录"]').text()).toContain(
       '分页、排序与筛选',
     );
-    expect(wrapper.find('[aria-label="文档目录"]').text()).not.toContain(
+    expect(wrapper.find('nav[aria-label="文档目录"]').text()).not.toContain(
       '第一张表',
     );
     await wrapper.find('.docs-search input').setValue('无匹配章节xyz');
@@ -69,10 +69,10 @@ describe('documentation', () => {
     expect(
       wrapper.find('.docs-article a[href="/plugins"]').attributes('href'),
     ).toBe('/plugins');
-    expect(wrapper.find('[aria-label="文档目录"]').text()).toContain(
+    expect(wrapper.find('nav[aria-label="文档目录"]').text()).toContain(
       '包装分档与目录',
     );
-    expect(wrapper.find('[aria-label="文档目录"]').text()).toContain(
+    expect(wrapper.find('nav[aria-label="文档目录"]').text()).toContain(
       '第一张表',
     );
     expect(wrapper.find('[aria-label="本页章节"]').text()).toContain('安装');

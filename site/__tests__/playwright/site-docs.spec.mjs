@@ -1,5 +1,21 @@
 import { test, expect } from '@playwright/test';
 
+/**
+ * 窄屏文档目录收在抽屉里，交互前先打开
+ * @param {import('@playwright/test').Page} page 页面
+ */
+async function openMobileDocsCatalog(page) {
+  if ((page.viewportSize()?.width ?? 0) > 700) return;
+
+  const toggle = page.getByRole('button', { name: '文档目录', exact: true });
+
+  if ((await toggle.getAttribute('aria-expanded')) !== 'true') {
+    await toggle.click();
+  }
+
+  await expect(page.locator('.docs-sidebar')).toBeVisible();
+}
+
 test('UI library guide lists every adapter once without adding a Mdesign3 demo', async ({
   page,
 }) => {
@@ -84,6 +100,7 @@ test('directory selection and hover preserve their markers without shifting text
     route.fulfill({ contentType: 'text/css', body: '' }),
   );
   await page.goto('/docs/table#功能');
+  await openMobileDocsCatalog(page);
   const selectedPage = page.locator('.docs-group a[aria-current="page"]');
   await expect(selectedPage).toHaveCSS(
     'background-color',
@@ -375,6 +392,7 @@ test('sidebar filters the document catalog while header search stays global', as
   page,
 }) => {
   await page.goto('/docs/overview');
+  await openMobileDocsCatalog(page);
   const catalogSearch = page.getByRole('searchbox', { name: '搜索文档章节' });
   await expect(catalogSearch).toBeVisible();
   // 快速上手 + 8 篇入门教程 + 核心/插件/场景页 + 2 许可页 + 专业插件组「包装分档」入口
@@ -394,6 +412,7 @@ test('sidebar filters the document catalog while header search stays global', as
   ).toHaveCount(0);
   await catalogSearch.press('Enter');
   await expect(page).toHaveURL(/\/docs\/guide-pager$/);
+  await openMobileDocsCatalog(page);
   await catalogSearch.fill('无匹配章节xyz');
   await expect(page.locator('.docs-sidebar .docs-empty')).toBeVisible();
   await catalogSearch.press('Escape');
@@ -472,6 +491,7 @@ test('docs support deep links, search, chapter navigation and example handoff', 
   await expect(page.locator('.site-search-results .docs-empty')).toBeVisible();
   await page.keyboard.press('Escape');
   await expect(page.locator('.site-search-layer')).toHaveCount(0);
+  await openMobileDocsCatalog(page);
   await page
     .getByRole('navigation', { name: '文档目录', exact: true })
     .getByRole('link', { name: '核心表格与 API', exact: true })

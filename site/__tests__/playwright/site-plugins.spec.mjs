@@ -1,5 +1,21 @@
 import { test, expect } from '@playwright/test';
 
+/**
+ * 窄屏文档目录收在抽屉里，交互前先打开
+ * @param {import('@playwright/test').Page} page 页面
+ */
+async function openMobileDocsCatalog(page) {
+  if ((page.viewportSize()?.width ?? 0) > 700) return;
+
+  const toggle = page.getByRole('button', { name: '文档目录', exact: true });
+
+  if ((await toggle.getAttribute('aria-expanded')) !== 'true') {
+    await toggle.click();
+  }
+
+  await expect(page.locator('.docs-sidebar')).toBeVisible();
+}
+
 test('plugins catalog shows tiers, compare table and links to demos', async ({
   page,
 }) => {
@@ -47,12 +63,13 @@ test('docs sidebar bridges to plugins catalog and back via context link', async 
   page,
 }) => {
   await page.goto('/docs/overview');
+  await openMobileDocsCatalog(page);
   await expect(
     page.getByRole('heading', { name: '专业插件', exact: true }),
   ).toBeVisible();
 
   const catalog = page
-    .locator('[aria-label="文档目录"]')
+    .getByRole('navigation', { name: '文档目录', exact: true })
     .getByRole('link', { name: '包装分档与目录', exact: true });
   await expect(catalog).toHaveAttribute('href', '/plugins');
   await catalog.click();

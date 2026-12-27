@@ -1,6 +1,42 @@
 import { readFile } from 'node:fs/promises';
 import { test, expect } from '@playwright/test';
 
+async function openMobileSourceFiles(page) {
+  if ((page.viewportSize()?.width ?? 0) > 700) return;
+
+  const toggle = page
+    .getByRole('dialog', { name: /示例源码/ })
+    .getByRole('button', { name: '源码文件', exact: true });
+
+  if ((await toggle.getAttribute('aria-expanded')) !== 'true') {
+    await toggle.click();
+  }
+
+  await expect(
+    page
+      .getByRole('dialog', { name: /示例源码/ })
+      .getByRole('navigation', { name: '源码文件' }),
+  ).toBeVisible();
+}
+
+async function closeMobileSourceFiles(page) {
+  if ((page.viewportSize()?.width ?? 0) > 700) return;
+
+  const toggle = page
+    .getByRole('dialog', { name: /示例源码/ })
+    .getByRole('button', { name: '源码文件', exact: true });
+
+  if ((await toggle.getAttribute('aria-expanded')) === 'true') {
+    await toggle.click();
+  }
+
+  await expect(
+    page
+      .getByRole('dialog', { name: /示例源码/ })
+      .getByRole('navigation', { name: '源码文件' }),
+  ).not.toBeVisible();
+}
+
 test('source drawer reserves its layout while the editor loads', async ({
   page,
 }, testInfo) => {
@@ -22,9 +58,18 @@ test('source drawer reserves its layout while the editor loads', async ({
     await expect(source.locator('.site-source-filename')).toHaveText(
       'data.vue',
     );
-    await expect(
-      source.locator('.site-source-files-placeholder'),
-    ).toBeVisible();
+    if (page.viewportSize().width <= 700) {
+      await expect(
+        source.getByRole('button', { name: '源码文件', exact: true }),
+      ).toBeVisible();
+      await expect(
+        source.locator('.site-source-files-placeholder'),
+      ).not.toBeVisible();
+    } else {
+      await expect(
+        source.locator('.site-source-files-placeholder'),
+      ).toBeVisible();
+    }
     await expect(source.locator('.site-source-code-placeholder')).toBeVisible();
     await expect(source.getByRole('button', { name: '复制源码' })).toHaveCount(
       0,
@@ -96,6 +141,15 @@ test('example source loads on demand, copies exact files and resets on navigatio
   );
   expect(content.startsWith('<script setup>')).toBe(true);
   expect(content.endsWith('\n')).toBe(true);
+  if (page.viewportSize().width <= 700) {
+    await expect(
+      source.getByRole('button', { name: '源码文件', exact: true }),
+    ).toHaveAttribute('aria-expanded', 'false');
+    await expect(
+      source.getByRole('navigation', { name: '源码文件' }),
+    ).not.toBeVisible();
+  }
+  await openMobileSourceFiles(page);
   const files = source.getByRole('navigation', { name: '源码文件' });
   const scroller = source.locator('.cm-scroller');
   for (const pane of [files, scroller]) {
@@ -118,6 +172,7 @@ test('example source loads on demand, copies exact files and resets on navigatio
   expect(content).toContain('usePanelState');
   await expect(source.locator('.cm-lineNumbers')).toBeVisible();
   await expect(source.locator('.cm-line span').first()).toBeVisible();
+  await closeMobileSourceFiles(page);
   await source
     .locator('.cm-foldGutter .cm-gutterElement')
     .filter({ hasText: '⌄' })
@@ -126,6 +181,7 @@ test('example source loads on demand, copies exact files and resets on navigatio
   await expect(source.locator('.cm-foldPlaceholder').first()).toBeVisible();
   await source.locator('.cm-foldPlaceholder').first().click();
   await expect(source.locator('.cm-foldPlaceholder')).toHaveCount(0);
+  await openMobileSourceFiles(page);
   const directory = files
     .locator('summary')
     .filter({ hasText: 'components' })
@@ -141,6 +197,14 @@ test('example source loads on demand, copies exact files and resets on navigatio
   await files.getByRole('button').click();
   await expect(code).toContainText('provide');
   await expect(source.locator('[role="status"]')).toHaveText('');
+  if (page.viewportSize().width <= 700) {
+    await expect(
+      source.getByRole('navigation', { name: '源码文件' }),
+    ).not.toBeVisible();
+    await expect(source.locator('.site-source-filename')).toHaveText(
+      'use-site.js',
+    );
+  }
   await source.getByRole('button', { name: '复制源码' }).click();
   expect(await page.evaluate(() => window.copiedSource)).toContain(
     'export function useSite',
@@ -151,6 +215,7 @@ test('example source loads on demand, copies exact files and resets on navigatio
   await source.locator('.cm-scroller').evaluate((element) => {
     element.scrollTop = 200;
   });
+  await openMobileSourceFiles(page);
   await search.fill('data.vue');
   await files.getByRole('button').click();
   expect(
