@@ -137,15 +137,10 @@ export function useTablePagination({
 
     if (pageGroups.value) return pageGroups.value.length;
 
-    if (leadingRows?.value) {
-      return (
-        dataSource.data.length -
-        leadingRows.value.length -
-        (trailingRows?.value.length || 0)
-      );
-    }
+    const visibleTotal = treeFlattenedData.value.length;
 
-    return withDefault(props.total, dataSource.data.length);
+    // 本地分页只统计真正进入分页切片的行，补充行由独立分区追加
+    return visibleTotal;
   });
 
   const pagedData = computed(() => {
@@ -197,8 +192,18 @@ export function useTablePagination({
       () => pagination[props.fields.pageNo],
       groupPagination || (() => false),
     ],
-    () => {
-      if (!groupPagination?.value || !props.pager || props.infiniteScroll)
+    (values, previous) => {
+      if (props.remote || !props.pager || props.infiniteScroll) return;
+
+      const isGroupPagination = !!groupPagination?.value;
+
+      // 普通分页只在筛选结果或每页条数变化后纠正越界页，保留调用方主动传入的页码
+      if (
+        !isGroupPagination &&
+        previous &&
+        values[0] === previous[0] &&
+        values[1] === previous[1]
+      )
         return;
 
       const last = Math.max(

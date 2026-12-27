@@ -533,7 +533,7 @@ describe('分页与数据源公开 API', () => {
     },
   );
 
-  it.fails('当前页筛选后超过末页时回退到最后可用页', async () => {
+  it('当前页筛选后超过末页时回退到最后可用页', async () => {
     const data = makeRows(8).map((row, index) => ({
       ...row,
       category: index < 3 ? '保留' : '排除',
@@ -546,9 +546,7 @@ describe('分页与数据源公开 API', () => {
       filterOptionValues: {},
     });
 
-    // 当前在第 4 页时筛选到只剩 3 条数据
-    // 现在页码仍超出筛选结果的总页数，最后一页的产品没有显示
-    // 预期页码回到第 2 页并显示产品3，依据分页结果最多只有 2 页
+    // 筛选后只剩 3 条数据，分页最多只有 2 页
     tableRef.value.page(4);
     await expect
       .poll(() => visibleNames(container))
@@ -559,8 +557,7 @@ describe('分页与数据源公开 API', () => {
         tableRef.value.getFilteredAndSortedData().map((row) => row.name),
       )
       .toEqual(['产品1', '产品2', '产品3']);
-    await nextTick();
-    expect(visibleNames(container)).toEqual(['产品3']);
+    await expect.poll(() => visibleNames(container)).toEqual(['产品3']);
   });
 
   it('远程翻页时通知父组件，不再对服务端数据分页', async () => {
