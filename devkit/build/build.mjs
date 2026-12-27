@@ -8,6 +8,13 @@ import vueJsx from '@vitejs/plugin-vue-jsx';
 import ts from 'typescript';
 import { buildTheme } from './theme.mjs';
 
+// Vite 8/Rolldown 不为 CJS/UMD 自动填充 import.meta.url，Worker 入口需要保留这个运行时地址
+// @see https://cn.vitejs.dev/guide/migration#import-meta-url-in-umd-iife
+export const importMetaUrlPolyfillVariableName = '__import_meta_url__';
+export const importMetaUrlPolyfillIntro =
+  "var _documentCurrentScript = typeof document !== 'undefined' ? document.currentScript : null;" +
+  `var ${importMetaUrlPolyfillVariableName} = (typeof document === 'undefined' && typeof location === 'undefined' ? require('u' + 'rl').pathToFileURL(__filename).href : typeof document === 'undefined' ? location.href : (_documentCurrentScript && _documentCurrentScript.tagName.toUpperCase() === 'SCRIPT' && _documentCurrentScript.src || new URL('main.js', document.baseURI).href))`;
+
 /**
  * @typedef {object} PublicEntryExport
  * @property {string} ["import"] ESM 运行时入口模式
@@ -79,8 +86,18 @@ export function createBuildConfig(url, publicEntries, format) {
     plugins: [vueJsx()],
     build: {
       outDir: `${root}${format}`,
+      cssCodeSplit: true,
       lib: { entry: entries, formats: [format] },
-      rollupOptions: {
+      rolldownOptions: {
+        ...(format === 'es'
+          ? {}
+          : {
+              transform: {
+                define: {
+                  'import.meta.url': importMetaUrlPolyfillVariableName,
+                },
+              },
+            }),
         // CJS 内联 ESM-only 依赖（lodash-es / @vueuse/*），避免 require() 触发 ERR_REQUIRE_ESM
         external: (id) =>
           (format === 'es' ||
@@ -92,6 +109,7 @@ export function createBuildConfig(url, publicEntries, format) {
           !id.startsWith('\0'),
         output: {
           format,
+          ...(format === 'es' ? {} : { intro: importMetaUrlPolyfillIntro }),
           exports: 'named',
           entryFileNames: `[name].${extension}`,
           chunkFileNames: `chunks/[name]-[hash].${extension}`,
@@ -126,19 +144,28 @@ async function verifyPackageArtifacts(url, publicEntries, artifacts) {
       .filter(([name]) => name.startsWith(`${directory}/`))
       .map(([name]) => name.slice(directory.length + 1));
 
-    for (const [format, extensions] of [
-      ['es', ['.mjs', '.mjs.map']],
-      ['cjs', ['.js', '.js.map']],
-    ])
+    for (const [format, extension] of [
+      ['es', '.mjs'],
+      ['cjs', '.js'],
+    ]) {
+      const expected = names.map((name) => `${name}${extension}`).sort();
+      const entries = readdirSync(`${root}${format}/${directory}`);
+      const actual = entries.filter((file) => !file.endsWith('.map')).sort();
+
       assert.deepEqual(
-        readdirSync(`${root}${format}/${directory}`).sort(),
-        names
-          .flatMap((name) =>
-            extensions.map((extension) => `${name}${extension}`),
-          )
-          .sort(),
+        actual,
+        expected,
         `${metadata.name}: unexpected public files in ${format}/${directory}`,
       );
+      assert.deepEqual(
+        entries.filter(
+          (file) =>
+            file.endsWith('.map') && !expected.includes(file.slice(0, -4)),
+        ),
+        [],
+        `${metadata.name}: unexpected sourcemap files in ${format}/${directory}`,
+      );
+    }
   }
 
   for (const [name, source] of publicEntryList) {

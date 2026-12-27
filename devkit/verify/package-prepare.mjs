@@ -151,19 +151,17 @@ export function prepare({ root, mode }) {
         externalLodash ||= /(?:from\s+|import\s*)["']lodash-es["']/.test(
           source,
         );
-        // 本地构建仍产出 sourcemap 供边界校验；发布压缩包不得包含 .map
+        // Rolldown 不为纯再导出门面 chunk 生成 sourcemap；存在时仍校验未内联 lodash-es
         const mapPath = resolve(root, 'packages', folder, `${file.path}.map`);
-        assert.ok(
-          existsSync(mapPath),
-          `${folder}/${file.path} missing local ESM sourcemap`,
-        );
-        const sourcemap = JSON.parse(readFileSync(mapPath, 'utf8'));
-        assert.ok(
-          !sourcemap.sources.some((source) =>
-            /node_modules[\\/]lodash-es[\\/]/.test(source),
-          ),
-          `${folder}/${file.path}.map ESM embeds lodash-es`,
-        );
+        if (existsSync(mapPath)) {
+          const sourcemap = JSON.parse(readFileSync(mapPath, 'utf8'));
+          assert.ok(
+            !sourcemap.sources.some((source) =>
+              /node_modules[\\/]lodash-es[\\/]/.test(source),
+            ),
+            `${folder}/${file.path}.map ESM embeds lodash-es`,
+          );
+        }
       }
       assert.ok(
         externalLodash,

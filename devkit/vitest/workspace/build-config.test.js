@@ -9,7 +9,7 @@ describe('package build external configuration', () => {
       const script = `
         import { resolve } from 'node:path';
         import { createBuildConfig } from ${JSON.stringify(pathToFileURL(resolve(__dirname, '../../build/build.mjs')).href)};
-        const { external } = createBuildConfig(import.meta.url, {}, process.argv[1]).build.rollupOptions;
+        const { external } = createBuildConfig(import.meta.url, {}, process.argv[1]).build.rolldownOptions;
         console.log(JSON.stringify([
           external(resolve('src/index.js')),
           external('./src/index.js'),

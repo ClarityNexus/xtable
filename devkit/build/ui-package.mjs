@@ -35,7 +35,7 @@ export async function buildUiPackage(packageUrl) {
         },
         sourcemap: true,
         cssCodeSplit: false,
-        rollupOptions: {
+        rolldownOptions: {
           external: (id) =>
             externalIds.has(id) ||
             id.startsWith('@claritynexus/shared/') ||

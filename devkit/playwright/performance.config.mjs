@@ -13,16 +13,17 @@ export default defineConfig({
           transform(code, id) {
             if (!id.endsWith('/packages/xtable/es/index.mjs')) return null;
             // 仅修改独立基准产物，不回写源码或包构建产物。
-            const declaration = 'let i, a = 0, s, u, c;';
-            const insertion = 'o[f] = v, n.set(v, h), r.set(v, f), a += 1;';
-            if (!code.includes(declaration) || !code.includes(insertion)) {
+            const declaration = 'let n, r, i = !1, a, o, s, c;';
+            if (!code.includes(declaration)) {
               throw new Error(
                 'Eager selection benchmark needs updated build anchors',
               );
             }
-            return code
-              .replace(declaration, 'let i = new Set(), a = 0, s, u, c;')
-              .replace(insertion, `${insertion} i.add(v);`);
+            return code.replace(
+              declaration,
+              'let n, r, i = !1, a = /* @__PURE__ */ new Set(), o, s, c;\n' +
+                'for (let e = 0; e < t.length; e += 1) a.add(t[e]);',
+            );
           },
         },
       ]

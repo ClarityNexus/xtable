@@ -40,13 +40,6 @@ export default defineConfig({
   plugins: [vue(), vueJsx(), mkcert()],
   worker: { plugins: () => [vueJsx()] },
   define: { 'process.env.NODE_ENV': JSON.stringify('production') },
-  css: {
-    preprocessorOptions: {
-      scss: {
-        javascriptEnabled: true,
-      },
-    },
-  },
   server: {
     https: true,
     host: '0.0.0.0',

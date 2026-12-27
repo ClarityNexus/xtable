@@ -81,13 +81,12 @@
     "sass": "1.109.0",
     "stylelint": "15.11.0",
     "typescript": "5.9.3",
-    "vite": "6.4.6",
-    "vite-plugin-static-copy": "2.3.2",
+    "vite": "catalog:",
     "vitest": "catalog:",
     "vitest-browser-vue": "catalog:",
     "vue-i18n": "11.5.1"
   },
   "engines": {
-    "node": ">=20.19.0"
+    "node": ">=22.12.0"
   }
 }

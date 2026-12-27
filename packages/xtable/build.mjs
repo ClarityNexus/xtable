@@ -6,6 +6,10 @@ import { build } from 'vite';
 import vue from '@vitejs/plugin-vue';
 import vueJsx from '@vitejs/plugin-vue-jsx';
 import { buildTheme } from '../../devkit/build/theme.mjs';
+import {
+  importMetaUrlPolyfillIntro,
+  importMetaUrlPolyfillVariableName,
+} from '../../devkit/build/build.mjs';
 
 // ─── 常量 ──────────────────────────────────────────────────────────────────────
 
@@ -44,8 +48,8 @@ const globals = {
   '@claritynexus/shared': 'ClarityShared',
 };
 
-const cssConfig = {
-  devSourcemap: true,
+const devConfig = {
+  sourcemap: { css: true },
 };
 
 const localesDir = resolve(__dirname, 'src/locales');
@@ -107,12 +111,21 @@ async function buildModules(format) {
     configFile: false,
     root: __dirname,
     base: './',
-    css: cssConfig,
+    dev: devConfig,
     plugins: [vue(), vueJsx()],
     build: {
       outDir: resolve(__dirname, format),
       lib: { entry: moduleEntries, formats: [format] },
-      rollupOptions: {
+      rolldownOptions: {
+        ...(format === 'es'
+          ? {}
+          : {
+              transform: {
+                define: {
+                  'import.meta.url': importMetaUrlPolyfillVariableName,
+                },
+              },
+            }),
         // CJS 内联 ESM-only 依赖（lodash-es / @vueuse/*），避免 require() 触发 ERR_REQUIRE_ESM
         external: (id) =>
           (format === 'es' ||
@@ -122,6 +135,7 @@ async function buildModules(format) {
           external(id),
         output: {
           format,
+          ...(format === 'es' ? {} : { intro: importMetaUrlPolyfillIntro }),
           entryFileNames: `[name].${extension}`,
           chunkFileNames: `chunks/[name]-[hash].${extension}`,
           exports: 'named',
@@ -148,7 +162,7 @@ async function buildUmdCore() {
     configFile: false,
     root: __dirname,
     base: './',
-    css: cssConfig,
+    dev: devConfig,
     plugins: [vue(), vueJsx()],
     build: {
       outDir: resolve(__dirname, 'umd'),
@@ -158,9 +172,20 @@ async function buildUmdCore() {
         formats: ['umd'],
         fileName: () => 'index.umd.js',
       },
-      rollupOptions: {
+      rolldownOptions: {
+        transform: {
+          define: {
+            'import.meta.url': importMetaUrlPolyfillVariableName,
+          },
+        },
         external: (id) => id !== 'lodash-es' && external(id),
-        output: { banner, exports: 'named', globals, assetFileNames },
+        output: {
+          intro: importMetaUrlPolyfillIntro,
+          banner,
+          exports: 'named',
+          globals,
+          assetFileNames,
+        },
       },
       sourcemap: true,
       cssCodeSplit: false,
@@ -191,7 +216,7 @@ async function buildUmdLocales() {
             formats: ['umd'],
             fileName: () => `${locale}.js`,
           },
-          rollupOptions: {
+          rolldownOptions: {
             output: { banner, exports: 'default' },
           },
           sourcemap: true,
