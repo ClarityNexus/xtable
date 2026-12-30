@@ -311,6 +311,56 @@ describe('表格滚动条', () => {
     expect(vTrack.style.bottom).toBe('8px');
   });
 
+  it('表格主题随横向滚动条显示和位置切换预留空间', async () => {
+    const screen = await mountScrollableTable({
+      theme: 'spreadsheet',
+      columns: narrowColumns(),
+    });
+    const { container } = screen;
+    const outer = container.querySelector('.clarity-xtable--body-outer');
+    const body = container.querySelector('.clarity-xtable--body-wrapper');
+
+    /* 测量表体与外层边缘，确认轨道占用空间而非仅检查样式声明 */
+    const gaps = () => {
+      const outerRect = outer.getBoundingClientRect();
+      const bodyRect = body.getBoundingClientRect();
+
+      return [bodyRect.top - outerRect.top, outerRect.bottom - bodyRect.bottom];
+    };
+    const expectGaps = async (top, bottom) => {
+      await expect.poll(() => Math.abs(gaps()[0] - top)).toBeLessThanOrEqual(1);
+      await expect
+        .poll(() => Math.abs(gaps()[1] - bottom))
+        .toBeLessThanOrEqual(1);
+    };
+
+    await expect
+      .poll(() => container.querySelector(SCROLLBAR.vTrack))
+      .not.toBeNull();
+    expect(container.querySelector(SCROLLBAR.hTrack)).toBeNull();
+    await expectGaps(0, 0);
+
+    await screen.rerender({ reverseHorizontalScrollbar: true });
+    expect(container.querySelector(SCROLLBAR.hTrack)).toBeNull();
+    await expectGaps(0, 0);
+
+    await screen.rerender({ columns: wideColumns() });
+    await waitForTracks(container);
+    const hTrack = container.querySelector(SCROLLBAR.hTrack);
+    const trackHeight = hTrack.getBoundingClientRect().height;
+    expect(trackHeight).toBeGreaterThan(0);
+    await expectGaps(trackHeight, 0);
+
+    await screen.rerender({ reverseHorizontalScrollbar: false });
+    await expectGaps(0, trackHeight);
+
+    await screen.rerender({ columns: narrowColumns() });
+    await expect
+      .poll(() => container.querySelector(SCROLLBAR.hTrack))
+      .toBeNull();
+    await expectGaps(0, 0);
+  });
+
   it('开启始终显示滚动条时保持滑块可见', async () => {
     const screen = await mountScrollableTable({ scrollbarAlwaysOn: true });
     const { container } = screen;

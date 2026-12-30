@@ -56,4 +56,33 @@ describe('行展开', () => {
       .element(screen.getByText('详情：产品A', { exact: true }))
       .not.toBeInTheDocument();
   });
+
+  it('行展开条件优先生效，只允许指定行展开', async () => {
+    const screen = await mountTable({
+      props: {
+        rowKey: 'id',
+        data: [
+          { id: 'a', name: '产品A' },
+          { id: 'b', name: '产品B' },
+        ],
+        columns: [
+          { type: 'expand', render: ({ row }) => `详情：${row.name}` },
+          { prop: 'name', label: '名称' },
+        ],
+        expandable: () => true,
+        rowExpandable: (row) => row.id === 'a',
+      },
+    });
+    const rowA = screen.container.querySelector('tr[data-v-row-key="a"]');
+    const rowB = screen.container.querySelector('tr[data-v-row-key="b"]');
+    const icon = rowA.querySelector('.clarity-xtable--expand-icon');
+
+    await expect.element(icon).toBeVisible();
+    expect(rowB.querySelector('.clarity-xtable--expand-icon')).toBeNull();
+    await userEvent.click(icon);
+    await expect.element(screen.getByText('详情：产品A')).toBeVisible();
+    await expect
+      .element(screen.getByText('详情：产品B'))
+      .not.toBeInTheDocument();
+  });
 });

@@ -1,6 +1,6 @@
 import { vi } from 'vitest';
 import { config } from '@vue/test-utils';
-import { UI_ADAPTER_KEY } from '@claritynexus/shared';
+import { UI_ADAPTER_KEY } from '../../packages/shared/src/components/ui';
 import { testUiAdapter } from '../helpers/unit/ui-adapter';
 
 testUiAdapter.MessageBox.confirm = vi.fn();

@@ -67,4 +67,54 @@ describe('合计行', () => {
       )
       .toContain('5');
   });
+
+  it('汇总内容垂直居中并遵循各列文字对齐方式', async () => {
+    const screen = await mountTable({
+      props: {
+        pager: false,
+        showSummary: true,
+        data: [{ id: 'a', left: '甲', center: '乙', right: '丙' }],
+        columns: [
+          { prop: 'left', label: '左对齐', align: 'left', width: 180 },
+          { prop: 'center', label: '居中', align: 'center', width: 180 },
+          { prop: 'right', label: '右对齐', align: 'right', width: 180 },
+        ],
+        summaryMethod: () => ['左侧', '中间', '右侧'],
+      },
+      attrs: { style: { width: '540px' } },
+    });
+
+    await expect.element(screen.getByText('中间')).toBeVisible();
+
+    /* 文本范围反映真实文字位置，元素盒子可能铺满单元格 */
+    for (const [index, text] of ['左侧', '中间', '右侧'].entries()) {
+      const span = screen.getByText(text).element();
+      const content = span.parentElement;
+      const range = document.createRange();
+      range.selectNodeContents(span);
+      const textRect = range.getBoundingClientRect();
+      const contentRect = content.getBoundingClientRect();
+
+      expect(contentRect.height).toBeGreaterThan(textRect.height);
+      expect(
+        Math.abs(
+          textRect.top +
+            textRect.height / 2 -
+            (contentRect.top + contentRect.height / 2),
+        ),
+      ).toBeLessThanOrEqual(1);
+
+      const actual = [
+        textRect.left,
+        textRect.left + textRect.width / 2,
+        textRect.right,
+      ][index];
+      const expected = [
+        contentRect.left,
+        contentRect.left + contentRect.width / 2,
+        contentRect.right,
+      ][index];
+      expect(Math.abs(actual - expected)).toBeLessThanOrEqual(1);
+    }
+  });
 });

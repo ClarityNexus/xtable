@@ -6,6 +6,7 @@
   "scripts": {
     "dev": "pnpm --filter @claritynexus/site dev",
     "test": "vitest run --config devkit/vitest/config.mjs",
+    "test:coverage": "vitest run --config devkit/vitest/config.mjs --coverage",
     "test:unit": "pnpm test --project unit",
     "test:browser": "pnpm test --project browser",
     "test:browser:ui": "vitest watch --config devkit/vitest/config.mjs --project browser --browser.headless=false",
@@ -66,6 +67,7 @@
     "@vitejs/plugin-vue": "6.1.1",
     "@vitejs/plugin-vue-jsx": "5.1.7",
     "@vitest/browser-playwright": "catalog:",
+    "@vitest/coverage-v8": "catalog:",
     "@vue/eslint-config-prettier": "9.0.0",
     "@vue/test-utils": "2.4.6",
     "autoprefixer": "10.4.16",

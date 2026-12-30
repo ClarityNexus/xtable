@@ -207,6 +207,80 @@ describe('表格布局', () => {
     await expect.poll(() => getWidth(screen.container, 'flex2')).toBe('400px');
   });
 
+  it.each([false, true])(
+    '分组弹性列在容器变宽后保留调整宽度，重置后重新填充（横向虚拟滚动：%s）',
+    async (virtualScrollX) => {
+      const screen = await mountTableWithApi({
+        props: {
+          data: [
+            { id: 'r1', name: '第一行', note: '备注一', actions: '操作一' },
+            { id: 'r2', name: '第二行', note: '备注二', actions: '操作二' },
+          ],
+          virtualScrollX,
+          showSummary: true,
+          columns: [
+            {
+              label: '详情',
+              children: [
+                { prop: 'id', width: 100 },
+                { prop: 'name', minWidth: 100, flex: 1 },
+              ],
+            },
+            { prop: 'note', width: 120, fixed: 'right' },
+            { prop: 'actions', width: 80, fixed: 'right' },
+          ],
+        },
+        attrs: { style: { width: '600px' } },
+      });
+
+      /* 列宽和固定偏移需要读取表格各区域的真实布局样式 */
+      const container = screen.container;
+      const columns = () =>
+        container.querySelectorAll('col[data-v-col-key="name"]');
+      const header = container.querySelector('th[data-v-col-key="name"]');
+      const rightHeader = container.querySelector('th[data-v-col-key="note"]');
+      const tables = container.querySelectorAll('table');
+      await expect.poll(() => getWidth(container, 'name')).toBe('300px');
+      expect(
+        container.querySelector('.clarity-xtable--header-wrapper'),
+      ).toHaveClass('clarity-xtable--header-multi');
+      expect(columns().length).toBeGreaterThanOrEqual(2);
+      columns().forEach((col) => expect(col.style.width).toBe('300px'));
+      expect(header.style.width).toBe('300px');
+      expect(
+        container.querySelector('td[data-v-col-key="name"]'),
+      ).not.toBeNull();
+      expect(rightHeader.style.right).toBe('80px');
+      expect(tables.length).toBeGreaterThan(0);
+      tables.forEach((table) => {
+        expect(table.style.width).toBe('600px');
+      });
+
+      const nameColumn = screen.tableRef.value.getFullColumns()[0].children[1];
+      screen.tableRef.value.onHeaderDragend(180, 300, nameColumn);
+      await expect
+        .poll(() => getColumn(container, 'name').style.width)
+        .toBe('180px');
+      screen.state.style = { width: '800px' };
+      screen.state.stripe = true;
+      await expect
+        .poll(
+          () =>
+            container.querySelector('.clarity-xtable--body-wrapper')
+              .clientWidth,
+        )
+        .toBe(800);
+      await expect
+        .poll(() => getColumn(container, 'name').style.width)
+        .toBe('180px');
+
+      screen.tableRef.value.resetColumnWidths();
+      await expect
+        .poll(() => getColumn(container, 'name').style.width)
+        .toBe('500px');
+    },
+  );
+
   it('横向滚动后固定列仍贴住表格两侧', async () => {
     const screen = await mountTable({
       props: {

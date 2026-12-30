@@ -260,6 +260,12 @@ const rootTestProjects = createTestProjects(
 export default {
   ...createConfig(getExistingTestPackages(), {
     projects: rootTestProjects,
+    coverage: {
+      provider: 'v8',
+      include: ['packages/xtable/src/**/*.{js,jsx,vue}'],
+      reporter: ['text', 'html', 'lcov'],
+      reportsDirectory: './coverage',
+    },
   }),
   root: fileURLToPath(new URL('../..', import.meta.url)),
 };

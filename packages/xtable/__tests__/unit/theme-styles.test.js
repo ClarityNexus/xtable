@@ -5,103 +5,11 @@ import {
 } from '../../../../devkit/helpers/unit/theme-styles';
 
 describe('table theme stylesheet contract', () => {
-  it('reserves spreadsheet horizontal scrollbar space only when the track is visible', () => {
-    const css = stylesheet(
-      new FileURL('../../src/styles/interaction.scss', import.meta.url),
-    );
-    const rules = {};
-    css.walkRules((rule) => {
-      if (!rule.selector.includes(':has(> .clarity-xtable--scrollbar-h-track)'))
-        return;
-      const declarations = {};
-      rule.walkDecls((decl) => {
-        declarations[decl.prop] = decl.value;
-      });
-      rules[rule.selector] = declarations;
-    });
-    expect(rules).toEqual({
-      '.clarity-xtable[data-clarity-theme=spreadsheet] .clarity-xtable--body-outer:has(> .clarity-xtable--scrollbar-h-track)':
-        {
-          'box-sizing': 'border-box',
-          'padding-bottom': 'var(--clarity-xtable-scrollbar-size)',
-        },
-      '.clarity-xtable[data-clarity-theme=spreadsheet] .clarity-xtable--grid.clarity-xtable--scrollbar-x-top .clarity-xtable--body-outer:has(> .clarity-xtable--scrollbar-h-track)':
-        {
-          'padding-top': 'var(--clarity-xtable-scrollbar-size)',
-          'padding-bottom': '0',
-        },
-    });
-  });
-
-  it('fills spreadsheet resize lines while preserving default and grouped header geometry', () => {
-    const tokens = (file) => {
-      const values = [];
-      stylesheet(new FileURL(file, import.meta.url), 'theme').walkDecls(
-        '--clarity-xtable-resize-handle-line-height',
-        (decl) => values.push(decl.value),
-      );
-      return values;
-    };
-    expect(tokens('../../src/styles/var.scss')).toEqual(['50%']);
-    expect(tokens('../../src/styles/spreadsheet.scss')).toEqual(['100%']);
-    const css = stylesheet(
-      new FileURL('../../src/styles/table.scss', import.meta.url),
-    );
-    const declarations = {};
-    css.walkRules((rule) => {
-      if (
-        !rule.selector.endsWith('.clarity-xtable--column-resize-handle::after')
-      )
-        return;
-      const values = {};
-      rule.walkDecls((decl) => {
-        values[decl.prop] = decl.value;
-      });
-      declarations[rule.selector] = values;
-    });
-    expect(
-      declarations['.clarity-xtable--column-resize-handle::after'],
-    ).toMatchObject({
-      top: '50%',
-      height: 'var(--clarity-xtable-resize-handle-line-height)',
-      transform: 'translateY(-50%)',
-    });
-    expect(
-      declarations[
-        '.clarity-xtable--header-multi .clarity-xtable--column-resize-handle::after'
-      ],
-    ).toMatchObject({
-      top: '0',
-      height: '100%',
-      transform: 'none',
-    });
-  });
-
   it('establishes local default density boundaries', () => {
     expectDensityScopes(
       stylesheet(new FileURL('../../src/index.scss', import.meta.url)),
       ['.clarity-xtable', '.clarity-pager'],
     );
-  });
-
-  it('vertically centers summary content without overriding column text alignment', () => {
-    const css = stylesheet(
-      new FileURL('../../src/styles/table.scss', import.meta.url),
-    );
-    const declarations = {};
-    css.walkRules(
-      '.clarity-xtable--body-cell-summary > .clarity-xtable--cell-content',
-      (rule) => {
-        rule.walkDecls((decl) => {
-          declarations[decl.prop] = decl.value;
-        });
-      },
-    );
-    expect(declarations).toEqual({
-      'flex-direction': 'column',
-      'align-items': 'stretch',
-      'justify-content': 'center',
-    });
   });
 
   it('keeps spreadsheet styles limited to attribute-scoped tokens', () => {
@@ -221,38 +129,5 @@ describe('table theme stylesheet contract', () => {
       });
     });
     expect(expandHeight).toBe('auto');
-  });
-
-  it('preserves spreadsheet density and component token consumption', () => {
-    const css = stylesheet(
-      new FileURL('../../src/index.scss', import.meta.url),
-    );
-    const rowHeights = {};
-    css.walkRules((rule) => {
-      if (!rule.selector.startsWith('[data-clarity-theme=spreadsheet]')) return;
-      rule.walkDecls('--clarity-xtable-row-height', (decl) => {
-        rowHeights[rule.selector] = decl.value;
-      });
-    });
-    expect(rowHeights).toEqual({
-      '[data-clarity-theme=spreadsheet]': '22px',
-      '[data-clarity-theme=spreadsheet].clarity-xtable--small': '20px',
-      '[data-clarity-theme=spreadsheet].clarity-xtable--large': '24px',
-    });
-    expect(css.toString()).toContain('.clarity-xtable--header-wrapper');
-    expect(css.toString()).toContain(
-      'border-bottom: var(--clarity-xtable-header-bottom-border)',
-    );
-    expect(css.toString()).toContain('.clarity-xtable--header-cell-leaf');
-    expect(css.toString()).toContain(
-      'color: var(--clarity-xtable-header-active-icon-color)',
-    );
-    expect(css.toString()).toContain(
-      'background-color: var(--clarity-xtable-group-hover-bg)',
-    );
-    expect(css.toString()).toContain(
-      'line-height: var(--clarity-xtable-cell-line-height)',
-    );
-    expect(css.toString()).toContain('--clarity-xtable-editor-height: calc(');
   });
 });
