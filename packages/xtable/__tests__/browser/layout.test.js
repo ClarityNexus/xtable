@@ -367,4 +367,52 @@ describe('表格布局', () => {
     await expect.poll(() => body.scrollLeft).toBe(0);
     await expect.poll(() => fixedShadows().length).toBe(0);
   });
+
+  it('keeps grouped headers and max-height body rows fully visible', async () => {
+    const screen = await mountTable({
+      props: {
+        pager: false,
+        maxHeight: 240,
+        data: Array.from({ length: 8 }, (_, index) => ({
+          id: `r${index + 1}`,
+          name: `物料 ${index + 1}`,
+          planQty: 10 + index,
+          actualQty: 8 + index,
+        })),
+        columns: [
+          { prop: 'name', label: '物料', width: 140 },
+          {
+            label: '产量',
+            children: [
+              { prop: 'planQty', label: '计划', width: 90 },
+              { prop: 'actualQty', label: '实际', width: 90 },
+            ],
+          },
+        ],
+      },
+      attrs: { style: { width: '360px' } },
+    });
+    const header = screen.container.querySelector(
+      '.clarity-xtable--header-wrapper',
+    );
+    const body = screen.container.querySelector(
+      '.clarity-xtable--body-wrapper',
+    );
+    const leaf = [...header.querySelectorAll('th')].find(
+      (cell) => cell.textContent.trim() === '计划',
+    );
+
+    expect(header.clientHeight).toBe(header.scrollHeight);
+    expect(leaf.getBoundingClientRect().bottom).toBeLessThanOrEqual(
+      header.getBoundingClientRect().bottom + 1,
+    );
+    expect(body.clientHeight).toBeLessThan(body.scrollHeight);
+
+    body.scrollTop = body.scrollHeight;
+    const lastRow = body.querySelector('tbody tr:last-child');
+
+    expect(lastRow.getBoundingClientRect().bottom).toBeLessThanOrEqual(
+      body.getBoundingClientRect().bottom + 1,
+    );
+  });
 });

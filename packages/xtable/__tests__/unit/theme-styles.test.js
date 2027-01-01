@@ -5,7 +5,7 @@ import {
 } from '../../../../devkit/helpers/unit/theme-styles';
 
 describe('table theme stylesheet contract', () => {
-  it('reserves spreadsheet horizontal scrollbar space only when the track is visible', () => {
+  it('reserves horizontal scrollbar space only when the track is visible', () => {
     const css = stylesheet(
       new FileURL('../../src/styles/interaction.scss', import.meta.url),
     );
@@ -20,6 +20,15 @@ describe('table theme stylesheet contract', () => {
       rules[rule.selector] = declarations;
     });
     expect(rules).toEqual({
+      '.clarity-xtable--body-outer:has(> .clarity-xtable--scrollbar-h-track)': {
+        'box-sizing': 'border-box',
+        'padding-bottom': 'var(--clarity-xtable-scrollbar-size)',
+      },
+      '.clarity-xtable--grid.clarity-xtable--scrollbar-x-top .clarity-xtable--body-outer:has(> .clarity-xtable--scrollbar-h-track)':
+        {
+          'padding-top': 'var(--clarity-xtable-scrollbar-size)',
+          'padding-bottom': '0',
+        },
       '.clarity-xtable[data-clarity-theme=spreadsheet] .clarity-xtable--body-outer:has(> .clarity-xtable--scrollbar-h-track)':
         {
           'box-sizing': 'border-box',

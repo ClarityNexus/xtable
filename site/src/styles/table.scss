@@ -320,6 +320,14 @@ tr[data-row-level='high'] > td {
   > .n-time-picker {
     width: 100%;
   }
+
+  input:focus,
+  input:focus-visible,
+  textarea:focus,
+  textarea:focus-visible {
+    outline: none;
+    outline-offset: 0;
+  }
 }
 
 /* 校验失败：复用 UI 库 FormItem.is-error 对控件的红框样式，由集成端绘制 */

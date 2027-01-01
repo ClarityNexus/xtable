@@ -5,6 +5,7 @@
   // ═══════════════════════════════════════════════════════════════════════════
   &--header-wrapper {
     box-sizing: border-box;
+    flex-shrink: 0;
     overflow: auto hidden;
     scrollbar-width: none;
     border-top-left-radius: var(--clarity-xtable-border-radius);

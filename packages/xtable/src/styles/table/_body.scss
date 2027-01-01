@@ -6,16 +6,19 @@
   &--body-outer {
     position: relative;
     z-index: auto;
+    display: flex;
     flex: 1 1 0%;
+    flex-direction: column;
     width: 100%;
     min-height: 0;
     overflow: hidden;
   }
 
   &--body-wrapper {
+    flex: 1 1 auto;
     min-width: 1px;
-    height: 100%;
-    max-height: inherit;
+    min-height: 0;
+    max-height: 100%;
     overflow: auto;
     overflow-anchor: none;
     scrollbar-width: none;
