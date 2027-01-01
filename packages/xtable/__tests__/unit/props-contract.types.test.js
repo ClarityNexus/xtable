@@ -11,10 +11,7 @@ const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '../..');
  * @returns {string[]} 类型面属性名
  */
 function readTablePropsOptionKeys() {
-  const src = readFileSync(
-    resolve(ROOT, '../shared/src/types.ts'),
-    'utf8',
-  );
+  const src = readFileSync(resolve(ROOT, '../shared/src/types.ts'), 'utf8');
 
   const start = src.indexOf('type TablePropsOptions');
 

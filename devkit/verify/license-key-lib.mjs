@@ -13,7 +13,10 @@ const here = dirname(fileURLToPath(import.meta.url));
 export const AUD = 'claritynexus-plugins';
 /** 仅商业轨；payload.track 固定为 commercial */
 export const TRACKS = new Set(['commercial']);
-export const DEFAULT_PUBLIC_KEY_PATH = join(here, 'license-public-key.spki.b64');
+export const DEFAULT_PUBLIC_KEY_PATH = join(
+  here,
+  'license-public-key.spki.b64',
+);
 export const DEFAULT_REVOCATIONS_PATH = join(here, 'license-revocations.json');
 export const DEFAULT_SECRETS_DIR = join(here, 'secrets');
 
@@ -33,7 +36,8 @@ export function base64Url(value) {
  */
 export function base64UrlToBuffer(value) {
   const padded = value.replace(/-/g, '+').replace(/_/g, '/');
-  const pad = padded.length % 4 === 0 ? '' : '='.repeat(4 - (padded.length % 4));
+  const pad =
+    padded.length % 4 === 0 ? '' : '='.repeat(4 - (padded.length % 4));
   return Buffer.from(padded + pad, 'base64');
 }
 
@@ -41,7 +45,9 @@ export function base64UrlToBuffer(value) {
  * @param {string} token
  */
 export function splitToken(token) {
-  const parts = String(token || '').trim().split('.');
+  const parts = String(token || '')
+    .trim()
+    .split('.');
   assert.equal(parts.length, 3, 'License Key 须为三段 base64url');
   return { headerB64: parts[0], payloadB64: parts[1], signatureB64: parts[2] };
 }
@@ -65,8 +71,14 @@ export function assertPayloadShape(payload) {
   assert.ok(typeof body.iss === 'string' && body.iss.trim(), '须提供 iss');
   assert.equal(body.aud, AUD, `aud 须为 ${AUD}`);
   assert.ok(typeof body.org === 'string' && body.org.trim(), '须提供 org');
-  assert.ok(TRACKS.has(/** @type {string} */ (body.track)), 'track 须为 commercial');
-  assert.ok(Array.isArray(body.skus) && body.skus.length > 0, 'skus 须为非空数组');
+  assert.ok(
+    TRACKS.has(/** @type {string} */ (body.track)),
+    'track 须为 commercial',
+  );
+  assert.ok(
+    Array.isArray(body.skus) && body.skus.length > 0,
+    'skus 须为非空数组',
+  );
   for (const sku of body.skus) {
     assert.ok(typeof sku === 'string' && sku.trim(), '每个 sku 须为非空字符串');
   }
@@ -76,7 +88,10 @@ export function assertPayloadShape(payload) {
     assert.ok(Number.isFinite(body.exp), '若有 exp 须为数字');
   }
   if (body.seats != null) {
-    assert.ok(Number.isInteger(body.seats) && body.seats > 0, 'seats 须为正整数');
+    assert.ok(
+      Number.isInteger(body.seats) && body.seats > 0,
+      'seats 须为正整数',
+    );
   }
   if (body.apps != null) {
     assert.ok(Array.isArray(body.apps), '若有 apps 须为数组');
@@ -86,7 +101,10 @@ export function assertPayloadShape(payload) {
 /**
  * @param {string} [keyPath]
  */
-export function loadPublicKey(keyPath = process.env.CLARITYNEXUS_LICENSE_PUBLIC_KEY_PATH || DEFAULT_PUBLIC_KEY_PATH) {
+export function loadPublicKey(
+  keyPath = process.env.CLARITYNEXUS_LICENSE_PUBLIC_KEY_PATH ||
+    DEFAULT_PUBLIC_KEY_PATH,
+) {
   if (!existsSync(keyPath)) {
     return null;
   }
@@ -117,7 +135,10 @@ export function loadPrivateKey(keyPath) {
 /**
  * @param {string} [path]
  */
-export function loadRevocations(path = process.env.CLARITYNEXUS_LICENSE_REVOCATIONS_PATH || DEFAULT_REVOCATIONS_PATH) {
+export function loadRevocations(
+  path = process.env.CLARITYNEXUS_LICENSE_REVOCATIONS_PATH ||
+    DEFAULT_REVOCATIONS_PATH,
+) {
   if (!existsSync(path)) {
     return { revokedJtis: [], entries: [] };
   }
@@ -125,7 +146,10 @@ export function loadRevocations(path = process.env.CLARITYNEXUS_LICENSE_REVOCATI
   const revokedJtis = Array.isArray(data.revokedJtis)
     ? data.revokedJtis.map(String)
     : [];
-  return { revokedJtis, entries: Array.isArray(data.entries) ? data.entries : [] };
+  return {
+    revokedJtis,
+    entries: Array.isArray(data.entries) ? data.entries : [],
+  };
 }
 
 /**
@@ -134,7 +158,8 @@ export function loadRevocations(path = process.env.CLARITYNEXUS_LICENSE_REVOCATI
  * @param {{ now?: number, revocationsPath?: string }} [options]
  */
 export function verifyToken(token, publicKey, options = {}) {
-  const { header, payload, headerB64, payloadB64, signatureB64 } = decodeToken(token);
+  const { header, payload, headerB64, payloadB64, signatureB64 } =
+    decodeToken(token);
   assert.equal(header.alg, 'EdDSA', 'alg 须为 EdDSA');
   assert.equal(header.typ, 'CNLK', 'typ 须为 CNLK');
   assertPayloadShape(payload);
@@ -150,7 +175,10 @@ export function verifyToken(token, publicKey, options = {}) {
   }
 
   const { revokedJtis } = loadRevocations(options.revocationsPath);
-  assert.ok(!revokedJtis.includes(payload.jti), `License Key 已吊销: jti=${payload.jti}`);
+  assert.ok(
+    !revokedJtis.includes(payload.jti),
+    `License Key 已吊销: jti=${payload.jti}`,
+  );
 
   return payload;
 }

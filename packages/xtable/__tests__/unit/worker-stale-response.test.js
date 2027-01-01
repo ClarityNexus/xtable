@@ -41,8 +41,12 @@ describe('Worker stale response concurrency', () => {
 
     expect(mockWorkerStats.created).toBeGreaterThan(createdBefore);
     expect(api.filteredData.value).toHaveLength(WORKER_THRESHOLD);
-    expect(api.filteredData.value[0]).toBe(dataSource.data[WORKER_THRESHOLD - 1]);
-    expect(api.filteredData.value[WORKER_THRESHOLD - 1]).toBe(dataSource.data[0]);
+    expect(api.filteredData.value[0]).toBe(
+      dataSource.data[WORKER_THRESHOLD - 1],
+    );
+    expect(api.filteredData.value[WORKER_THRESHOLD - 1]).toBe(
+      dataSource.data[0],
+    );
 
     scope.stop();
   });

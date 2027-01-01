@@ -1,6 +1,9 @@
 import { describe, expect, it } from 'vitest';
 import { userEvent } from 'vitest/browser';
-import { mountTable, mountTableWithApi } from '@claritynexus/devkit/helpers/browser/mount-table';
+import {
+  mountTable,
+  mountTableWithApi,
+} from '@claritynexus/devkit/helpers/browser/mount-table';
 
 // 生成每个单元格内容都能识别行列位置的数据
 function makeMergeRows(rowCount, columnCount) {

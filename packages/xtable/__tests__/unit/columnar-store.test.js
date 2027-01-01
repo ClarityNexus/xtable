@@ -1,6 +1,9 @@
 import { filterByControlledValues } from '../../src/utils/filter';
 import { sortByMultipleFields } from '../../src/utils/sort';
-import { filterSortIndices, projectColumns } from '../../src/utils/columnar-store';
+import {
+  filterSortIndices,
+  projectColumns,
+} from '../../src/utils/columnar-store';
 
 describe('列式筛选排序与主线程结果一致', () => {
   const rows = [

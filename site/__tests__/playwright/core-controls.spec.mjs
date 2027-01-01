@@ -347,20 +347,14 @@ test('all style switches bind real table props and render row, cell and header d
     });
   }
   await toggle(page, '显示表头');
-  await expect(
-    page.locator('tr.site-row-high-rating').first(),
-  ).toBeAttached();
-  await expect(
-    page.locator('td.site-cell-negative').first(),
-  ).toBeAttached();
+  await expect(page.locator('tr.site-row-high-rating').first()).toBeAttached();
+  await expect(page.locator('td.site-cell-negative').first()).toBeAttached();
   await expect(cell(page, 'rating')).toHaveCSS('font-weight', '700');
   await toggle(page, '单元格 className (低分/高销量)');
   await expect(page.locator('td.site-cell-negative')).toHaveCount(0);
   await expect(page.locator('td.site-cell-highlight')).toHaveCount(0);
   await toggle(page, '单元格 className (低分/高销量)');
-  await expect(
-    page.locator('td.site-cell-negative').first(),
-  ).toBeAttached();
+  await expect(page.locator('td.site-cell-negative').first()).toBeAttached();
   await toggle(page, '单元格 style (评分着色)');
   await expect(cell(page, 'rating')).not.toHaveCSS('font-weight', '700');
   await toggle(page, '单元格 style (评分着色)');

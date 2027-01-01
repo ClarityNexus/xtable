@@ -21,9 +21,7 @@
     margin-inline-end: 0;
   }
 
-  .clarity-pager-buttons
-    .ant-btn#{$control}
-    + .ant-btn#{$control} {
+  .clarity-pager-buttons .ant-btn#{$control} + .ant-btn#{$control} {
     margin-inline-start: 0;
   }
 

@@ -112,10 +112,7 @@ console.log('[scene-consumer] Independent ESM/CJS configurations and business he
 execFileSync('node', ['smoke.mjs'], { cwd: consumer, stdio: 'inherit' });
 writeFileSync(
   resolve(consumer, 'scene-pack.ts'),
-  readFileSync(
-    resolve(root, 'site/__tests__/types/scene-pack.ts'),
-    'utf8',
-  ),
+  readFileSync(resolve(root, 'site/__tests__/types/scene-pack.ts'), 'utf8'),
 );
 execFileSync(
   'pnpm',

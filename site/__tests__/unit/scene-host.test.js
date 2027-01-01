@@ -12,7 +12,9 @@ describe('manufacturing scene host requirements', () => {
       expect(result).toEqual(host);
       result.packages.length = 0;
       expect(host.packages).toContain('@claritynexus/xtable');
-      expect(createSceneRequirements(id).packages).toContain('@claritynexus/shared');
+      expect(createSceneRequirements(id).packages).toContain(
+        '@claritynexus/shared',
+      );
     },
   );
 

@@ -89,12 +89,16 @@ test('quick-start link scrolls the main container to the start section', async (
           ) < 2,
       );
       if (atEnd) return 0;
-      return page.locator('#start').evaluate((start, mainEl) => {
-        const mainBox = mainEl.getBoundingClientRect();
-        const startBox = start.getBoundingClientRect();
-        const margin = Number.parseFloat(getComputedStyle(start).scrollMarginTop) || 0;
-        return Math.abs(startBox.top - mainBox.top - margin);
-      }, await main.elementHandle());
+      return page.locator('#start').evaluate(
+        (start, mainEl) => {
+          const mainBox = mainEl.getBoundingClientRect();
+          const startBox = start.getBoundingClientRect();
+          const margin =
+            Number.parseFloat(getComputedStyle(start).scrollMarginTop) || 0;
+          return Math.abs(startBox.top - mainBox.top - margin);
+        },
+        await main.elementHandle(),
+      );
     })
     .toBeLessThan(2);
   await expect(page.locator('#site-guide-title')).toBeInViewport();

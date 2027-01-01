@@ -193,11 +193,13 @@
 }
 
 .site-brand-mark .site-mark-draw.is-back {
-  animation: site-mark-draw-back 1.15s cubic-bezier(0.22, 1, 0.36, 1) 0.12s backwards;
+  animation: site-mark-draw-back 1.15s cubic-bezier(0.22, 1, 0.36, 1) 0.12s
+    backwards;
 }
 
 .site-brand-mark .site-mark-draw.is-front {
-  animation: site-mark-draw-front 1.3s cubic-bezier(0.22, 1, 0.36, 1) 0.15s backwards;
+  animation: site-mark-draw-front 1.3s cubic-bezier(0.22, 1, 0.36, 1) 0.15s
+    backwards;
 }
 
 .site-brand-mark .site-mark-draw.is-grid {

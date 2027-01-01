@@ -3,10 +3,7 @@ import {
   clarityTableProps,
   clarityTablePropPartitions,
 } from '../../src/interface';
-import {
-  TABLE_EMIT_NAMES,
-  clarityTableEmitPartitions,
-} from '../../src/emits';
+import { TABLE_EMIT_NAMES, clarityTableEmitPartitions } from '../../src/emits';
 
 describe('clarityTableProps 分区锁', () => {
   it('分区键互斥，并与 clarityTableProps（含 plugins）并集相等', () => {

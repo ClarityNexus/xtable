@@ -11,9 +11,9 @@ for (const output of outputs) {
 
   for (const name of ['filter-sort']) {
     const pattern = new RegExp(
-      "new URL\\([\"'`]((?:\\.\\./)?assets/" +
+      'new URL\\(["\'`]((?:\\.\\./)?assets/' +
         name +
-        "\\.worker-[^\"'`]+\\.js)[\"'`],",
+        '\\.worker-[^"\'`]+\\.js)["\'`],',
     );
 
     const asset = entry.match(pattern)?.[1];

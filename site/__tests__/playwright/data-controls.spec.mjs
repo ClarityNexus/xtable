@@ -58,9 +58,9 @@ test('基础全部控件更新真实数据、分页、加载与行键', async ({
     .press('Tab');
   await click('resetPageNo');
   await switchOn(page, '单页时分页器', false);
-  await expect(
-    page.locator('.site-table-wrapper .clarity-pager'),
-  ).toHaveCount(0);
+  await expect(page.locator('.site-table-wrapper .clarity-pager')).toHaveCount(
+    0,
+  );
   await switchOn(page, '单页时分页器');
   await expect(
     page.locator('.site-table-wrapper .clarity-pager'),

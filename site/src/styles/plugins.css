@@ -1558,7 +1558,6 @@
   .site-plugins-tier:last-child {
     border-bottom: 0;
   }
-
 }
 
 @media (prefers-reduced-motion: reduce) {

@@ -199,7 +199,9 @@ export function prepare({ root, mode }) {
             'utf8',
           );
           assert.ok(
-            !/(?:from\s*|import\s*|require\s*\()['"]@claritynexus\//.test(source),
+            !/(?:from\s*|import\s*|require\s*\()['"]@claritynexus\//.test(
+              source,
+            ),
             `${folder} locale imports another package`,
           );
         }
@@ -401,7 +403,9 @@ export function prepare({ root, mode }) {
           `${domain}: installed ${other}`,
         );
         assert.ok(
-          !installed.some((entry) => entry.startsWith(`@claritynexus+${other}@`)),
+          !installed.some((entry) =>
+            entry.startsWith(`@claritynexus+${other}@`),
+          ),
           `${domain}: hidden installation of ${other}`,
         );
       }

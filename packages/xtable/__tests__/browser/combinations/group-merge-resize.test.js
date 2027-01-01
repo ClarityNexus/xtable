@@ -110,13 +110,12 @@ describe('分组、合并和固定列调整一起使用', () => {
         },
         attrs: { style: { width: '480px' } },
       });
-      const body = screen.container.querySelector('.clarity-xtable--body-inner');
-      const firstRow = () =>
-        body.querySelector('tr[data-v-row-key="0"]');
+      const body = screen.container.querySelector(
+        '.clarity-xtable--body-inner',
+      );
+      const firstRow = () => body.querySelector('tr[data-v-row-key="0"]');
       const groupToggle = (label) =>
-        Array.from(
-          body.querySelectorAll('tr.clarity-xtable--row-group'),
-        )
+        Array.from(body.querySelectorAll('tr.clarity-xtable--row-group'))
           .find((row) => row.textContent.includes(label))
           ?.querySelector('.clarity-xtable--expand-icon');
 
@@ -169,17 +168,19 @@ describe('分组、合并和固定列调整一起使用', () => {
       }
 
       await expect
-        .poll(() =>
-          screen.container
-            .querySelector('th[data-v-col-key="c0"]')
-            .getBoundingClientRect().width,
+        .poll(
+          () =>
+            screen.container
+              .querySelector('th[data-v-col-key="c0"]')
+              .getBoundingClientRect().width,
         )
         .toBe(150);
       await expect
-        .poll(() =>
-          screen.container
-            .querySelector('th[data-v-col-key="c4"]')
-            .getBoundingClientRect().width,
+        .poll(
+          () =>
+            screen.container
+              .querySelector('th[data-v-col-key="c4"]')
+              .getBoundingClientRect().width,
         )
         .toBe(130);
 
@@ -239,17 +240,19 @@ describe('分组、合并和固定列调整一起使用', () => {
 
       screen.tableRef.value.resetColumnWidths();
       await expect
-        .poll(() =>
-          screen.container
-            .querySelector('th[data-v-col-key="c0"]')
-            .getBoundingClientRect().width,
+        .poll(
+          () =>
+            screen.container
+              .querySelector('th[data-v-col-key="c0"]')
+              .getBoundingClientRect().width,
         )
         .toBe(90);
       await expect
-        .poll(() =>
-          screen.container
-            .querySelector('th[data-v-col-key="c4"]')
-            .getBoundingClientRect().width,
+        .poll(
+          () =>
+            screen.container
+              .querySelector('th[data-v-col-key="c4"]')
+              .getBoundingClientRect().width,
         )
         .toBe(90);
     },

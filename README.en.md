@@ -23,17 +23,15 @@
   <img src="https://img.shields.io/badge/i18n-ZH%20%2F%20EN%20%2F%20IT-2F5FF0" alt="i18n" />
 </p>
 
-<strong>Vue 3 enterprise-grade high-performance data grid</strong> — two-way virtualization · editable · tree &amp; grouping<br />
-The MIT core is free to ship in products. Seven capability packs, including pivot and export, are licensed separately. Editors reuse your existing UI library through an adapter.
+<strong>Vue 3 enterprise-grade high-performance data grid</strong> — two-way virtualization · editable · tree &amp; grouping<br /> The MIT core is free to ship in products. Seven capability packs, including pivot and export, are licensed separately. Editors reuse your existing UI library through an adapter.
 
 </div>
 
-> [!TIP]
-> **Try the demo first**: the [live demo](https://claritynexus.github.io/xtable/) is interactive; the [StackBlitz starter](https://claritynexus.github.io/xtable/stackblitz/) uses public npm, no clone required. The demo site UI is currently Chinese.
+> [!TIP] > **Try the demo first**: the [live demo](https://claritynexus.github.io/xtable/) is interactive; the [StackBlitz starter](https://claritynexus.github.io/xtable/stackblitz/) uses public npm, no clone required. The demo site UI is currently Chinese.
 
 ## ✨ Features
 
-| | |
+|  |  |
 | --- | --- |
 | ⚡ **Two-way virtualization** — rows and columns together; at 100k-row scale only the viewport is rendered, with pinned columns, multi-level headers, and cell merging still available | ✎ **Editing & validation** — cell editing, validation, undo / redo, context menus, keyboard navigation |
 | 🌲 **Tree & grouping** — tree rows, lazy loading, row grouping, expandable and summary rows | 🔍 **Sort & filter** — local or remote pagination, sorting and filtering; large datasets run in a Worker and do not block the UI |
@@ -51,7 +49,7 @@ The MIT core is free to ship in products. Seven capability packs, including pivo
 </div>
 
 | [⚡ Virtual scrolling](https://claritynexus.github.io/xtable/demos/virtual/) | [🌲 Tree data](https://claritynexus.github.io/xtable/demos/tree/) |
-| :---: | :---: |
+| :-: | :-: |
 | [![Virtual scrolling demo](.github/assets/demo-virtual.png)](https://claritynexus.github.io/xtable/demos/virtual/) | [![Tree data demo](.github/assets/demo-tree.png)](https://claritynexus.github.io/xtable/demos/tree/) |
 | [✎ Editing & drag](https://claritynexus.github.io/xtable/demos/edit/) | [📊 Pivot analytics](https://claritynexus.github.io/xtable/demos/pivot/) |
 | [![Editing and drag demo](.github/assets/demo-edit.png)](https://claritynexus.github.io/xtable/demos/edit/) | [![Pivot analytics demo](.github/assets/demo-pivot.png)](https://claritynexus.github.io/xtable/demos/pivot/) |
@@ -77,8 +75,7 @@ Plugin names and capabilities: [pricing & licensing](docs/plugin-commercial-lice
 pnpm add @claritynexus/xtable@trial @claritynexus/shared@trial @claritynexus/ui-element-plus@trial vue@^3.5.42 vue-i18n@^11.4.22 element-plus@^2.14.7
 ```
 
-> [!NOTE]
-> Public npm ships the MIT packages only — core, shared, and the Element Plus / Antdv Next / Naive UI adapters (`trial` tag, no sourcemaps). `@claritynexus/ui-mdesign3` and the seven plugins **cannot** be installed from public npm; the Mdesign3 adapter uses the midea registry, and plugins are CXCPL via a private channel after entitlement. No stable release yet; **trial is for evaluation only and grants no commercial license**.
+> [!NOTE] Public npm ships the MIT packages only — core, shared, and the Element Plus / Antdv Next / Naive UI adapters (`trial` tag, no sourcemaps). `@claritynexus/ui-mdesign3` and the seven plugins **cannot** be installed from public npm; the Mdesign3 adapter uses the midea registry, and plugins are CXCPL via a private channel after entitlement. No stable release yet; **trial is for evaluation only and grants no commercial license**.
 
 ### 2. Register a UI adapter package
 

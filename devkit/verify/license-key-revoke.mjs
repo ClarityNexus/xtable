@@ -22,7 +22,8 @@ function readOption(name, argv) {
 }
 
 const argv = process.argv.slice(2).filter((value) => value !== '--');
-const path = process.env.CLARITYNEXUS_LICENSE_REVOCATIONS_PATH || DEFAULT_REVOCATIONS_PATH;
+const path =
+  process.env.CLARITYNEXUS_LICENSE_REVOCATIONS_PATH || DEFAULT_REVOCATIONS_PATH;
 
 if (argv.includes('--list')) {
   const data = loadRevocations(path);

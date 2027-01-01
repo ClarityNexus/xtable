@@ -1,6 +1,9 @@
 import { describe, expect, it } from 'vitest';
 import { userEvent } from 'vitest/browser';
-import { mountTable, mountTableWithApi } from '@claritynexus/devkit/helpers/browser/mount-table';
+import {
+  mountTable,
+  mountTableWithApi,
+} from '@claritynexus/devkit/helpers/browser/mount-table';
 
 describe('行选择', () => {
   it('勾选单行后只选中这一行', async () => {
@@ -67,7 +70,8 @@ describe('行选择', () => {
 
     await checkbox.click();
     await expect.element(checkbox).toBeChecked();
-    await expect.element(screen.container.querySelectorAll('tbody tr')[1])
+    await expect
+      .element(screen.container.querySelectorAll('tbody tr')[1])
       .toHaveAttribute('aria-selected', 'true');
   });
 

@@ -1,4 +1,9 @@
-import { mountTable, autoCleanupDom, makeRows, selColumns } from './helpers/mount-table';
+import {
+  mountTable,
+  autoCleanupDom,
+  makeRows,
+  selColumns,
+} from './helpers/mount-table';
 import { flush } from './helpers/async';
 import { useFilter } from '../../src/hooks/use-filter';
 

@@ -1,10 +1,7 @@
 import { readFile } from 'node:fs/promises';
 import { SourceMapConsumer } from 'source-map-js';
 
-const output = new URL(
-  '../../../site/dist/performance/',
-  import.meta.url,
-);
+const output = new URL('../../../site/dist/performance/', import.meta.url);
 
 /**
  * 映射生产采样栈的位置，保留生成代码坐标供原始 profile 交叉核对。

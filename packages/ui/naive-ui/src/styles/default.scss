@@ -20,9 +20,7 @@
     margin-right: 0;
   }
 
-  .clarity-pager-buttons
-    .n-button#{$control}
-    + .n-button#{$control} {
+  .clarity-pager-buttons .n-button#{$control} + .n-button#{$control} {
     margin-left: 0;
   }
 

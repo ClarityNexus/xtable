@@ -54,7 +54,9 @@ export function verifyBuild({
     );
     assert.ok(
       !map.sources.some((source) =>
-        /(?:packages\/|@claritynexus\/)xtable\/|claritynexus\+xtable@/.test(source),
+        /(?:packages\/|@claritynexus\/)xtable\/|claritynexus\+xtable@/.test(
+          source,
+        ),
       ),
       'Shared-only scrolling bundle retained core sources',
     );
@@ -101,7 +103,9 @@ export function verifyBuild({
     );
     assert.ok(
       !map.sources.some((source) =>
-        /(?:packages\/|@claritynexus\/)xtable\/|claritynexus\+xtable@/.test(source),
+        /(?:packages\/|@claritynexus\/)xtable\/|claritynexus\+xtable@/.test(
+          source,
+        ),
       ),
       'Plugin-only bundle retained core sources',
     );

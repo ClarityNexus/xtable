@@ -21,7 +21,10 @@ import {
 const args = process.argv.slice(2).filter((value) => value !== '--');
 const writePublic = args.includes('--write-public');
 const outDirArg = args.find((value) => value.startsWith('--out-dir='));
-const outDir = outDirArg?.slice('--out-dir='.length) || process.env.CLARITYNEXUS_LICENSE_SECRETS_DIR || DEFAULT_SECRETS_DIR;
+const outDir =
+  outDirArg?.slice('--out-dir='.length) ||
+  process.env.CLARITYNEXUS_LICENSE_SECRETS_DIR ||
+  DEFAULT_SECRETS_DIR;
 
 mkdirSync(outDir, { recursive: true });
 
@@ -42,7 +45,9 @@ if (existsSync(latestPrivate) && !args.includes('--force')) {
 const { publicKey, privateKey } = generateKeyPairSync('ed25519');
 const privatePem = privateKey.export({ type: 'pkcs8', format: 'pem' });
 const publicPem = publicKey.export({ type: 'spki', format: 'pem' });
-const publicSpkiB64 = publicKey.export({ type: 'spki', format: 'der' }).toString('base64');
+const publicSpkiB64 = publicKey
+  .export({ type: 'spki', format: 'der' })
+  .toString('base64');
 
 writeFileSync(privatePath, privatePem, { mode: 0o600 });
 writeFileSync(latestPrivate, privatePem, { mode: 0o600 });

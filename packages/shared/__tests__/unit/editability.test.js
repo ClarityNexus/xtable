@@ -7,11 +7,7 @@ describe('isColumnAlwaysEditable', () => {
     expect(isColumnAlwaysEditable({ editable: 'ALL' }, row)).toBe(true);
     expect(isColumnAlwaysEditable({ editable: true }, row)).toBe(true);
     expect(
-      isColumnAlwaysEditable(
-        { editable: (target) => target.open },
-        row,
-        0,
-      ),
+      isColumnAlwaysEditable({ editable: (target) => target.open }, row, 0),
     ).toBe(true);
   });
 
@@ -21,10 +17,7 @@ describe('isColumnAlwaysEditable', () => {
     expect(isColumnAlwaysEditable({ editable: false }, row)).toBe(false);
     expect(isColumnAlwaysEditable({}, row)).toBe(false);
     expect(
-      isColumnAlwaysEditable(
-        { editable: (target) => target.open },
-        row,
-      ),
+      isColumnAlwaysEditable({ editable: (target) => target.open }, row),
     ).toBe(false);
   });
 });

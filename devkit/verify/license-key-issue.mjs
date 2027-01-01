@@ -67,7 +67,10 @@ const payload = {
   iss,
   org,
   track,
-  skus: skusRaw.split(',').map((value) => value.trim()).filter(Boolean),
+  skus: skusRaw
+    .split(',')
+    .map((value) => value.trim())
+    .filter(Boolean),
   iat: now,
   jti,
 };
@@ -76,7 +79,10 @@ if (seatsRaw) {
   payload.seats = Number(seatsRaw);
 }
 if (appsRaw) {
-  payload.apps = appsRaw.split(',').map((value) => value.trim()).filter(Boolean);
+  payload.apps = appsRaw
+    .split(',')
+    .map((value) => value.trim())
+    .filter(Boolean);
 }
 if (expRaw) {
   payload.exp = Number(expRaw);

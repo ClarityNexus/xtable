@@ -16,7 +16,9 @@ body,
     'Segoe UI',
     sans-serif;
   font-size: var(--site-fs-body);
-  font-feature-settings: 'ss01' on, 'cv11' on;
+  font-feature-settings:
+    'ss01' on,
+    'cv11' on;
   line-height: var(--site-lh-body);
   color: var(--site-ink);
   letter-spacing: var(--site-track-ui);

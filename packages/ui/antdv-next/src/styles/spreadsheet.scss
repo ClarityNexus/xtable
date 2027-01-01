@@ -30,9 +30,7 @@
     font-size: var(--clarity-xtable-font-size);
   }
 
-  .clarity-pager-buttons
-    .ant-btn#{$control}
-    + .ant-btn#{$control} {
+  .clarity-pager-buttons .ant-btn#{$control} + .ant-btn#{$control} {
     margin-inline-start: 0;
   }
 

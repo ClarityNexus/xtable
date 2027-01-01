@@ -31,7 +31,9 @@ const token = process.env.CLARITYNEXUS_LICENSE_KEY?.trim() || '';
 if (wantDecode) {
   if (!token) {
     if (wantRequire) {
-      console.error('[license-key] --decode --require 需要 CLARITYNEXUS_LICENSE_KEY');
+      console.error(
+        '[license-key] --decode --require 需要 CLARITYNEXUS_LICENSE_KEY',
+      );
       process.exit(1);
     }
     printSkip('未设置 CLARITYNEXUS_LICENSE_KEY');
@@ -55,7 +57,9 @@ if (!token) {
 const publicKey = loadPublicKey();
 if (!publicKey) {
   if (wantRequire) {
-    console.error('[license-key] 公钥缺失；请将 SPKI base64 放入 license-public-key.spki.b64');
+    console.error(
+      '[license-key] 公钥缺失；请将 SPKI base64 放入 license-public-key.spki.b64',
+    );
     process.exit(1);
   }
   printSkip('公钥不可用');
@@ -68,6 +72,8 @@ try {
     `[license-key] 通过: org=${payload.org} track=${payload.track} skus=${payload.skus.join(',')} jti=${payload.jti}`,
   );
 } catch (error) {
-  console.error(`[license-key] 无效: ${error instanceof Error ? error.message : error}`);
+  console.error(
+    `[license-key] 无效: ${error instanceof Error ? error.message : error}`,
+  );
   process.exit(1);
 }

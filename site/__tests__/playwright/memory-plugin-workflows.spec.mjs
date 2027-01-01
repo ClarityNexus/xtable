@@ -36,43 +36,41 @@ test.describe('memory plugin workflows', () => {
     const inspectSnapshots = process.env.CLARITY_MEMORY_SNAPSHOTS === '1';
     if (inspectSnapshots) test.setTimeout(600_000);
     async function trackTables() {
-      await page
-        .locator('.site-table-wrapper .clarity-xtable')
-        .evaluateAll(
-          (nodes, marker) => {
-            for (const node of nodes) {
-              let instance = node.__vueParentComponent;
-              while (instance && !instance.props.columns)
-                instance = instance.parent;
-              if (instance) {
-                for (const [kind, target] of Object.entries({
-                  instance,
-                  element: node,
-                  api: instance.exposed,
-                  bodyElement: node.querySelector(
-                    '.clarity-xtable--body-wrapper',
-                  ),
-                  bodyInstance: node.querySelector(
-                    '.clarity-xtable--body-wrapper',
-                  )?.__vueParentComponent,
-                })) {
-                  if (target && typeof target === 'object') {
-                    if (marker)
-                      Object.defineProperty(target, marker, {
-                        value: `${kind}:${window.__unmountedTableRefs.length}`,
-                        configurable: true,
-                      });
-                    window.__unmountedTableRefs.push({
-                      kind,
-                      reference: new WeakRef(target),
+      await page.locator('.site-table-wrapper .clarity-xtable').evaluateAll(
+        (nodes, marker) => {
+          for (const node of nodes) {
+            let instance = node.__vueParentComponent;
+            while (instance && !instance.props.columns)
+              instance = instance.parent;
+            if (instance) {
+              for (const [kind, target] of Object.entries({
+                instance,
+                element: node,
+                api: instance.exposed,
+                bodyElement: node.querySelector(
+                  '.clarity-xtable--body-wrapper',
+                ),
+                bodyInstance: node.querySelector(
+                  '.clarity-xtable--body-wrapper',
+                )?.__vueParentComponent,
+              })) {
+                if (target && typeof target === 'object') {
+                  if (marker)
+                    Object.defineProperty(target, marker, {
+                      value: `${kind}:${window.__unmountedTableRefs.length}`,
+                      configurable: true,
                     });
-                  }
+                  window.__unmountedTableRefs.push({
+                    kind,
+                    reference: new WeakRef(target),
+                  });
                 }
               }
             }
-          },
-          inspectSnapshots ? HEAP_TARGET_PROPERTY : null,
-        );
+          }
+        },
+        inspectSnapshots ? HEAP_TARGET_PROPERTY : null,
+      );
     }
     async function cycle() {
       await openExamples(page, '透视分析');

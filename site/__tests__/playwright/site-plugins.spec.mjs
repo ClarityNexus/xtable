@@ -23,9 +23,9 @@ test('plugins catalog shows tiers, compare table and links to demos', async ({
   await expect(
     page.getByRole('heading', { name: '按业务装配专业能力', exact: true }),
   ).toBeVisible();
-  await expect(
-    page.locator('.site-top-nav a[aria-current="page"]'),
-  ).toHaveText('插件');
+  await expect(page.locator('.site-top-nav a[aria-current="page"]')).toHaveText(
+    '插件',
+  );
   await expect(
     page.getByRole('heading', { name: '包装分档', exact: true }),
   ).toBeVisible();
@@ -102,9 +102,9 @@ test('first plugins visit keeps the footer below the fold until the hero mounts'
   await expect(page.locator('.site-plugins-pending')).toBeVisible();
   await expect(page.locator('.site-plugins-hero h1')).toHaveCount(0);
 
-  const footTop = await page.locator('.site-foot').evaluate((foot) =>
-    Math.round(foot.getBoundingClientRect().top),
-  );
+  const footTop = await page
+    .locator('.site-foot')
+    .evaluate((foot) => Math.round(foot.getBoundingClientRect().top));
   expect(footTop).toBeGreaterThanOrEqual(page.viewportSize().height);
 
   await expect(

@@ -21,10 +21,7 @@ async function mountFixedTable({ virtualScrollX, virtualScrollY }) {
       data: Array.from({ length: 14 }, (_, id) => ({
         id: String(id),
         ...Object.fromEntries(
-          Array.from({ length: 12 }, (_, col) => [
-            `c${col}`,
-            `${id}:${col}`,
-          ]),
+          Array.from({ length: 12 }, (_, col) => [`c${col}`, `${id}:${col}`]),
         ),
       })),
       columns: Array.from({ length: 12 }, (_, col) => ({
@@ -81,9 +78,9 @@ describe('固定列和双向虚拟滚动一起使用', () => {
           );
 
         await expect.poll(() => cell()?.textContent.trim()).toBe(`12:${col}`);
-        await expect.poll(() => isCellBetweenFixedColumns(cell(), scroller)).toBe(
-          true,
-        );
+        await expect
+          .poll(() => isCellBetweenFixedColumns(cell(), scroller))
+          .toBe(true);
       }
     },
   );
@@ -101,9 +98,9 @@ describe('固定列和双向虚拟滚动一起使用', () => {
     screen.tableRef.value.scrollToCell('12', 'c9');
     await expect
       .poll(() =>
-        screen.container.querySelector(
-          'tr[data-v-index="12"] td[data-v-col-key="c9"]',
-        )?.textContent.trim(),
+        screen.container
+          .querySelector('tr[data-v-index="12"] td[data-v-col-key="c9"]')
+          ?.textContent.trim(),
       )
       .toBe('12:9');
     screen.tableRef.value.scrollToCell('12', 'c5');
@@ -113,52 +110,48 @@ describe('固定列和双向虚拟滚动一起使用', () => {
       );
 
     await expect.poll(() => cell()?.textContent.trim()).toBe('12:5');
-    await expect.poll(() => isCellBetweenFixedColumns(cell(), scroller)).toBe(
-      true,
-    );
+    await expect
+      .poll(() => isCellBetweenFixedColumns(cell(), scroller))
+      .toBe(true);
   });
 
   for (const virtualScrollY of [false, true]) {
     // 横向虚拟滚动时切回第 5 列，应把它滚到左固定列右侧
     // 确认第 5 列可见且没有被左固定列挡住
-    it(
-      `横向虚拟滚动时滚回第 5 列，不会被左侧固定列挡住，纵向虚拟滚动${virtualScrollY ? '开启' : '关闭'}`,
-      async () => {
-        const screen = await mountFixedTable({
-          virtualScrollX: true,
-          virtualScrollY,
-        });
-        const scroller = screen.container.querySelector(
-          '.clarity-xtable--body-wrapper',
+    it(`横向虚拟滚动时滚回第 5 列，不会被左侧固定列挡住，纵向虚拟滚动${virtualScrollY ? '开启' : '关闭'}`, async () => {
+      const screen = await mountFixedTable({
+        virtualScrollX: true,
+        virtualScrollY,
+      });
+      const scroller = screen.container.querySelector(
+        '.clarity-xtable--body-wrapper',
+      );
+      await initializeVirtualScroll(scroller);
+
+      screen.tableRef.value.scrollToCell('12', 'c9');
+      await expect
+        .poll(() =>
+          screen.container
+            .querySelector('tr[data-v-index="12"] td[data-v-col-key="c9"]')
+            ?.textContent.trim(),
+        )
+        .toBe('12:9');
+      screen.tableRef.value.scrollToCell('12', 'c5');
+      const cell = () =>
+        screen.container.querySelector(
+          'tr[data-v-index="12"] td[data-v-col-key="c5"]',
         );
-        await initializeVirtualScroll(scroller);
 
-        screen.tableRef.value.scrollToCell('12', 'c9');
-        await expect
-          .poll(() =>
-            screen.container.querySelector(
-              'tr[data-v-index="12"] td[data-v-col-key="c9"]',
-            )?.textContent.trim(),
-          )
-          .toBe('12:9');
-        screen.tableRef.value.scrollToCell('12', 'c5');
-        const cell = () =>
-          screen.container.querySelector(
-            'tr[data-v-index="12"] td[data-v-col-key="c5"]',
-          );
-
-        await expect.poll(() => cell()?.textContent.trim()).toBe('12:5');
-        await expect
-          .poll(() => isCellBetweenFixedColumns(cell(), scroller))
-          .toBe(true);
-      },
-    );
+      await expect.poll(() => cell()?.textContent.trim()).toBe('12:5');
+      await expect
+        .poll(() => isCellBetweenFixedColumns(cell(), scroller))
+        .toBe(true);
+    });
   }
 
   it.each(
     virtualScrollCases.filter(
-      ({ virtualScrollX, virtualScrollY }) =>
-        !virtualScrollX || virtualScrollY,
+      ({ virtualScrollX, virtualScrollY }) => !virtualScrollX || virtualScrollY,
     ),
   )(
     'scrollToRow 能把指定行放进视口，横向 $virtualScrollX，纵向 $virtualScrollY',
@@ -175,17 +168,18 @@ describe('固定列和双向虚拟滚动一起使用', () => {
       screen.tableRef.value.scrollToCell('2', 'c9');
       await expect
         .poll(() =>
-          screen.container.querySelector(
-            'tr[data-v-index="2"] td[data-v-col-key="c9"]',
-          )?.textContent.trim(),
+          screen.container
+            .querySelector('tr[data-v-index="2"] td[data-v-col-key="c9"]')
+            ?.textContent.trim(),
         )
         .toBe('2:9');
       const horizontal = scroller.scrollLeft;
 
       screen.tableRef.value.scrollToRow('12');
       await expect
-        .poll(() =>
-          screen.container.querySelector('tr[data-v-index="12"]') !== null,
+        .poll(
+          () =>
+            screen.container.querySelector('tr[data-v-index="12"]') !== null,
         )
         .toBe(true);
       await expect
@@ -219,9 +213,9 @@ describe('固定列和双向虚拟滚动一起使用', () => {
     screen.tableRef.value.scrollToCell('2', 'c9');
     await expect
       .poll(() =>
-        screen.container.querySelector(
-          'tr[data-v-index="2"] td[data-v-col-key="c9"]',
-        )?.textContent.trim(),
+        screen.container
+          .querySelector('tr[data-v-index="2"] td[data-v-col-key="c9"]')
+          ?.textContent.trim(),
       )
       .toBe('2:9');
     const horizontal = scroller.scrollLeft;
@@ -255,9 +249,9 @@ describe('固定列和双向虚拟滚动一起使用', () => {
       screen.tableRef.value.scrollToCell('2', 'c9');
       await expect
         .poll(() =>
-          screen.container.querySelector(
-            'tr[data-v-index="2"] td[data-v-col-key="c9"]',
-          )?.textContent.trim(),
+          screen.container
+            .querySelector('tr[data-v-index="2"] td[data-v-col-key="c9"]')
+            ?.textContent.trim(),
         )
         .toBe('2:9');
       const horizontal = scroller.scrollLeft;
@@ -266,9 +260,11 @@ describe('固定列和双向虚拟滚动一起使用', () => {
         screen.tableRef.value.scrollToCell('12', `c${col}`);
         await expect
           .poll(() =>
-            screen.container.querySelector(
-              `tr[data-v-index="12"] td[data-v-col-key="c${col}"]`,
-            )?.textContent.trim(),
+            screen.container
+              .querySelector(
+                `tr[data-v-index="12"] td[data-v-col-key="c${col}"]`,
+              )
+              ?.textContent.trim(),
           )
           .toBe(`12:${col}`);
         await expect
@@ -307,9 +303,9 @@ describe('固定列和双向虚拟滚动一起使用', () => {
       screen.tableRef.value.scrollToCell('2', 'c5');
       await expect
         .poll(() =>
-          screen.container.querySelector(
-            'tr[data-v-index="2"] td[data-v-col-key="c5"]',
-          )?.textContent.trim(),
+          screen.container
+            .querySelector('tr[data-v-index="2"] td[data-v-col-key="c5"]')
+            ?.textContent.trim(),
         )
         .toBe('2:5');
       screen.tableRef.value.scrollToRow('9', 'c9', {

@@ -225,7 +225,8 @@ dom.window.close();`,
   });
   for (const name of Object.keys(dependencies).filter(
     (dependency) =>
-      dependency.startsWith('@claritynexus/') && dependency !== '@claritynexus/xtable',
+      dependency.startsWith('@claritynexus/') &&
+      dependency !== '@claritynexus/xtable',
   ))
     execFileSync('node', ['-e', `require(${JSON.stringify(name)})`], {
       cwd: pluginConsumer,
