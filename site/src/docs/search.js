@@ -156,18 +156,20 @@ export function searchDocPages(query, pages, limit = 20) {
       );
 
     headings.forEach((heading) => {
-      const score = matchScore(normalized, heading.text);
+      const label = heading.text.replace(/`/g, '');
+
+      const score = matchScore(normalized, label);
 
       if (!score) return;
 
       results.push(
         createResult(page, {
-          title: heading.text,
+          title: label,
           hash: heading.id,
           chapter: page.title,
-          excerpt: heading.text,
-          kind: 'heading',
-          score,
+          excerpt: label,
+          kind: page.section === 'api' ? 'api' : 'heading',
+          score: page.section === 'api' ? score + 8 : score,
         }),
       );
     });

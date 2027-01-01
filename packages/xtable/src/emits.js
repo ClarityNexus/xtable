@@ -479,3 +479,6 @@ export const clarityTableEmitPartitions = Object.freeze({
   ],
   reserved: ['search', 'reset'],
 });
+
+/** 运行时表格事件名与说明列表 */
+export default clarityTableEmits;

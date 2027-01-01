@@ -40,6 +40,33 @@ describe('documentation import aliases', () => {
     }
   });
 
+  it('resolves API raw source aliases used by the docs site', () => {
+    expect(
+      resolver.resolve('@claritynexus/shared/types.ts?raw', file, config),
+    ).toEqual({
+      found: true,
+      path: resolve('packages/shared/src/types.ts'),
+    });
+    expect(
+      resolver.resolve('@claritynexus/xtable/types.ts?raw', file, config),
+    ).toEqual({
+      found: true,
+      path: resolve('packages/xtable/src/types.ts'),
+    });
+    expect(
+      resolver.resolve('@claritynexus/xtable/interface?raw', file, config),
+    ).toEqual({
+      found: true,
+      path: resolve('packages/xtable/src/interface.js'),
+    });
+    expect(
+      resolver.resolve('@claritynexus/xtable/emits?raw', file, config),
+    ).toEqual({
+      found: true,
+      path: resolve('packages/xtable/src/emits.js'),
+    });
+  });
+
   it('preserves normal imports and alias resolution', () => {
     expect(
       resolver.resolve('../components/site-docs.vue', file, config).found,

@@ -2,16 +2,32 @@
 import {
   ref,
   computed,
+  createApp,
+  h,
   watch,
   onMounted,
   onBeforeUnmount,
   nextTick,
+  inject,
 } from 'vue';
 import MarkdownIt from 'markdown-it';
+import { UI_ADAPTER_KEY } from '@claritynexus/shared';
+import { createI18n } from 'vue-i18n';
+import { registerTablePlugins } from '@claritynexus/xtable';
+import sharedZhCN from '@claritynexus/shared/locales/zh-cn';
+import sharedEnUS from '@claritynexus/shared/locales/en-us';
+import tableZhCN from '@claritynexus/xtable/locales/zh-cn';
+import tableEnUS from '@claritynexus/xtable/locales/en-us';
+import {
+  pluginLocaleMessages,
+  tablePlugins,
+} from '@clarity-site/optional-plugins';
 import { docPages, resolveDocLink } from '../docs';
 import { assignDocIds } from '../docs/anchors';
+import { collectDemoBlocks, createDemoFenceRule } from '../docs/demo-blocks';
 import { splitDocHref } from '../docs/search';
 import { navigateSite, parseSiteHref, siteHref } from '../hooks/site-route';
+import DocsDemoRunner from './docs-demo-runner.vue';
 
 const props = defineProps({
   pageId: { type: String, default: 'overview' },
@@ -39,31 +55,83 @@ const catalogNarrow = ref(
 
 const copyStatus = ref('');
 
+const mountedDemos = new Map();
+
+const inheritedUiAdapter = inject(UI_ADAPTER_KEY, null);
+
+const docsI18n = createI18n({
+  legacy: false,
+  locale: 'zh-cn',
+  fallbackLocale: 'zh-cn',
+  messages: {},
+});
+
+for (const message of [
+  sharedZhCN,
+  tableZhCN,
+  ...pluginLocaleMessages['zh-cn'],
+]) {
+  docsI18n.global.mergeLocaleMessage('zh-cn', message);
+}
+
+for (const message of [
+  sharedEnUS,
+  tableEnUS,
+  ...pluginLocaleMessages['en-us'],
+]) {
+  docsI18n.global.mergeLocaleMessage('en-us', message);
+}
+
+const collapsedGroups = ref(new Set());
+
 const current = computed(
   () => docPages.find((item) => item.id === props.pageId) || docPages[0],
 );
 
+const catalogMode = computed(() =>
+  current.value.section === 'api' ? 'api' : 'guide',
+);
+
+const catalogPages = computed(() =>
+  docPages.filter((item) => item.section === catalogMode.value),
+);
+
+const pager = computed(() => {
+  const pages = catalogPages.value;
+
+  const index = pages.findIndex((item) => item.id === current.value.id);
+
+  return {
+    prev: index > 0 ? pages[index - 1] : null,
+    next: index >= 0 && index < pages.length - 1 ? pages[index + 1] : null,
+  };
+});
+
 const catalogGroups = computed(() => {
-  return [...new Set(docPages.map((item) => item.group))].map((title) => {
-    const groupPages = docPages.filter((item) => item.group === title);
+  return [...new Set(catalogPages.value.map((item) => item.group))].map(
+    (title) => {
+      const groupPages = catalogPages.value.filter(
+        (item) => item.group === title,
+      );
 
-    // 专业插件组首项接到包装页：选型在 /plugins，API 文档仍在本组
-    if (title === '专业插件') {
-      return {
-        title,
-        pages: [
-          {
-            id: 'plugins-catalog',
-            title: '包装分档与目录',
-            href: '/plugins',
-          },
-          ...groupPages,
-        ],
-      };
-    }
+      // 专业插件组首项接到包装页：选型在 /plugins，API 文档仍在本组
+      if (title === '专业插件') {
+        return {
+          title,
+          pages: [
+            {
+              id: 'plugins-catalog',
+              title: '包装分档与目录',
+              href: '/plugins',
+            },
+            ...groupPages,
+          ],
+        };
+      }
 
-    return { title, pages: groupPages };
-  });
+      return { title, pages: groupPages };
+    },
+  );
 });
 
 const groups = computed(() => {
@@ -82,6 +150,30 @@ const groups = computed(() => {
     }))
     .filter((group) => group.pages.length);
 });
+
+/**
+ * 判断侧栏分组是否展开。搜索时强制展开匹配组。
+ * @param {string} title 分组标题
+ * @returns {boolean} 是否展开
+ */
+function isGroupOpen(title) {
+  if (catalogQuery.value.trim()) return true;
+
+  return !collapsedGroups.value.has(title);
+}
+
+/**
+ * 切换侧栏分组展开状态
+ * @param {string} title 分组标题
+ */
+function toggleGroup(title) {
+  const next = new Set(collapsedGroups.value);
+
+  if (next.has(title)) next.delete(title);
+  else next.add(title);
+
+  collapsedGroups.value = next;
+}
 
 /**
  * 判断按键是否发生在可输入区域
@@ -260,35 +352,47 @@ function applyParsedSiteHref(child, href) {
 }
 
 /**
+ * 处理页内锚点、邮件地址和站内绝对路径
+ * @param {object} child Markdown link_open 节点
+ * @param {string} href 原始链接
+ * @returns {boolean} 已处理时为 true
+ */
+function applyLocalDocHref(child, href) {
+  if (href.startsWith('#/')) {
+    applyParsedSiteHref(child, href);
+
+    return true;
+  }
+
+  if (href.startsWith('#')) {
+    child.attrSet('href', siteHref(`/docs/${current.value.id}`, href.slice(1)));
+
+    return true;
+  }
+
+  if (href.startsWith('mailto:')) {
+    child.attrSet('href', href);
+
+    return true;
+  }
+
+  if (href.startsWith('/') && !href.startsWith('//')) {
+    applyParsedSiteHref(child, href);
+
+    return true;
+  }
+
+  return false;
+}
+
+/**
  * 将单个 Markdown 链接转换为文档路由或安全的外部地址
  * @param {object} child Markdown link_open 节点
  */
 function resolveLinkChild(child) {
   const href = child.attrGet('href');
 
-  if (href.startsWith('#/')) {
-    applyParsedSiteHref(child, href);
-
-    return;
-  }
-
-  if (href.startsWith('#')) {
-    child.attrSet('href', siteHref(`/docs/${current.value.id}`, href.slice(1)));
-
-    return;
-  }
-
-  if (
-    href.startsWith('/docs/') ||
-    href.startsWith('/demos/') ||
-    href.startsWith('/demo/') ||
-    href === '/plugins' ||
-    href.startsWith('/plugins/')
-  ) {
-    applyParsedSiteHref(child, href);
-
-    return;
-  }
+  if (applyLocalDocHref(child, href)) return;
 
   const resolved = resolveDocLink(href, current.value.source);
 
@@ -347,13 +451,13 @@ function configureDocRenderer(markdown) {
 
   markdown.renderer.rules.table_close = () => '</table></div>';
 
-  markdown.renderer.rules.fence = (...args) => {
+  markdown.renderer.rules.fence = createDemoFenceRule((...args) => {
     const language = markdown.utils.escapeHtml(
       args[0][args[1]].info.trim().split(/\s+/)[0],
     );
 
     return `<div class="docs-code site-code-block"><span class="site-code-label">${language}</span><button class="site-code-copy" type="button" data-copy-code aria-label="复制代码" title="复制代码"><svg viewBox="0 0 24 24" aria-hidden="true"><g class="docs-copy-icon"><rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V4H4v12h4"/></g><path class="docs-copy-check" d="m5 12 4 4L19 6"/></svg></button><span class="docs-code-feedback site-code-feedback" aria-hidden="true"></span>${fence(...args).replace('<pre>', '<pre class="site-code-pre" tabindex="0" aria-label="代码示例">')}</div>`;
-  };
+  });
 }
 
 const document = computed(() => {
@@ -370,8 +474,48 @@ const document = computed(() => {
   return {
     html: markdown.renderer.render(tokens, markdown.options, {}),
     headings,
+    demos: collectDemoBlocks(tokens),
   };
 });
+
+/**
+ * 将内嵌示例渲染到 Markdown 占位容器中，隔离应用级注入
+ * @param {{ demos: Record<number, { id: string, language: string, code: string }> }} currentDocument 当前文档解析结果
+ */
+function mountDemoBlocks(currentDocument) {
+  mountedDemos.forEach((app) => app.unmount());
+  mountedDemos.clear();
+
+  const root = article.value;
+
+  if (!root) return;
+
+  root.querySelectorAll('[data-demo-slot]').forEach((slot) => {
+    const index = Number(slot.dataset.demoSlot);
+
+    const demo = currentDocument.demos[index];
+
+    if (!demo) return;
+
+    const mountPoint = window.document.createElement('div');
+
+    slot.replaceWith(mountPoint);
+
+    const app = createApp({
+      render: () =>
+        h(DocsDemoRunner, { code: demo.code, language: demo.language }),
+    });
+
+    if (inheritedUiAdapter) app.provide(UI_ADAPTER_KEY, inheritedUiAdapter);
+
+    app.use(docsI18n);
+    registerTablePlugins(app, tablePlugins);
+
+    app.mount(mountPoint);
+
+    mountedDemos.set(index, app);
+  });
+}
 
 /**
  * 创建仅用于视觉展示的表头副本，不重复暴露表格语义
@@ -500,6 +644,8 @@ watch(
 
     updateTableHeaders();
 
+    mountDemoBlocks(document.value);
+
     if (!props.anchor || !article.value) return;
 
     const heading = [...article.value.querySelectorAll('[id]')].find(
@@ -521,6 +667,8 @@ onMounted(() => {
 });
 
 onBeforeUnmount(() => {
+  mountedDemos.forEach((app) => app.unmount());
+  mountedDemos.clear();
   setCatalogScrollLock(false);
   window.document.removeEventListener('scroll', updateTableHeaders, true);
   window.removeEventListener('resize', updateTableHeaders);
@@ -573,6 +721,45 @@ onBeforeUnmount(() => {
           <strong>XTable 使用手册</strong>
           <span>从接入、教程到 API 的完整说明</span>
         </div>
+        <div
+          class="docs-mode-switch"
+          role="tablist"
+          aria-label="文档分区"
+        >
+          <a
+            :href="siteHref('/docs/overview')"
+            role="tab"
+            :aria-selected="catalogMode === 'guide'"
+            :aria-current="catalogMode === 'guide' ? 'page' : undefined"
+          >
+            <svg
+              viewBox="0 0 16 16"
+              aria-hidden="true"
+            >
+              <path
+                d="M3 3.4h4.1c.85 0 1.55.48 1.9 1.2.35-.72 1.05-1.2 1.9-1.2H15v9.1h-4.1c-.85 0-1.55.4-1.9 1.12-.35-.72-1.05-1.12-1.9-1.12H3V3.4Z"
+              />
+              <path d="M8 4.6v8.9" />
+            </svg>
+            指南
+          </a>
+          <a
+            :href="siteHref('/docs/api')"
+            role="tab"
+            :aria-selected="catalogMode === 'api'"
+            :aria-current="catalogMode === 'api' ? 'page' : undefined"
+          >
+            <svg
+              viewBox="0 0 16 16"
+              aria-hidden="true"
+            >
+              <path d="M5.6 4.2 2.4 8l3.2 3.8" />
+              <path d="M10.4 4.2 13.6 8l-3.2 3.8" />
+              <path d="M9.1 3.4 6.9 12.6" />
+            </svg>
+            API
+          </a>
+        </div>
         <label
           class="docs-search"
           :class="{ 'is-filled': catalogQuery }"
@@ -609,8 +796,25 @@ onBeforeUnmount(() => {
           :key="group.title"
           class="docs-group"
         >
-          <h2>{{ group.title }}</h2>
-          <div class="docs-group-items">
+          <button
+            class="docs-group-toggle"
+            type="button"
+            :aria-expanded="isGroupOpen(group.title)"
+            @click="toggleGroup(group.title)"
+          >
+            <svg
+              class="docs-group-caret"
+              viewBox="0 0 16 16"
+              aria-hidden="true"
+            >
+              <path d="M6 4.2 10.2 8 6 11.8" />
+            </svg>
+            <span>{{ group.title }}</span>
+          </button>
+          <div
+            v-show="isGroupOpen(group.title)"
+            class="docs-group-items"
+          >
             <a
               v-for="item in group.pages"
               :key="item.id"
@@ -664,6 +868,25 @@ onBeforeUnmount(() => {
         @click="handleArticleClick"
         v-html="document.html"
       />
+      <nav
+        v-if="pager.prev || pager.next"
+        class="docs-pager"
+        aria-label="相邻文档"
+      >
+        <a
+          v-if="pager.prev"
+          :href="siteHref(`/docs/${pager.prev.id}`)"
+        >
+          上一篇：{{ pager.prev.title }}
+        </a>
+        <span v-else />
+        <a
+          v-if="pager.next"
+          :href="siteHref(`/docs/${pager.next.id}`)"
+        >
+          下一篇：{{ pager.next.title }}
+        </a>
+      </nav>
     </div>
     <template v-if="document.headings.length">
       <aside class="docs-toc">

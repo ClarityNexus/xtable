@@ -17,6 +17,27 @@ describe('documentation', () => {
     expect(wrapper.find('nav[aria-label="文档目录"]').text()).toContain(
       '核心表格与 API',
     );
+    expect(wrapper.find('.docs-mode-switch').text()).toContain('指南');
+    expect(wrapper.find('.docs-mode-switch').text()).toContain('API');
+    expect(wrapper.findAll('.docs-mode-switch svg')).toHaveLength(2);
+    await wrapper.setProps({ pageId: 'api/methods' });
+    expect(wrapper.find('.docs-article h1').text()).toBe('实例方法');
+    expect(wrapper.find('.docs-article').text()).toContain('resetColumnWidths');
+    expect(wrapper.find('nav[aria-label="文档目录"]').text()).toContain(
+      '配置项',
+    );
+    expect(wrapper.find('nav[aria-label="文档目录"]').text()).not.toContain(
+      '第一张表',
+    );
+    expect(wrapper.find('.docs-pager').text()).toContain('列配置');
+    await wrapper.setProps({ pageId: 'api/events' });
+    expect(wrapper.find('.docs-article').text()).toContain(
+      'data-change : (rows: R[]) => void',
+    );
+    await wrapper.setProps({ pageId: 'api/find' });
+    expect(wrapper.find('.docs-article h2').text()).toBe('查找范围');
+    expect(wrapper.find('.docs-article').text()).toContain('openFind');
+    await wrapper.setProps({ pageId: 'overview' });
     await wrapper.find('.docs-search input').setValue('分页');
     expect(wrapper.find('nav[aria-label="文档目录"]').text()).toContain(
       '分页、排序与筛选',
@@ -27,6 +48,46 @@ describe('documentation', () => {
     await wrapper.find('.docs-search input').setValue('无匹配章节xyz');
     expect(wrapper.find('.docs-empty').text()).toBe('没有匹配的章节。');
     wrapper.unmount();
+  });
+
+  it('orders guide groups along the reader journey', () => {
+    const groups = [
+      ...new Set(
+        docPages
+          .filter((item) => item.section === 'guide')
+          .map((item) => item.group),
+      ),
+    ];
+
+    expect(groups).toEqual([
+      '开始使用',
+      '入门教程',
+      '数据管理',
+      '列',
+      '行',
+      '单元格',
+      '服务端数据',
+      '菜单与辅助',
+      '专业插件',
+      '业务场景',
+      '核心指南',
+      '许可与商业',
+      '更新日志',
+    ]);
+    expect(
+      docPages
+        .filter((item) => item.group === '入门教程')
+        .map((item) => item.id),
+    ).toEqual([
+      'guide-start',
+      'guide-pager',
+      'guide-selection',
+      'guide-edit',
+      'guide-tree',
+      'guide-virtual',
+      'guide-remote',
+      'guide-plugins',
+    ]);
   });
 
   it('uses package sources, resolves internal links and rejects unsafe protocols', () => {
@@ -52,6 +113,12 @@ describe('documentation', () => {
     expect(
       resolveDocLink('javascript:alert(1)', 'packages/xtable/README.md'),
     ).toBeUndefined();
+    expect(
+      resolveDocLink(
+        'mailto:claritynexus.dev@gmail.com',
+        'site/src/docs/licensing.md',
+      ),
+    ).toBe('mailto:claritynexus.dev@gmail.com');
   });
 
   it('renders code as text, generates headings and lists documentation', async () => {
@@ -69,6 +136,9 @@ describe('documentation', () => {
     expect(
       wrapper.find('.docs-article a[href="/plugins"]').attributes('href'),
     ).toBe('/plugins');
+    expect(
+      wrapper.find('.docs-article a[href="/stackblitz"]').attributes('href'),
+    ).toBe('/stackblitz');
     expect(wrapper.find('nav[aria-label="文档目录"]').text()).toContain(
       '包装分档与目录',
     );
@@ -76,6 +146,12 @@ describe('documentation', () => {
       '第一张表',
     );
     expect(wrapper.find('[aria-label="本页章节"]').text()).toContain('安装');
+    await wrapper.setProps({ pageId: 'licensing' });
+    expect(
+      wrapper
+        .find('.docs-article a[href="mailto:claritynexus.dev@gmail.com"]')
+        .attributes('href'),
+    ).toBe('mailto:claritynexus.dev@gmail.com');
     await wrapper.setProps({ pageId: 'table' });
     expect(wrapper.find('.docs-article h1').text()).toBe(
       '@claritynexus/xtable',
@@ -152,7 +228,7 @@ describe('documentation', () => {
 
     expect(apiHits[0]).toMatchObject({
       kind: 'api',
-      href: '/docs/table#api-resetcolumnwidths',
+      href: '/docs/api/methods#resetcolumnwidths',
     });
     expect(
       apiHits
@@ -180,11 +256,11 @@ describe('documentation', () => {
     await wrapper.find('input').setValue('resetColumnWidths');
     expect(wrapper.find('.site-search-group h2').text()).toBe('API');
     expect(wrapper.find('[aria-selected="true"]').attributes('href')).toBe(
-      '/docs/table#api-resetcolumnwidths',
+      '/docs/api/methods#resetcolumnwidths',
     );
     await wrapper.find('input').trigger('keydown', { key: 'Enter' });
-    expect(window.location.pathname).toBe('/docs/table');
-    expect(decodeURI(window.location.hash)).toBe('#api-resetcolumnwidths');
+    expect(window.location.pathname).toBe('/docs/api/methods');
+    expect(decodeURI(window.location.hash)).toBe('#resetcolumnwidths');
     wrapper.unmount();
     window.history.pushState(null, '', '/');
   });

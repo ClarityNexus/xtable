@@ -900,3 +900,6 @@ export const clarityTableProps = {
   ...dragProps,
   ...renderProps,
 };
+
+/** 运行时表格 props 定义对象 */
+export default clarityTableProps;

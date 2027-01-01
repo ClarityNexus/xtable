@@ -104,12 +104,9 @@ test('directory selection and hover preserve their markers without shifting text
   const selectedPage = page.locator('.docs-group a[aria-current="page"]');
   await expect(selectedPage).toHaveCSS(
     'background-color',
-    'rgb(251, 252, 254)',
+    'color(srgb 0.919177 0.936471 0.989059)',
   );
-  await expect(selectedPage).toHaveCSS(
-    'box-shadow',
-    'rgb(26, 75, 224) 2px 0px 0px 0px inset',
-  );
+  await expect(selectedPage).toHaveCSS('box-shadow', 'none');
   const links = [];
   if (page.viewportSize().width > 1100) {
     links.push(page.locator('.docs-toc a[aria-current="location"]'));
@@ -120,7 +117,7 @@ test('directory selection and hover preserve their markers without shifting text
       'background-color',
       await link.evaluate((element) =>
         element.closest('.docs-group')
-          ? 'rgb(251, 252, 254)'
+          ? 'color(srgb 0.919177 0.936471 0.989059)'
           : 'rgba(0, 0, 0, 0)',
       ),
     );
@@ -142,7 +139,7 @@ test('directory selection and hover preserve their markers without shifting text
   await hoverLink.hover();
   await expect(hoverLink).toHaveCSS('color', 'rgb(26, 75, 224)');
   await expect(hoverLink).toHaveCSS('background-color', 'rgb(245, 246, 248)');
-  await expect(selectedPage).toHaveCSS('font-weight', '400');
+  await expect(selectedPage).toHaveCSS('font-weight', '600');
   await expect
     .poll(() =>
       hoverLink.evaluate(
@@ -207,7 +204,7 @@ test('documentation tables keep readable columns and scroll within the article',
   );
   await expect(page.locator('.docs-group a[aria-current="page"]')).toHaveCSS(
     'background-color',
-    'rgb(251, 252, 254)',
+    'color(srgb 0.919177 0.936471 0.989059)',
   );
   await table
     .locator(':scope > table tbody tr')
@@ -395,8 +392,8 @@ test('sidebar filters the document catalog while header search stays global', as
   await openMobileDocsCatalog(page);
   const catalogSearch = page.getByRole('searchbox', { name: '搜索文档章节' });
   await expect(catalogSearch).toBeVisible();
-  // 快速上手 + 8 篇入门教程 + 核心/插件/场景页 + 2 许可页 + 专业插件组「包装分档」入口
-  await expect(page.locator('.docs-sidebar nav a')).toHaveCount(22);
+  // 指南分区全部章节 + 专业插件组「包装分档」入口
+  await expect(page.locator('.docs-sidebar nav a')).toHaveCount(80);
   await page.keyboard.press('/');
   await expect(catalogSearch).toBeFocused();
   await catalogSearch.fill('分页');
@@ -417,7 +414,7 @@ test('sidebar filters the document catalog while header search stays global', as
   await expect(page.locator('.docs-sidebar .docs-empty')).toBeVisible();
   await catalogSearch.press('Escape');
   await expect(catalogSearch).toHaveValue('');
-  await expect(page.locator('.docs-sidebar nav a')).toHaveCount(22);
+  await expect(page.locator('.docs-sidebar nav a')).toHaveCount(80);
   await page.getByRole('button', { name: '搜索文档与 API' }).click();
   const search = page.getByRole('combobox', { name: '搜索文档与 API' });
   await expect(search).toBeFocused();
@@ -430,13 +427,18 @@ test('sidebar filters the document catalog while header search stays global', as
 test('all documentation pages render with working local chapter links', async ({
   page,
 }, testInfo) => {
+  test.setTimeout(120000);
   await page.goto('/docs/overview');
-  const links = await page.locator('.docs-sidebar nav a').evaluateAll((items) =>
-    items
-      .map((item) => item.getAttribute('href'))
-      // 「包装分档与目录」指向 /plugins 页面，不属于文档章节
-      .filter((href) => href?.includes('/docs/')),
-  );
+  const collectDocsLinks = () =>
+    page.locator('.docs-sidebar nav a').evaluateAll((items) =>
+      items
+        .map((item) => item.getAttribute('href'))
+        // 「包装分档与目录」指向 /plugins 页面，不属于文档章节
+        .filter((href) => href?.includes('/docs/')),
+    );
+  const links = await collectDocsLinks();
+  await page.goto('/docs/api');
+  links.push(...(await collectDocsLinks()));
   for (const link of links) {
     await page.goto(link);
     await expect(page.locator('.docs-article h1')).toBeVisible();

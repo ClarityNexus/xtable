@@ -344,7 +344,9 @@ function applyDemoRoute(id) {
 function syncRoute() {
   const { path, anchor } = readSiteRoute();
 
-  let [target, id] = path.split('/').filter(Boolean);
+  const segments = path.split('/').filter(Boolean);
+
+  let [target, id] = segments;
 
   // 旧路径 /examples/*、/demo/* 归一到 /demos/*（同帧处理，不依赖尚未注册的 popstate）
   if (target === 'examples' || target === 'demo') {
@@ -359,13 +361,18 @@ function syncRoute() {
     return;
   }
 
-  if (!['docs', 'demos'].includes(target) || !id) {
+  const docsId = target === 'docs' ? segments.slice(1).join('/') : id;
+
+  if (
+    !['docs', 'demos'].includes(target) ||
+    !(target === 'docs' ? docsId : id)
+  ) {
     page.value = 'home';
 
     return;
   }
 
-  if (target === 'docs') applyDocsRoute(id, anchor);
+  if (target === 'docs') applyDocsRoute(docsId, anchor);
   else applyDemoRoute(id);
 }
 

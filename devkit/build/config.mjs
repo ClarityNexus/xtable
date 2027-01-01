@@ -40,6 +40,27 @@ export function createAliases(packages, internal = false) {
       aliases[`@claritynexus/${name}/README.md`] = readme;
     }
 
+    if (name === 'shared' && existsSync(resolve(source, 'types.ts'))) {
+      aliases['@claritynexus/shared/types.ts'] = resolve(source, 'types.ts');
+    }
+
+    if (name === 'xtable') {
+      if (existsSync(resolve(source, 'types.ts'))) {
+        aliases['@claritynexus/xtable/types.ts'] = resolve(source, 'types.ts');
+      }
+
+      if (existsSync(resolve(source, 'interface.js'))) {
+        aliases['@claritynexus/xtable/interface'] = resolve(
+          source,
+          'interface.js',
+        );
+      }
+
+      if (existsSync(resolve(source, 'emits.js'))) {
+        aliases['@claritynexus/xtable/emits'] = resolve(source, 'emits.js');
+      }
+    }
+
     if (name === 'shared')
       aliases['@claritynexus/shared/services/row-feature-meta'] = resolve(
         source,
@@ -91,9 +112,13 @@ export function createAliases(packages, internal = false) {
   }
 
   return Object.entries(aliases).map(([find, replacement]) => ({
-    find: find.endsWith('/README.md')
-      ? new RegExp(`^${find.replace(/\./g, '\\.')}(?=\\?|$)`)
-      : find,
+    find:
+      find.endsWith('/README.md') ||
+      find.endsWith('/types.ts') ||
+      find.endsWith('/interface') ||
+      find.endsWith('/emits')
+        ? new RegExp(`^${find.replace(/\./g, '\\.')}(?=\\?|$)`)
+        : find,
     replacement,
   }));
 }
